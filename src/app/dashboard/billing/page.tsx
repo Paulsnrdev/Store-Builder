@@ -38,7 +38,9 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           <p className="mt-1 text-sm text-gray-500">
             {subscription.status === "CANCELED"
               ? `Canceled — features stay active until ${subscription.currentPeriodEnd.toLocaleDateString()}`
-              : `Renews ${CYCLE_LABEL[subscription.interval].toLowerCase()}, next charge ${subscription.currentPeriodEnd.toLocaleDateString()}`}
+              : subscription.paystackCustomerCode
+                ? `Renews ${CYCLE_LABEL[subscription.interval].toLowerCase()}, next charge ${subscription.currentPeriodEnd.toLocaleDateString()}`
+                : `Access granted until ${subscription.currentPeriodEnd.toLocaleDateString()} — no payment on file`}
           </p>
         )}
 

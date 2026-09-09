@@ -11,7 +11,15 @@ type SubscriptionWithPlan = (Subscription & { plan: Plan }) | null;
 /** Whether a store currently has paid-plan access (vs. having lapsed back to Free). */
 export function isSubscriptionEntitled(subscription: SubscriptionWithPlan): boolean {
   if (!subscription) return false;
-  if (subscription.status === "ACTIVE" || subscription.status === "TRIALING") return true;
+  // ACTIVE/TRIALING still needs to respect currentPeriodEnd when it's set — otherwise an
+  // admin-granted plan (no real Paystack subscription behind it to ever flip the status) stays
+  // entitled forever past whatever period it was actually granted for. A real Paystack
+  // subscription renews by pushing currentPeriodEnd forward on each successful charge, so this
+  // doesn't affect the normal paying case except for a narrow window right at the renewal
+  // boundary if a charge fires late.
+  if (subscription.status === "ACTIVE" || subscription.status === "TRIALING") {
+    return !subscription.currentPeriodEnd || subscription.currentPeriodEnd > new Date();
+  }
   // Canceled but the paid-for period hasn't ended yet — standard grace period.
   if (subscription.status === "CANCELED" && subscription.currentPeriodEnd && subscription.currentPeriodEnd > new Date()) return true;
   return false;
