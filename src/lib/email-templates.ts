@@ -11,10 +11,24 @@ const MUTED = "#6b7280";
 const BORDER = "#e5e7eb";
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
+// Every value that goes into an email's HTML is plain text from customers,
+// sellers or our own code, so it is escaped where it's interpolated. Without
+// this, a customer named "<a href=...>" at checkout would put a working link
+// in the seller's inbox. Subjects are plain text and need no escaping.
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+const esc = escapeHtml;
+
 function shell(bodyHtml: string, headerLabel: string): string {
   return `
     <div style="font-family:${FONT};font-size:15px;line-height:1.6;color:${TEXT};max-width:520px;">
-      <p style="margin:0 0 16px;font-size:13px;font-weight:600;color:${MUTED};text-transform:uppercase;letter-spacing:0.03em;">${headerLabel}</p>
+      <p style="margin:0 0 16px;font-size:13px;font-weight:600;color:${MUTED};text-transform:uppercase;letter-spacing:0.03em;">${esc(headerLabel)}</p>
       ${bodyHtml}
       <p style="margin:28px 0 0;padding-top:16px;border-top:1px solid ${BORDER};font-size:12px;color:${MUTED};">
         Sent by StoreHike.
@@ -23,15 +37,16 @@ function shell(bodyHtml: string, headerLabel: string): string {
   `;
 }
 
-function paragraph(text: string): string {
-  return `<p style="margin:0 0 14px;">${text}</p>`;
+/** `html` is trusted markup: escape any values inside it before calling. */
+function paragraph(html: string): string {
+  return `<p style="margin:0 0 14px;">${html}</p>`;
 }
 
 /** A single, restrained action, outlined rather than filled, so it reads as a link with structure, not a "sale" button. */
 function button(label: string, url: string): string {
   return `
     <p style="margin:20px 0;">
-      <a href="${url}" style="display:inline-block;padding:9px 18px;border:1px solid ${BRAND};border-radius:6px;color:${BRAND};text-decoration:none;font-weight:600;">${label}</a>
+      <a href="${esc(url)}" style="display:inline-block;padding:9px 18px;border:1px solid ${BRAND};border-radius:6px;color:${BRAND};text-decoration:none;font-weight:600;">${esc(label)}</a>
     </p>
   `;
 }
@@ -50,7 +65,7 @@ function itemsTable(items: OrderEmailData["items"], total: number) {
       (i) => `
         <tr>
           <td style="padding:8px 0;border-bottom:1px solid ${BORDER};">
-            ${i.productName}${i.variantName ? `<br><span style="color:${MUTED};font-size:13px;">${i.variantName}</span>` : ""}
+            ${esc(i.productName)}${i.variantName ? `<br><span style="color:${MUTED};font-size:13px;">${esc(i.variantName)}</span>` : ""}
           </td>
           <td style="padding:8px 0;border-bottom:1px solid ${BORDER};text-align:center;color:${MUTED};">x${i.quantity}</td>
           <td style="padding:8px 0;border-bottom:1px solid ${BORDER};text-align:right;white-space:nowrap;">₦${i.total.toLocaleString()}</td>
@@ -84,9 +99,9 @@ export function customerOrderPendingEmail(data: OrderEmailData, paymentInstructi
   return {
     subject: `Order ${data.orderNumber} received | ${data.storeName}`,
     html: orderEmail(
-      `Hi ${data.customerName}, we've received your order ${data.orderNumber} from ${data.storeName}.`,
+      `Hi ${esc(data.customerName)}, we've received your order ${esc(data.orderNumber)} from ${esc(data.storeName)}.`,
       data,
-      paragraph(paymentInstructions)
+      paragraph(esc(paymentInstructions))
     ),
   };
 }
@@ -94,7 +109,10 @@ export function customerOrderPendingEmail(data: OrderEmailData, paymentInstructi
 export function sellerOrderPendingEmail(data: OrderEmailData, paymentMethodLabel: string) {
   return {
     subject: `New order ${data.orderNumber} (${paymentMethodLabel}) | ${data.storeName}`,
-    html: orderEmail(`Order ${data.orderNumber} from ${data.customerName} was placed via ${paymentMethodLabel}.`, data),
+    html: orderEmail(
+      `Order ${esc(data.orderNumber)} from ${esc(data.customerName)} was placed via ${esc(paymentMethodLabel)}.`,
+      data
+    ),
   };
 }
 
@@ -102,14 +120,17 @@ export function sellerOrderPendingEmail(data: OrderEmailData, paymentMethodLabel
 export function customerOrderPaidEmail(data: OrderEmailData) {
   return {
     subject: `Payment received for order ${data.orderNumber} | ${data.storeName}`,
-    html: orderEmail(`Hi ${data.customerName}, your payment for order ${data.orderNumber} from ${data.storeName} has been confirmed.`, data),
+    html: orderEmail(
+      `Hi ${esc(data.customerName)}, your payment for order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been confirmed.`,
+      data
+    ),
   };
 }
 
 export function sellerOrderPaidEmail(data: OrderEmailData) {
   return {
     subject: `Payment received for order ${data.orderNumber} | ${data.storeName}`,
-    html: orderEmail(`Order ${data.orderNumber} from ${data.customerName} has been paid.`, data),
+    html: orderEmail(`Order ${esc(data.orderNumber)} from ${esc(data.customerName)} has been paid.`, data),
   };
 }
 
@@ -122,7 +143,7 @@ export function sellerSubscriptionActiveEmail(data: SubscriptionEmailData & { cu
     html: shell(
       `
         ${paragraph(
-          `Thanks for upgrading, ${data.storeName}. Your ${data.planName} plan is active${
+          `Thanks for upgrading, ${esc(data.storeName)}. Your ${esc(data.planName)} plan is active${
             data.currentPeriodEnd ? ` and renews on ${data.currentPeriodEnd.toLocaleDateString()}` : ""
           }.`
         )}
@@ -138,7 +159,7 @@ export function sellerSubscriptionCanceledEmail(data: SubscriptionEmailData & { 
     subject: `Your ${data.planName} plan was canceled | StoreHike`,
     html: shell(
       paragraph(
-        `Your ${data.planName} plan for ${data.storeName} has been canceled and won't renew.${
+        `Your ${esc(data.planName)} plan for ${esc(data.storeName)} has been canceled and won't renew.${
           data.accessUntil ? ` You'll keep your plan's features until ${data.accessUntil.toLocaleDateString()}.` : ""
         }`
       ),
@@ -154,7 +175,7 @@ export function sellerSubscriptionPastDueEmail(data: SubscriptionEmailData & { b
     html: shell(
       `
         ${paragraph(
-          `The card on file for ${data.storeName} was declined, so the ${data.planName} plan renewal failed. Your account has reverted to the Free plan's limits until this is resolved.`
+          `The card on file for ${esc(data.storeName)} was declined, so the ${esc(data.planName)} plan renewal failed. Your account has reverted to the Free plan's limits until this is resolved.`
         )}
         ${button("Update billing", data.billingUrl)}
       `,
@@ -169,8 +190,8 @@ export function welcomeSellerEmail(data: { storeName: string; name: string; dash
     subject: `Welcome to StoreHike, ${data.name}`,
     html: shell(
       `
-        ${paragraph(`Hi ${data.name},`)}
-        ${paragraph(`${data.storeName} is set up and ready. Log in to add products, customize your storefront, and start taking orders.`)}
+        ${paragraph(`Hi ${esc(data.name)},`)}
+        ${paragraph(`${esc(data.storeName)} is set up and ready. Log in to add products, customize your storefront, and start taking orders.`)}
         ${button("Go to your dashboard", data.dashboardUrl)}
       `,
       "StoreHike"
@@ -198,9 +219,9 @@ export function customerOrderShippedEmail(data: OrderStatusEmailData) {
   return {
     subject: `Your order ${data.orderNumber} has shipped | ${data.storeName}`,
     html: orderEmail(
-      `Hi ${data.customerName}, order ${data.orderNumber} from ${data.storeName} has been shipped.`,
+      `Hi ${esc(data.customerName)}, order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been shipped.`,
       data,
-      data.trackingNote ? paragraph(data.trackingNote) : ""
+      data.trackingNote ? paragraph(esc(data.trackingNote)) : ""
     ),
   };
 }
@@ -208,21 +229,24 @@ export function customerOrderShippedEmail(data: OrderStatusEmailData) {
 export function customerOrderDeliveredEmail(data: OrderEmailData) {
   return {
     subject: `Your order ${data.orderNumber} was delivered | ${data.storeName}`,
-    html: orderEmail(`Hi ${data.customerName}, order ${data.orderNumber} from ${data.storeName} has been marked as delivered.`, data),
+    html: orderEmail(
+      `Hi ${esc(data.customerName)}, order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been marked as delivered.`,
+      data
+    ),
   };
 }
 
 export function customerOrderCancelledEmail(data: OrderEmailData) {
   return {
     subject: `Your order ${data.orderNumber} was cancelled | ${data.storeName}`,
-    html: orderEmail(`Order ${data.orderNumber} from ${data.storeName} has been cancelled.`, data),
+    html: orderEmail(`Order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been cancelled.`, data),
   };
 }
 
 export function customerOrderRefundedEmail(data: OrderEmailData) {
   return {
     subject: `Your order ${data.orderNumber} was refunded | ${data.storeName}`,
-    html: orderEmail(`Order ${data.orderNumber} from ${data.storeName} has been refunded.`, data),
+    html: orderEmail(`Order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been refunded.`, data),
   };
 }
 
@@ -231,16 +255,12 @@ export function staffInviteEmail(data: { storeName: string; acceptUrl: string })
     subject: `You've been invited to help manage ${data.storeName} on StoreHike`,
     html: shell(
       `
-        ${paragraph(`You've been invited to help manage ${data.storeName}'s StoreHike dashboard. You'll need to sign in or create a free account first.`)}
+        ${paragraph(`You've been invited to help manage ${esc(data.storeName)}'s StoreHike dashboard. You'll need to sign in or create a free account first.`)}
         ${button("Accept invitation", data.acceptUrl)}
       `,
       "StoreHike"
     ),
   };
-}
-
-export function escapeHtml(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 export function supportContactEmail(data: { name: string; email: string; message: string }) {
@@ -249,8 +269,8 @@ export function supportContactEmail(data: { name: string; email: string; message
     subject: `[Support] Contact form: ${data.name}`,
     html: shell(
       `
-        ${paragraph(`<strong>${escapeHtml(data.name)}</strong> (${escapeHtml(data.email)}) wrote:`)}
-        <p style="margin:0 0 14px;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
+        ${paragraph(`<strong>${esc(data.name)}</strong> (${esc(data.email)}) wrote:`)}
+        <p style="margin:0 0 14px;white-space:pre-wrap;">${esc(data.message)}</p>
         ${paragraph(`<span style="color:${MUTED};font-size:13px;">Reply to this email to answer them directly.</span>`)}
       `,
       "Contact form"
