@@ -45,7 +45,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           Search
         </Button>
         {q && (
-          <Link href="/dashboard/customers" className="text-sm text-gray-500 hover:underline">
+          <Link href="/dashboard/customers" className="text-sm text-stone-500 hover:underline">
             Clear
           </Link>
         )}
@@ -64,13 +64,13 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
             {rows.map((c) => (
               <tr key={c.id}>
                 <td className="px-4 py-3">
-                  <Link href={`/dashboard/customers/${c.id}`} className="font-medium text-gray-900 hover:underline">
+                  <Link href={`/dashboard/customers/${c.id}`} className="font-medium text-stone-900 hover:underline">
                     {c.name}
                   </Link>
-                  <div className="text-xs text-gray-400">{c.phone}</div>
+                  <div className="text-xs text-stone-400">{c.phone}</div>
                 </td>
-                <td className="px-4 py-3 text-gray-700">{c.orderCount}</td>
-                <td className="px-4 py-3 text-gray-700">₦{c.totalSpent.toLocaleString()}</td>
+                <td className="px-4 py-3 text-stone-700">{c.orderCount}</td>
+                <td className="px-4 py-3 text-stone-700">₦{c.totalSpent.toLocaleString()}</td>
               </tr>
             ))}
             {rows.length === 0 && <TableEmpty colSpan={3}>No customers found.</TableEmpty>}

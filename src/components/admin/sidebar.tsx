@@ -15,7 +15,7 @@ export function AdminSidebar() {
 
   return (
     <div className="flex h-full flex-col p-4">
-      <div className="mb-6 px-2 text-lg font-semibold text-gray-900">Admin</div>
+      <div className="mb-6 px-2 text-lg font-semibold text-stone-900">Admin</div>
       <nav className="space-y-1">
         {links.map((link) => {
           const active = link.href === "/dist" ? pathname === link.href : pathname.startsWith(link.href);
@@ -24,7 +24,7 @@ export function AdminSidebar() {
               key={link.href}
               href={link.href}
               className={`block rounded-md px-3 py-2 text-sm font-medium ${
-                active ? "bg-gray-900 text-white" : "text-gray-600 hover:bg-gray-100"
+                active ? "bg-stone-900 text-white" : "text-stone-600 hover:bg-stone-100"
               }`}
             >
               {link.label}
@@ -34,7 +34,7 @@ export function AdminSidebar() {
         <form action={adminLogout}>
           <button
             type="submit"
-            className="w-full rounded-md px-3 py-2 text-left text-sm font-medium text-gray-500 hover:bg-gray-100"
+            className="w-full rounded-md px-3 py-2 text-left text-sm font-medium text-stone-500 hover:bg-stone-100"
           >
             Sign out
           </button>

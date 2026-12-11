@@ -40,7 +40,7 @@ export function LoginForm() {
     <AuthCard title="Log in" description="Welcome back! Please enter your details.">
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Email</label>
+          <label className="block text-sm font-medium text-stone-700">Email</label>
           <IconInput
             icon={Mail}
             type="email"
@@ -53,7 +53,7 @@ export function LoginForm() {
         </div>
         <div>
           <div className="flex items-center justify-between">
-            <label className="block text-sm font-medium text-gray-700">Password</label>
+            <label className="block text-sm font-medium text-stone-700">Password</label>
             <Link href="/forgot-password" className="text-xs font-medium text-brand-600 hover:underline">
               Forgot password?
             </Link>
@@ -72,10 +72,10 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-gray-400">
-        <div className="h-px flex-1 bg-gray-200" />
+      <div className="flex items-center gap-3 text-xs text-stone-400">
+        <div className="h-px flex-1 bg-stone-200" />
         or
-        <div className="h-px flex-1 bg-gray-200" />
+        <div className="h-px flex-1 bg-stone-200" />
       </div>
 
       <Button variant="secondary" onClick={() => signIn("google", { callbackUrl })} type="button" className="w-full">
@@ -83,7 +83,7 @@ export function LoginForm() {
         Continue with Google
       </Button>
 
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-stone-500">
         No account?{" "}
         <Link href="/register" className="font-medium text-brand-600 hover:underline">
           Sign up

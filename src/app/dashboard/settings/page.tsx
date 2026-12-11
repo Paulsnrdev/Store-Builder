@@ -55,8 +55,8 @@ export default async function SettingsPage() {
       </div>
 
       <div className="mt-10 max-w-lg">
-        <h2 className="text-lg font-semibold text-gray-900">Password</h2>
-        <p className="mt-1 text-sm text-gray-500">Only applies if you sign in with email and password.</p>
+        <h2 className="text-lg font-semibold text-stone-900">Password</h2>
+        <p className="mt-1 text-sm text-stone-500">Only applies if you sign in with email and password.</p>
         <Card className="mt-3">
           <ChangePasswordForm />
         </Card>

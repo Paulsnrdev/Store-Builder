@@ -42,19 +42,19 @@ export function ProductsTable({ products }: { products: ProductRow[] }) {
   return (
     <div>
       {selectedIds.length > 0 && (
-        <div className="mb-3 flex items-center gap-3 rounded-md border border-gray-200 bg-gray-50 px-4 py-2 text-sm">
-          <span className="font-medium text-gray-700">{selectedIds.length} selected</span>
+        <div className="mb-3 flex items-center gap-3 rounded-md border border-stone-200 bg-stone-50 px-4 py-2 text-sm">
+          <span className="font-medium text-stone-700">{selectedIds.length} selected</span>
           <button
             disabled={isPending}
             onClick={() => startTransition(async () => { await bulkSetActive(selectedIds, true); setSelected(new Set()); })}
-            className="text-gray-700 hover:underline"
+            className="text-stone-700 hover:underline"
           >
             Activate
           </button>
           <button
             disabled={isPending}
             onClick={() => startTransition(async () => { await bulkSetActive(selectedIds, false); setSelected(new Set()); })}
-            className="text-gray-700 hover:underline"
+            className="text-stone-700 hover:underline"
           >
             Deactivate
           </button>
@@ -100,36 +100,36 @@ export function ProductsTable({ products }: { products: ProductRow[] }) {
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-gray-100">
+                      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-stone-100">
                         {product.imageUrl && <Image src={product.imageUrl} alt="" fill className="object-cover" />}
                       </div>
                       <div>
-                        <Link href={`/dashboard/products/${product.id}`} className="font-medium text-gray-900 hover:underline">
+                        <Link href={`/dashboard/products/${product.id}`} className="font-medium text-stone-900 hover:underline">
                           {product.name}
                         </Link>
-                        {product.sku && <div className="text-xs text-gray-400">{product.sku}</div>}
+                        {product.sku && <div className="text-xs text-stone-400">{product.sku}</div>}
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">{product.categoryName ?? "—"}</td>
-                  <td className="px-4 py-3 text-gray-700">₦{Number(product.price).toLocaleString()}</td>
-                  <td className="px-4 py-3 text-gray-500">
+                  <td className="px-4 py-3 text-stone-500">{product.categoryName ?? "—"}</td>
+                  <td className="px-4 py-3 text-stone-700">₦{Number(product.price).toLocaleString()}</td>
+                  <td className="px-4 py-3 text-stone-500">
                     {product.trackInventory ? product.stockQuantity : "—"}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge tone={stockStatusClass[status]}>{stockStatusLabel[status]}</StatusBadge>
                     {!product.isActive && (
-                      <StatusBadge tone="ml-1 bg-gray-100 text-gray-500">Draft</StatusBadge>
+                      <StatusBadge tone="ml-1 bg-stone-100 text-stone-500">Draft</StatusBadge>
                     )}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <div className="flex items-center justify-end gap-3">
-                      <Link href={`/dashboard/products/${product.id}`} className="font-medium text-gray-600 hover:underline">
+                      <Link href={`/dashboard/products/${product.id}`} className="font-medium text-stone-600 hover:underline">
                         Edit
                       </Link>
                       <button
                         onClick={() => startTransition(() => duplicateProduct(product.id))}
-                        className="font-medium text-gray-600 hover:underline"
+                        className="font-medium text-stone-600 hover:underline"
                       >
                         Duplicate
                       </button>

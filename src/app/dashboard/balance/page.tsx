@@ -36,20 +36,20 @@ export default async function BalancePage() {
       />
 
       <Card>
-        <h2 className="text-sm font-semibold text-gray-900">Available balance</h2>
-        <p className="mt-2 text-2xl font-bold text-gray-900">₦{balance.toLocaleString()}</p>
+        <h2 className="text-sm font-semibold text-stone-900">Available balance</h2>
+        <p className="mt-2 text-2xl font-bold text-stone-900">₦{balance.toLocaleString()}</p>
         <WithdrawForm balance={balance} />
       </Card>
 
       <div>
-        <h2 className="text-sm font-semibold text-gray-900">History</h2>
+        <h2 className="text-sm font-semibold text-stone-900">History</h2>
         {entries.length === 0 ? (
-          <p className="mt-3 text-sm text-gray-500">No activity yet.</p>
+          <p className="mt-3 text-sm text-stone-500">No activity yet.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-card">
+          <div className="mt-3 overflow-x-auto rounded-xl border border-stone-200 bg-white shadow-card">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 text-left text-xs font-medium text-gray-500">
+                <tr className="border-b border-stone-100 text-left text-xs font-medium text-stone-500">
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Order</th>
@@ -59,12 +59,12 @@ export default async function BalancePage() {
               </thead>
               <tbody>
                 {entries.map((entry) => (
-                  <tr key={entry.id} className="border-b border-gray-50 last:border-0">
-                    <td className="px-4 py-3 text-gray-500">{entry.createdAt.toLocaleDateString()}</td>
-                    <td className="px-4 py-3 text-gray-900">{REASON_LABEL[entry.reason] ?? entry.reason}</td>
-                    <td className="px-4 py-3 text-gray-500">{entry.order?.orderNumber ?? "—"}</td>
-                    <td className="px-4 py-3 text-gray-500">{STATUS_LABEL[entry.status] ?? entry.status}</td>
-                    <td className={`px-4 py-3 text-right font-medium ${entry.type === "CREDIT" ? "text-green-700" : "text-gray-900"}`}>
+                  <tr key={entry.id} className="border-b border-stone-50 last:border-0">
+                    <td className="px-4 py-3 text-stone-500">{entry.createdAt.toLocaleDateString()}</td>
+                    <td className="px-4 py-3 text-stone-900">{REASON_LABEL[entry.reason] ?? entry.reason}</td>
+                    <td className="px-4 py-3 text-stone-500">{entry.order?.orderNumber ?? "—"}</td>
+                    <td className="px-4 py-3 text-stone-500">{STATUS_LABEL[entry.status] ?? entry.status}</td>
+                    <td className={`px-4 py-3 text-right font-medium ${entry.type === "CREDIT" ? "text-green-700" : "text-stone-900"}`}>
                       {entry.type === "CREDIT" ? "+" : "−"}₦{Number(entry.amount).toLocaleString()}
                     </td>
                   </tr>

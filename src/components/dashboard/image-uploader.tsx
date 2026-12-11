@@ -34,14 +34,14 @@ export function SingleImageUploader({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700">{label}</label>
+      <label className="block text-sm font-medium text-stone-700">{label}</label>
       <div className="mt-1 flex items-center gap-3">
         {value ? (
-          <div className="relative h-20 w-20 overflow-hidden rounded-md border border-gray-200">
+          <div className="relative h-20 w-20 overflow-hidden rounded-md border border-stone-200">
             <Image src={value} alt="" fill className="object-cover" />
           </div>
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-gray-300 text-xs text-gray-400 transition-colors">
+          <div className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-stone-300 text-xs text-stone-400 transition-colors">
             No image
           </div>
         )}
@@ -123,8 +123,8 @@ export function MultiImageUploader({
 
   return (
     <div>
-      <label className="block text-sm font-medium text-gray-700">Images</label>
-      <p className="text-xs text-gray-400">Drag to reorder. First image is the cover.</p>
+      <label className="block text-sm font-medium text-stone-700">Images</label>
+      <p className="text-xs text-stone-400">Drag to reorder. First image is the cover.</p>
       <div className="mt-2 flex flex-wrap gap-3">
         {images.map((img, index) => (
           <div
@@ -133,7 +133,7 @@ export function MultiImageUploader({
             onDragStart={() => setDragIndex(index)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => handleDrop(index)}
-            className="relative h-20 w-20 cursor-move overflow-hidden rounded-md border border-gray-200"
+            className="relative h-20 w-20 cursor-move overflow-hidden rounded-md border border-stone-200"
           >
             <Image src={img.url} alt="" fill className="object-cover" />
             <button
@@ -154,7 +154,7 @@ export function MultiImageUploader({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-gray-300 text-xs text-gray-400 transition-colors hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
+          className="flex h-20 w-20 items-center justify-center rounded-md border border-dashed border-stone-300 text-xs text-stone-400 transition-colors hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
         >
           {uploading ? "..." : "+ Add"}
         </button>

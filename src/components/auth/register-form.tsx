@@ -21,25 +21,25 @@ export function RegisterForm() {
       <form action={formAction} className="space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Your name</label>
+            <label className="block text-sm font-medium text-stone-700">Your name</label>
             <IconInput icon={User} name="name" type="text" required placeholder="e.g. Wall Mart" className="mt-1" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">Email</label>
+            <label className="block text-sm font-medium text-stone-700">Email</label>
             <IconInput icon={Mail} name="email" type="email" required placeholder="you@email.com" className="mt-1" />
           </div>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Password</label>
+          <label className="block text-sm font-medium text-stone-700">Password</label>
           <PasswordInput name="password" required minLength={8} placeholder="At least 8 characters" className="mt-1" />
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Store name</label>
+            <label className="block text-sm font-medium text-stone-700">Store name</label>
             <IconInput icon={Store} name="storeName" type="text" required placeholder="e.g. Chunkz" className="mt-1" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700">What do you sell?</label>
+            <label className="block text-sm font-medium text-stone-700">What do you sell?</label>
             <IconSelect icon={Tag} name="niche" required defaultValue="" className="mt-1">
               <option value="" disabled>
                 Select a niche
@@ -58,10 +58,10 @@ export function RegisterForm() {
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-gray-400">
-        <div className="h-px flex-1 bg-gray-200" />
+      <div className="flex items-center gap-3 text-xs text-stone-400">
+        <div className="h-px flex-1 bg-stone-200" />
         or
-        <div className="h-px flex-1 bg-gray-200" />
+        <div className="h-px flex-1 bg-stone-200" />
       </div>
 
       <Button

@@ -63,7 +63,7 @@ export function WithdrawForm({ balance }: { balance: number }) {
   }
 
   if (balance <= 0) {
-    return <p className="mt-3 text-sm text-gray-500">You don&apos;t have a balance to withdraw yet.</p>;
+    return <p className="mt-3 text-sm text-stone-500">You don&apos;t have a balance to withdraw yet.</p>;
   }
 
   return (
@@ -78,10 +78,10 @@ export function WithdrawForm({ balance }: { balance: number }) {
           placeholder="Amount"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="w-40 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
+          className="w-40 rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/15"
         />
         {error && <p className="mt-1.5 text-xs font-medium text-red-600">{error}</p>}
-        {tracking?.status === "PENDING" && <p className="mt-1.5 text-xs font-medium text-gray-500">Processing your withdrawal…</p>}
+        {tracking?.status === "PENDING" && <p className="mt-1.5 text-xs font-medium text-stone-500">Processing your withdrawal…</p>}
         {tracking?.status === "COMPLETED" && <p className="mt-1.5 text-xs font-medium text-green-700">Withdrawal completed.</p>}
         {tracking?.status === "FAILED" && <p className="mt-1.5 text-xs font-medium text-red-600">Withdrawal failed — funds returned to your balance.</p>}
       </div>

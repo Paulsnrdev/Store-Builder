@@ -78,7 +78,7 @@ export function VariantEditor({
   return (
     <div className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Options</label>
+        <label className="block text-sm font-medium text-stone-700">Options</label>
         <div className="mt-1 space-y-2">
           {groups.map((group, i) => (
             <div key={i} className="flex gap-2">
@@ -110,7 +110,7 @@ export function VariantEditor({
           <button
             type="button"
             onClick={() => setGroups([...groups, { name: "", valuesInput: "" }])}
-            className="text-sm font-medium text-gray-600 transition-colors hover:underline"
+            className="text-sm font-medium text-stone-600 transition-colors hover:underline"
           >
             + Add option
           </button>
@@ -126,7 +126,7 @@ export function VariantEditor({
 
       {variants.length > 0 && (
         <table className="w-full text-sm">
-          <thead className="text-left text-xs font-medium uppercase text-gray-500">
+          <thead className="text-left text-xs font-medium uppercase text-stone-500">
             <tr>
               <th className="py-2 pr-2">Variant</th>
               <th className="py-2 pr-2">Price</th>
@@ -135,10 +135,10 @@ export function VariantEditor({
               <th className="py-2" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody className="divide-y divide-stone-100">
             {variants.map((v, i) => (
               <tr key={v.name}>
-                <td className="py-2 pr-2 font-medium text-gray-700">{v.name}</td>
+                <td className="py-2 pr-2 font-medium text-stone-700">{v.name}</td>
                 <td className="py-2 pr-2">
                   <Input
                     type="number"

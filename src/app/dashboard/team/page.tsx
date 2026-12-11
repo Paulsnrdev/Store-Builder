@@ -18,7 +18,7 @@ export default async function TeamPage() {
       <div>
         <PageHeader title="Team" />
         <Card className="mt-6">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-stone-600">
             Multiple staff accounts are available on the Business plan.{" "}
             <a href="/dashboard/billing" className="font-medium text-brand-600 hover:underline">
               Upgrade your plan
@@ -44,15 +44,15 @@ export default async function TeamPage() {
       </Card>
 
       <Card className="mt-4">
-        <h2 className="text-sm font-semibold text-gray-900">Members</h2>
-        <div className="mt-3 divide-y divide-gray-100">
+        <h2 className="text-sm font-semibold text-stone-900">Members</h2>
+        <div className="mt-3 divide-y divide-stone-100">
           <div className="flex items-center justify-between py-2 text-sm">
-            <span className="text-gray-900">{store.email ?? "You"} (owner)</span>
+            <span className="text-stone-900">{store.email ?? "You"} (owner)</span>
             <StatusBadge tone="bg-brand-50 text-brand-700">Owner</StatusBadge>
           </div>
           {members.map((m) => (
             <div key={m.id} className="flex items-center justify-between py-2 text-sm">
-              <span className="text-gray-900">{m.user?.name ?? m.email}</span>
+              <span className="text-stone-900">{m.user?.name ?? m.email}</span>
               <div className="flex items-center gap-3">
                 <StatusBadge tone={m.status === "ACTIVE" ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}>
                   {m.status === "ACTIVE" ? "Active" : "Invited"}
@@ -61,7 +61,7 @@ export default async function TeamPage() {
               </div>
             </div>
           ))}
-          {members.length === 0 && <p className="py-4 text-center text-sm text-gray-400">No staff invited yet.</p>}
+          {members.length === 0 && <p className="py-4 text-center text-sm text-stone-400">No staff invited yet.</p>}
         </div>
       </Card>
     </div>

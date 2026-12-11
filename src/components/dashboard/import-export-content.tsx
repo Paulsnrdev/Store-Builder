@@ -11,20 +11,20 @@ export function ImportExportContent({ canExportCsv }: { canExportCsv: boolean })
 
   return (
     <div className="max-w-xl">
-      <Link href="/dashboard/products" className="text-sm text-gray-500 hover:underline">
+      <Link href="/dashboard/products" className="text-sm text-stone-500 hover:underline">
         ← Back to products
       </Link>
-      <h1 className="mt-2 text-2xl font-semibold text-gray-900">Import / Export</h1>
+      <h1 className="mt-2 font-display text-2xl font-semibold tracking-[-0.02em] text-ink sm:text-[1.75rem]">Import / Export</h1>
 
       <Card className="mt-6 p-6">
-        <h2 className="font-medium text-gray-900">Export</h2>
-        <p className="mt-1 text-sm text-gray-500">Download all your products as a CSV file.</p>
+        <h2 className="font-medium text-stone-900">Export</h2>
+        <p className="mt-1 text-sm text-stone-500">Download all your products as a CSV file.</p>
         {canExportCsv ? (
           <Button href="/api/dashboard/products/export" variant="secondary" className="mt-3">
             Download CSV
           </Button>
         ) : (
-          <p className="mt-3 text-sm text-gray-500">
+          <p className="mt-3 text-sm text-stone-500">
             CSV export is available on the Growth plan and above.{" "}
             <Link href="/dashboard/billing" className="font-medium text-brand-600 hover:underline">
               Upgrade
@@ -34,8 +34,8 @@ export function ImportExportContent({ canExportCsv }: { canExportCsv: boolean })
       </Card>
 
       <Card className="mt-6 p-6">
-        <h2 className="font-medium text-gray-900">Import</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <h2 className="font-medium text-stone-900">Import</h2>
+        <p className="mt-1 text-sm text-stone-500">
           Upload a CSV with columns: name, slug, description, category, price, compareAtPrice, costPrice, sku,
           trackInventory, stockQuantity, isActive, isFeatured. Matching products (by slug) are updated; others are
           created.
@@ -48,7 +48,7 @@ export function ImportExportContent({ canExportCsv }: { canExportCsv: boolean })
         </form>
 
         {result && (
-          <div className="mt-4 rounded-md bg-gray-50 p-3 text-sm">
+          <div className="mt-4 rounded-md bg-stone-50 p-3 text-sm">
             <p>
               Created {result.created}, updated {result.updated}.
             </p>

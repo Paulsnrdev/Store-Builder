@@ -23,28 +23,28 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
   return (
     <form action={formAction} className="max-w-md space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Plan name</label>
+        <label className="block text-sm font-medium text-stone-700">Plan name</label>
         <input
           name="name"
           defaultValue={initial?.name}
           required
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Description</label>
+        <label className="block text-sm font-medium text-stone-700">Description</label>
         <textarea
           name="description"
           defaultValue={initial?.description ?? ""}
           rows={2}
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Monthly price</label>
+          <label className="block text-sm font-medium text-stone-700">Monthly price</label>
           <input
             name="monthlyPrice"
             type="number"
@@ -52,11 +52,11 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
             min="0"
             defaultValue={initial?.monthlyPrice ?? "0"}
             required
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Yearly price</label>
+          <label className="block text-sm font-medium text-stone-700">Yearly price</label>
           <input
             name="yearlyPrice"
             type="number"
@@ -64,34 +64,34 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
             min="0"
             defaultValue={initial?.yearlyPrice ?? "0"}
             required
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Currency</label>
+          <label className="block text-sm font-medium text-stone-700">Currency</label>
           <input
             name="currency"
             defaultValue={initial?.currency ?? "NGN"}
             required
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Sort order</label>
+          <label className="block text-sm font-medium text-stone-700">Sort order</label>
           <input
             name="sortOrder"
             type="number"
             defaultValue={initial?.sortOrder ?? 0}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Product limit</label>
+        <label className="block text-sm font-medium text-stone-700">Product limit</label>
         <input
           name="productLimit"
           type="number"
@@ -99,17 +99,17 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
           step="1"
           defaultValue={initial?.productLimit ?? ""}
           placeholder="Leave blank for unlimited"
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
-        <p className="mt-1 text-xs text-gray-500">Max products a store on this plan can have. Blank = unlimited.</p>
+        <p className="mt-1 text-xs text-stone-500">Max products a store on this plan can have. Blank = unlimited.</p>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Feature tier</label>
+        <label className="block text-sm font-medium text-stone-700">Feature tier</label>
         <select
           name="featureTier"
           defaultValue={initial?.featureTier ?? 0}
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         >
           <option value={0}>0 — Free (no gated features)</option>
           <option value={1}>1 — Lite (card payments, WhatsApp messaging)</option>
@@ -117,12 +117,12 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
           <option value={3}>3 — Growth (+ CSV export, cart sync)</option>
           <option value={4}>4 — Business</option>
         </select>
-        <p className="mt-1 text-xs text-gray-500">
+        <p className="mt-1 text-xs text-stone-500">
           Which gated features this plan unlocks — see FEATURE_TIER in src/lib/plan-features.ts.
         </p>
       </div>
 
-      <label className="flex items-center gap-2 rounded-md border border-gray-200 p-3 text-sm">
+      <label className="flex items-center gap-2 rounded-md border border-stone-200 p-3 text-sm">
         <input type="checkbox" name="isActive" defaultChecked={initial?.isActive ?? true} />
         <span>Active — visible for admins to assign to businesses</span>
       </label>
@@ -132,7 +132,7 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-50"
       >
         {pending ? "Saving..." : "Save plan"}
       </button>

@@ -26,11 +26,11 @@ export function ResetPasswordForm({ token }: { token: string }) {
     <AuthCard title="Choose a new password" description="Must be at least 8 characters.">
       <form action={formAction} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">New password</label>
+          <label className="block text-sm font-medium text-stone-700">New password</label>
           <Input type="password" name="password" required placeholder="••••••••" className="mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Confirm password</label>
+          <label className="block text-sm font-medium text-stone-700">Confirm password</label>
           <Input type="password" name="confirmPassword" required placeholder="••••••••" className="mt-1" />
         </div>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}

@@ -29,12 +29,12 @@ export function PlanAssignmentForm({
   return (
     <form action={formAction} className="max-w-md space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Plan</label>
+        <label className="block text-sm font-medium text-stone-700">Plan</label>
         <select
           name="planId"
           defaultValue={initial?.planId ?? ""}
           required
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         >
           <option value="" disabled>
             Select a plan
@@ -49,12 +49,12 @@ export function PlanAssignmentForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Billing interval</label>
+          <label className="block text-sm font-medium text-stone-700">Billing interval</label>
           <select
             name="interval"
             defaultValue={initialInterval}
             onChange={(e) => setPeriodEnd(toDateInputValue(addCycle(new Date(), e.target.value as Cycle)))}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           >
             <option value="MONTHLY">Monthly</option>
             <option value="BIANNUAL">Bi-Annually</option>
@@ -62,11 +62,11 @@ export function PlanAssignmentForm({
           </select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Status</label>
+          <label className="block text-sm font-medium text-stone-700">Status</label>
           <select
             name="status"
             defaultValue={initial?.status ?? "ACTIVE"}
-            className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
           >
             <option value="TRIALING">Trialing</option>
             <option value="ACTIVE">Active</option>
@@ -77,15 +77,15 @@ export function PlanAssignmentForm({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Current period end</label>
+        <label className="block text-sm font-medium text-stone-700">Current period end</label>
         <input
           name="currentPeriodEnd"
           type="date"
           value={periodEnd}
           onChange={(e) => setPeriodEnd(e.target.value)}
-          className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
-        <p className="mt-1 text-xs text-gray-400">Auto-set from the billing interval — adjust if it should differ.</p>
+        <p className="mt-1 text-xs text-stone-400">Auto-set from the billing interval — adjust if it should differ.</p>
       </div>
 
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
@@ -94,7 +94,7 @@ export function PlanAssignmentForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800 disabled:opacity-50"
       >
         {pending ? "Saving..." : "Save plan"}
       </button>

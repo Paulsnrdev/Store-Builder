@@ -15,16 +15,16 @@ export function CompleteStoreForm({ name }: { name: string }) {
 
   return (
     <form action={formAction} className="space-y-4">
-      <p className="text-sm text-gray-500">
-        You&apos;re signed in as <span className="font-medium text-gray-700">{name}</span>. One more step — name your
+      <p className="text-sm text-stone-500">
+        You&apos;re signed in as <span className="font-medium text-stone-700">{name}</span>. One more step — name your
         store.
       </p>
       <div>
-        <label className="block text-sm font-medium text-gray-700">Store name</label>
+        <label className="block text-sm font-medium text-stone-700">Store name</label>
         <Input name="storeName" type="text" required placeholder="e.g. Chunkz" autoFocus className="mt-1" />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700">What do you sell?</label>
+        <label className="block text-sm font-medium text-stone-700">What do you sell?</label>
         <Select name="niche" required defaultValue="" className="mt-1">
           <option value="" disabled>
             Select a niche

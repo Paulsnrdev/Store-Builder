@@ -48,19 +48,19 @@ export function ProductForm({
   return (
     <form action={formAction} className="max-w-2xl space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Name</label>
+        <label className="block text-sm font-medium text-stone-700">Name</label>
         <Input name="name" type="text" required defaultValue={initial?.name} className="mt-1" />
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Description</label>
+        <label className="block text-sm font-medium text-stone-700">Description</label>
         <div className="mt-1">
           <RichTextEditor name="description" defaultValue={initial?.description} />
         </div>
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Category</label>
+        <label className="block text-sm font-medium text-stone-700">Category</label>
         <Select name="categoryId" defaultValue={initial?.categoryId ?? ""} className="mt-1">
           <option value="">No category</option>
           {categories.map((c) => (
@@ -73,7 +73,7 @@ export function ProductForm({
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Price (₦)</label>
+          <label className="block text-sm font-medium text-stone-700">Price (₦)</label>
           <Input
             name="price"
             type="number"
@@ -86,22 +86,22 @@ export function ProductForm({
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Compare-at price</label>
+          <label className="block text-sm font-medium text-stone-700">Compare-at price</label>
           <Input name="compareAtPrice" type="number" step="0.01" min="0" defaultValue={initial?.compareAtPrice ?? ""} className="mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Cost price</label>
+          <label className="block text-sm font-medium text-stone-700">Cost price</label>
           <Input name="costPrice" type="number" step="0.01" min="0" defaultValue={initial?.costPrice ?? ""} className="mt-1" />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">SKU</label>
+          <label className="block text-sm font-medium text-stone-700">SKU</label>
           <Input name="sku" type="text" defaultValue={initial?.sku ?? ""} className="mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Weight (kg)</label>
+          <label className="block text-sm font-medium text-stone-700">Weight (kg)</label>
           <Input name="weight" type="number" step="0.01" min="0" defaultValue={initial?.weight ?? ""} className="mt-1" />
         </div>
       </div>
@@ -110,7 +110,7 @@ export function ProductForm({
       <input type="hidden" name="images" value={JSON.stringify(images)} />
 
       <div className="flex items-center gap-6">
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-stone-700">
           <input
             type="checkbox"
             name="trackInventory"
@@ -126,27 +126,27 @@ export function ProductForm({
       </div>
 
       <div className="flex items-center gap-6">
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" name="isActive" defaultChecked={initial?.isActive ?? true} className="accent-brand-600" />
           Active (visible in store)
         </label>
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-stone-700">
           <input type="checkbox" name="isFeatured" defaultChecked={initial?.isFeatured ?? false} className="accent-brand-600" />
           Featured
         </label>
       </div>
 
       <div>
-        <h3 className="text-sm font-medium text-gray-700">Variants</h3>
+        <h3 className="text-sm font-medium text-stone-700">Variants</h3>
         {canUseVariants ? (
           <>
-            <p className="mb-2 text-xs text-gray-400">
+            <p className="mb-2 text-xs text-stone-400">
               Optional. Define options like Size and Colour to sell this product in multiple combinations.
             </p>
             <VariantEditor initialVariants={variants} basePrice={price} onChange={setVariants} />
           </>
         ) : (
-          <p className="mt-1 rounded-md border border-gray-200 bg-gray-50 p-3 text-sm text-gray-500">
+          <p className="mt-1 rounded-md border border-stone-200 bg-stone-50 p-3 text-sm text-stone-500">
             Product variants are available on the Basic plan and above.{" "}
             <a href="/dashboard/billing" className="font-medium text-brand-600 hover:underline">
               Upgrade

@@ -68,7 +68,7 @@ export default async function OrdersPage({
           Filter
         </Button>
         {(q || status || payment) && (
-          <Link href="/dashboard/orders" className="text-sm text-gray-500 hover:underline">
+          <Link href="/dashboard/orders" className="text-sm text-stone-500 hover:underline">
             Clear
           </Link>
         )}
@@ -91,22 +91,22 @@ export default async function OrdersPage({
             {orders.map((order) => (
               <tr key={order.id}>
                 <td className="px-4 py-3">
-                  <Link href={`/dashboard/orders/${order.id}`} className="font-medium text-gray-900 hover:underline">
+                  <Link href={`/dashboard/orders/${order.id}`} className="font-medium text-stone-900 hover:underline">
                     {order.orderNumber}
                   </Link>
                 </td>
-                <td className="px-4 py-3 text-gray-700">
+                <td className="px-4 py-3 text-stone-700">
                   <div>{order.customer.name}</div>
-                  <div className="text-xs text-gray-400">{order.customer.phone}</div>
+                  <div className="text-xs text-stone-400">{order.customer.phone}</div>
                 </td>
-                <td className="px-4 py-3 text-gray-700">₦{Number(order.total).toLocaleString()}</td>
+                <td className="px-4 py-3 text-stone-700">₦{Number(order.total).toLocaleString()}</td>
                 <td className="px-4 py-3">
                   <StatusBadge tone={orderStatusClass[order.status]}>{orderStatusLabel[order.status]}</StatusBadge>
                 </td>
-                <td className="px-4 py-3 text-gray-500">{paymentMethodLabel[order.paymentMethod]}</td>
-                <td className="px-4 py-3 text-gray-500">{order.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
+                <td className="px-4 py-3 text-stone-500">{paymentMethodLabel[order.paymentMethod]}</td>
+                <td className="px-4 py-3 text-stone-500">{order.createdAt.toLocaleDateString("en-NG", { day: "numeric", month: "short", year: "numeric" })}</td>
                 <td className="px-4 py-3 text-right">
-                  <Link href={`/dashboard/orders/${order.id}`} className="font-medium text-gray-600 hover:underline">
+                  <Link href={`/dashboard/orders/${order.id}`} className="font-medium text-stone-600 hover:underline">
                     View
                   </Link>
                 </td>

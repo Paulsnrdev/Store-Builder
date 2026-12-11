@@ -21,7 +21,7 @@ export function CategoryForm({
   return (
     <form action={formAction} className="max-w-md space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Name</label>
+        <label className="block text-sm font-medium text-stone-700">Name</label>
         <Input name="name" type="text" required defaultValue={initial?.name} className="mt-1" />
       </div>
 
@@ -29,7 +29,7 @@ export function CategoryForm({
       <input type="hidden" name="imageUrl" value={imageUrl ?? ""} />
 
       <div>
-        <label className="block text-sm font-medium text-gray-700">Sort order</label>
+        <label className="block text-sm font-medium text-stone-700">Sort order</label>
         <Input name="sortOrder" type="number" defaultValue={initial?.sortOrder ?? 0} className="mt-1 w-32" />
       </div>
 

@@ -21,14 +21,14 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
   return (
     <div className="max-w-2xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold text-gray-900">{store.name}</h1>
-        <p className="mt-1 text-sm text-gray-500">
+        <h1 className="text-2xl font-semibold text-stone-900">{store.name}</h1>
+        <p className="mt-1 text-sm text-stone-500">
           Owned by {store.user.name} ({store.user.email}) &middot; /shop/{store.slug}
         </p>
       </div>
 
       <section>
-        <h2 className="text-sm font-semibold text-gray-900">Store details</h2>
+        <h2 className="text-sm font-semibold text-stone-900">Store details</h2>
         <div className="mt-3">
           <BusinessDetailsForm
             action={updateStoreDetailsAdmin.bind(null, store.id)}
@@ -46,7 +46,7 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold text-gray-900">Subscription</h2>
+        <h2 className="text-sm font-semibold text-stone-900">Subscription</h2>
         <div className="mt-3">
           <PlanAssignmentForm
             storeId={store.id}
@@ -68,15 +68,15 @@ export default async function BusinessDetailPage({ params }: { params: Promise<{
       </section>
 
       <section>
-        <h2 className="text-sm font-semibold text-gray-900">Access</h2>
+        <h2 className="text-sm font-semibold text-stone-900">Access</h2>
         <div className="mt-3">
           <SuspendControl storeId={store.id} isSuspended={store.isSuspended} reason={store.suspendedReason} />
         </div>
       </section>
 
-      <section className="border-t border-gray-200 pt-6">
+      <section className="border-t border-stone-200 pt-6">
         <h2 className="text-sm font-semibold text-red-700">Danger zone</h2>
-        <p className="mt-1 text-sm text-gray-500">
+        <p className="mt-1 text-sm text-stone-500">
           Permanently deletes this store and all its products, orders, and customers. The owner&apos;s login is not affected.
         </p>
         <div className="mt-3">

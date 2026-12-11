@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
@@ -18,44 +19,89 @@ import {
   Wallet,
   Settings,
   LogOut,
+  Menu,
+  X,
+  ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
+import { cn } from "@/lib/cn";
 
-const links: { href: string; label: string; icon: LucideIcon; ownerOnly: boolean }[] = [
-  { href: "/dashboard", label: "Overview", icon: LayoutDashboard, ownerOnly: false },
-  { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3, ownerOnly: false },
-  { href: "/dashboard/products", label: "Products", icon: Package, ownerOnly: false },
-  { href: "/dashboard/categories", label: "Categories", icon: FolderTree, ownerOnly: false },
-  { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag, ownerOnly: false },
-  { href: "/dashboard/customers", label: "Customers", icon: Users, ownerOnly: false },
-  { href: "/dashboard/shipping", label: "Shipping", icon: Truck, ownerOnly: false },
-  { href: "/dashboard/discounts", label: "Discounts", icon: Percent, ownerOnly: false },
-  { href: "/dashboard/balance", label: "Balance", icon: Wallet, ownerOnly: true },
-  { href: "/dashboard/team", label: "Team", icon: UserPlus, ownerOnly: true },
-  { href: "/dashboard/billing", label: "Billing", icon: CreditCard, ownerOnly: true },
-  { href: "/dashboard/settings", label: "Settings", icon: Settings, ownerOnly: false },
+type NavLink = { href: string; label: string; icon: LucideIcon; ownerOnly: boolean };
+
+const NAV_GROUPS: { label?: string; links: NavLink[] }[] = [
+  {
+    links: [
+      { href: "/dashboard", label: "Overview", icon: LayoutDashboard, ownerOnly: false },
+      { href: "/dashboard/orders", label: "Orders", icon: ShoppingBag, ownerOnly: false },
+      { href: "/dashboard/products", label: "Products", icon: Package, ownerOnly: false },
+      { href: "/dashboard/categories", label: "Categories", icon: FolderTree, ownerOnly: false },
+      { href: "/dashboard/customers", label: "Customers", icon: Users, ownerOnly: false },
+      { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3, ownerOnly: false },
+    ],
+  },
+  {
+    label: "Selling",
+    links: [
+      { href: "/dashboard/shipping", label: "Shipping", icon: Truck, ownerOnly: false },
+      { href: "/dashboard/discounts", label: "Discounts", icon: Percent, ownerOnly: false },
+    ],
+  },
+  {
+    label: "Account",
+    links: [
+      { href: "/dashboard/balance", label: "Balance", icon: Wallet, ownerOnly: true },
+      { href: "/dashboard/team", label: "Team", icon: UserPlus, ownerOnly: true },
+      { href: "/dashboard/billing", label: "Billing", icon: CreditCard, ownerOnly: true },
+      { href: "/dashboard/settings", label: "Settings", icon: Settings, ownerOnly: false },
+    ],
+  },
 ];
+
+type SidebarProps = {
+  storeName: string;
+  storeSlug: string;
+  logoUrl: string | null;
+  isPublished: boolean;
+  planName: string;
+  isOwner: boolean;
+};
 
 function NavLinks({ pathname, isOwner, onNavigate }: { pathname: string; isOwner: boolean; onNavigate?: () => void }) {
   return (
-    <nav className="space-y-1">
-      {links.filter((link) => isOwner || !link.ownerOnly).map((link) => {
-        const active = link.href === "/dashboard" ? pathname === link.href : pathname.startsWith(link.href);
-        const Icon = link.icon;
+    <nav aria-label="Dashboard" className="space-y-5">
+      {NAV_GROUPS.map((group, i) => {
+        const links = group.links.filter((link) => isOwner || !link.ownerOnly);
+        if (!links.length) return null;
         return (
-          <Link
-            key={link.href}
-            href={link.href}
-            onClick={onNavigate}
-            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-all ${
-              active
-                ? "bg-linear-to-r from-brand-400 to-brand-600 text-white shadow-glow"
-                : "text-gray-600 hover:bg-brand-50 hover:text-gray-900"
-            }`}
-          >
-            <Icon className={`h-4 w-4 ${active ? "text-white" : "text-gray-400"}`} />
-            {link.label}
-          </Link>
+          <div key={group.label ?? i}>
+            {group.label && (
+              <p className="mb-1.5 px-3 text-[11px] font-medium uppercase tracking-[0.1em] text-stone-400">{group.label}</p>
+            )}
+            <ul className="space-y-0.5">
+              {links.map((link) => {
+                const active = link.href === "/dashboard" ? pathname === link.href : pathname.startsWith(link.href);
+                const Icon = link.icon;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
+                        active
+                          ? "bg-white font-medium text-ink shadow-card ring-1 ring-line"
+                          : "text-stone-600 hover:bg-stone-100 hover:text-ink"
+                      )}
+                    >
+                      <Icon className={cn("h-4 w-4", active ? "text-brand-700" : "text-stone-400")} />
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
         );
       })}
     </nav>
@@ -64,98 +110,154 @@ function NavLinks({ pathname, isOwner, onNavigate }: { pathname: string; isOwner
 
 function PlanBadge({ planName, isOwner }: { planName: string; isOwner: boolean }) {
   const className =
-    "inline-flex items-center gap-1 rounded-full bg-linear-to-r from-brand-400 to-brand-600 px-2.5 py-0.5 text-xs font-medium text-white";
+    "inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-800 ring-1 ring-inset ring-brand-600/15";
   if (!isOwner) return <span className={className}>{planName} plan</span>;
   return (
-    <Link href="/dashboard/billing" className={`${className} transition-transform hover:scale-105`}>
+    <Link href="/dashboard/billing" className={cn(className, "transition-colors hover:bg-brand-100")}>
       {planName} plan
     </Link>
   );
 }
 
-export function Sidebar({ storeName, planName, isOwner }: { storeName: string; planName: string; isOwner: boolean }) {
+function StoreAvatar({ storeName, logoUrl }: { storeName: string; logoUrl: string | null }) {
+  if (logoUrl) {
+    return (
+      <span className="relative h-9 w-9 shrink-0 overflow-hidden rounded-lg bg-stone-100 ring-1 ring-line">
+        <Image src={logoUrl} alt="" fill sizes="36px" className="object-cover" />
+      </span>
+    );
+  }
+  return (
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 font-display text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
+      {storeName.charAt(0).toUpperCase()}
+    </span>
+  );
+}
+
+function StoreHeader({ storeName, storeSlug, logoUrl, isPublished, planName, isOwner }: SidebarProps) {
+  return (
+    <div className="px-1">
+      <div className="flex items-center gap-3">
+        <StoreAvatar storeName={storeName} logoUrl={logoUrl} />
+        <div className="min-w-0">
+          <p className="truncate font-display text-[15px] font-semibold tracking-tight text-ink">{storeName}</p>
+          <div className="mt-0.5">
+            <PlanBadge planName={planName} isOwner={isOwner} />
+          </div>
+        </div>
+      </div>
+      {isPublished && (
+        <a
+          href={`/shop/${storeSlug}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 flex items-center justify-between rounded-lg bg-white px-3 py-2 text-xs text-stone-600 ring-1 ring-line transition-colors hover:text-ink hover:ring-stone-300"
+        >
+          <span className="truncate">/shop/{storeSlug}</span>
+          <span className="flex shrink-0 items-center gap-0.5 font-medium text-brand-700">
+            View store <ArrowUpRight className="h-3.5 w-3.5" />
+          </span>
+        </a>
+      )}
+    </div>
+  );
+}
+
+function SignOutButton({ onClick }: { onClick?: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        onClick?.();
+        signOut({ callbackUrl: "/login" });
+      }}
+      className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-stone-600 transition-colors hover:bg-stone-100 hover:text-ink"
+    >
+      <LogOut className="h-4 w-4 text-stone-400" />
+      Sign out
+    </button>
+  );
+}
+
+export function Sidebar(props: SidebarProps) {
+  const { storeName, planName, isOwner } = props;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <>
-      {/* Desktop/tablet sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-gray-200 bg-white sm:flex sm:flex-col sm:p-4 print:hidden">
-        <div className="mb-1 px-2 text-lg font-bold tracking-tight text-gray-900">{storeName}</div>
-        <div className="mb-6 px-2">
-          <PlanBadge planName={planName} isOwner={isOwner} />
+      {/* Desktop/tablet sidebar — sticky so navigation stays reachable on long pages. */}
+      <aside className="hidden w-64 shrink-0 border-r border-line bg-paper sm:sticky sm:top-0 sm:flex sm:h-screen sm:flex-col sm:self-start print:hidden">
+        <div className="border-b border-line p-4">
+          <StoreHeader {...props} />
         </div>
-        <NavLinks pathname={pathname} isOwner={isOwner} />
-        <button
-          onClick={() => signOut({ callbackUrl: "/login" })}
-          className="mt-1 flex items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100"
-        >
-          <LogOut className="h-4 w-4" />
-          Sign out
-        </button>
+        <div className="flex-1 overflow-y-auto p-3">
+          <NavLinks pathname={pathname} isOwner={isOwner} />
+        </div>
+        <div className="border-t border-line p-3">
+          <SignOutButton />
+        </div>
       </aside>
 
       {/* Mobile top bar */}
-      <div className="flex items-center gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:hidden print:hidden">
+      <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-line bg-paper/90 px-4 py-2.5 backdrop-blur-md sm:hidden print:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
-          className="-ml-2 flex h-9 w-9 items-center justify-center rounded-md text-gray-700"
+          aria-expanded={open}
+          aria-controls="dashboard-drawer"
+          className="-ml-2 flex h-10 w-10 items-center justify-center rounded-md text-ink hover:bg-stone-100"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" />
-          </svg>
+          <Menu className="h-5 w-5" />
         </button>
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate text-base font-semibold text-gray-900">{storeName}</span>
-        </div>
-        <div className="ml-auto">
-          <PlanBadge planName={planName} isOwner={isOwner} />
-        </div>
+        <span className="min-w-0 flex-1 truncate font-display text-base font-semibold tracking-tight text-ink">{storeName}</span>
+        <PlanBadge planName={planName} isOwner={isOwner} />
       </div>
 
       {/* Mobile off-canvas drawer */}
       <div
-        className={`fixed inset-0 z-30 sm:hidden print:hidden ${open ? "pointer-events-auto" : "pointer-events-none"}`}
+        className={cn("fixed inset-0 z-30 sm:hidden print:hidden", open ? "pointer-events-auto" : "pointer-events-none")}
         aria-hidden={!open}
+        inert={!open}
       >
         <div
           onClick={() => setOpen(false)}
-          className={`absolute inset-0 bg-black/40 transition-opacity duration-300 ${open ? "opacity-100" : "opacity-0"}`}
+          className={cn("absolute inset-0 bg-ink/40 transition-opacity duration-300", open ? "opacity-100" : "opacity-0")}
         />
         <div
-          className={`absolute inset-y-0 left-0 flex w-72 max-w-[80%] flex-col bg-white shadow-xl transition-transform duration-300 ease-out ${
-            open ? "translate-x-0" : "-translate-x-full"
-          }`}
+          id="dashboard-drawer"
+          className={cn(
+            "absolute inset-y-0 left-0 flex w-72 max-w-[85%] flex-col bg-paper transition-transform duration-300 ease-out",
+            // Shadow only while open, otherwise it bleeds in from offscreen.
+            open ? "translate-x-0 shadow-float" : "-translate-x-full"
+          )}
         >
-          <div className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
-            <span className="text-lg font-semibold text-gray-900">{storeName}</span>
+          <div className="flex items-start justify-between gap-2 border-b border-line p-4">
+            <div className="min-w-0 flex-1">
+              <StoreHeader {...props} />
+            </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close menu"
-              className="flex h-9 w-9 items-center justify-center rounded-md text-gray-700"
+              className="-mr-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-ink hover:bg-stone-100"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
+              <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="flex-1 overflow-y-auto p-4">
+          <div className="flex-1 overflow-y-auto p-3">
             <NavLinks pathname={pathname} isOwner={isOwner} onNavigate={() => setOpen(false)} />
           </div>
-          <div className="border-t border-gray-100 p-4">
-            <button
-              onClick={() => {
-                setOpen(false);
-                signOut({ callbackUrl: "/login" });
-              }}
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-gray-500 transition-colors hover:bg-gray-100"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
+          <div className="border-t border-line p-3">
+            <SignOutButton onClick={() => setOpen(false)} />
           </div>
         </div>
       </div>

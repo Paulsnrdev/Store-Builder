@@ -44,19 +44,19 @@ export function OrderTimeline({
             <li key={step.key} className="flex items-center gap-3 text-sm">
               <span
                 className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs ${
-                  reached ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-400"
+                  reached ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-400"
                 }`}
               >
                 {reached ? "✓" : ""}
               </span>
-              <span className={reached ? "text-gray-900" : "text-gray-400"}>{step.label}</span>
-              {date && <span className="text-xs text-gray-400">{date}</span>}
+              <span className={reached ? "text-stone-900" : "text-stone-400"}>{step.label}</span>
+              {date && <span className="text-xs text-stone-400">{date}</span>}
             </li>
           );
         })}
       </ol>
       {isTerminal && (
-        <div className={`mt-3 rounded-md px-3 py-2 text-sm font-medium ${status === "CANCELLED" ? "bg-gray-100 text-gray-600" : "bg-red-50 text-red-700"}`}>
+        <div className={`mt-3 rounded-md px-3 py-2 text-sm font-medium ${status === "CANCELLED" ? "bg-stone-100 text-stone-600" : "bg-red-50 text-red-700"}`}>
           {status === "CANCELLED" ? "Cancelled" : "Refunded"} — {fmt(updatedAt)}
         </div>
       )}

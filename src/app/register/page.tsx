@@ -27,7 +27,7 @@ export default async function RegisterPage() {
   return (
     <AuthCard title="Create your store" description="Start selling in minutes" size="md">
       <RegisterForm />
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-stone-500">
         Already have an account?{" "}
         <Link href="/login" className="font-medium text-brand-600 hover:underline">
           Sign in

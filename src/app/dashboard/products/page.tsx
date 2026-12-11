@@ -94,13 +94,13 @@ export default async function ProductsPage({
           Filter
         </Button>
         {(q || category || status || stock) && (
-          <Link href="/dashboard/products" className="text-sm text-gray-500 hover:underline">
+          <Link href="/dashboard/products" className="text-sm text-stone-500 hover:underline">
             Clear
           </Link>
         )}
         <Link
           href="/dashboard/products/import-export"
-          className="ml-auto text-sm font-medium text-gray-600 hover:underline"
+          className="ml-auto text-sm font-medium text-stone-600 hover:underline"
         >
           Import / Export
         </Link>

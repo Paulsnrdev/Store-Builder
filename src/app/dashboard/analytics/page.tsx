@@ -19,7 +19,7 @@ export default async function AnalyticsPage() {
       <div>
         <PageHeader title="Analytics" />
         <Card className="mt-6">
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-stone-600">
             The analytics dashboard is available on the Business plan.{" "}
             <a href="/dashboard/billing" className="font-medium text-brand-600 hover:underline">
               Upgrade your plan
@@ -88,21 +88,21 @@ export default async function AnalyticsPage() {
 
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card>
-          <p className="text-xs font-medium uppercase text-gray-500">Revenue (12mo)</p>
-          <p className="mt-1 text-2xl font-semibold text-gray-900">₦{totalRevenue.toLocaleString()}</p>
+          <p className="text-xs font-medium uppercase text-stone-500">Revenue (12mo)</p>
+          <p className="mt-1 text-2xl font-semibold text-stone-900">₦{totalRevenue.toLocaleString()}</p>
         </Card>
         <Card>
-          <p className="text-xs font-medium uppercase text-gray-500">Average order value</p>
-          <p className="mt-1 text-2xl font-semibold text-gray-900">₦{Math.round(avgOrderValue).toLocaleString()}</p>
+          <p className="text-xs font-medium uppercase text-stone-500">Average order value</p>
+          <p className="mt-1 text-2xl font-semibold text-stone-900">₦{Math.round(avgOrderValue).toLocaleString()}</p>
         </Card>
         <Card>
-          <p className="text-xs font-medium uppercase text-gray-500">Paid orders (12mo)</p>
-          <p className="mt-1 text-2xl font-semibold text-gray-900">{paidOrders.length}</p>
+          <p className="text-xs font-medium uppercase text-stone-500">Paid orders (12mo)</p>
+          <p className="mt-1 text-2xl font-semibold text-stone-900">{paidOrders.length}</p>
         </Card>
       </div>
 
       <Card className="mt-4">
-        <h2 className="text-sm font-semibold text-gray-900">Revenue by month</h2>
+        <h2 className="text-sm font-semibold text-stone-900">Revenue by month</h2>
         <div className="mt-4">
           <RevenueChart data={monthlyChart} />
         </div>
@@ -110,54 +110,54 @@ export default async function AnalyticsPage() {
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
-          <h2 className="text-sm font-semibold text-gray-900">Top products by revenue</h2>
-          <div className="mt-3 divide-y divide-gray-100">
+          <h2 className="text-sm font-semibold text-stone-900">Top products by revenue</h2>
+          <div className="mt-3 divide-y divide-stone-100">
             {topProducts.map((p) => (
               <div key={p.name} className="flex items-center justify-between py-2 text-sm">
-                <span className="text-gray-900">{p.name}</span>
-                <span className="text-gray-500">
+                <span className="text-stone-900">{p.name}</span>
+                <span className="text-stone-500">
                   ₦{p.revenue.toLocaleString()} · {p.quantity} sold
                 </span>
               </div>
             ))}
-            {topProducts.length === 0 && <p className="py-4 text-center text-sm text-gray-400">No sales yet.</p>}
+            {topProducts.length === 0 && <p className="py-4 text-center text-sm text-stone-400">No sales yet.</p>}
           </div>
         </Card>
 
         <Card>
-          <h2 className="text-sm font-semibold text-gray-900">Customers</h2>
+          <h2 className="text-sm font-semibold text-stone-900">Customers</h2>
           <div className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-600">New (1 order)</span>
-              <span className="font-medium text-gray-900">{newCustomers}</span>
+              <span className="text-stone-600">New (1 order)</span>
+              <span className="font-medium text-stone-900">{newCustomers}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Returning (2+ orders)</span>
-              <span className="font-medium text-gray-900">{returningCustomers}</span>
+              <span className="text-stone-600">Returning (2+ orders)</span>
+              <span className="font-medium text-stone-900">{returningCustomers}</span>
             </div>
           </div>
 
-          <h2 className="mt-5 text-sm font-semibold text-gray-900">Payment methods (12mo)</h2>
+          <h2 className="mt-5 text-sm font-semibold text-stone-900">Payment methods (12mo)</h2>
           <div className="mt-3 space-y-2 text-sm">
             {Object.entries(paymentMethodCounts).map(([method, count]) => (
               <div key={method} className="flex justify-between">
-                <span className="text-gray-600">{method.replace("_", " ")}</span>
-                <span className="font-medium text-gray-900">{count}</span>
+                <span className="text-stone-600">{method.replace("_", " ")}</span>
+                <span className="font-medium text-stone-900">{count}</span>
               </div>
             ))}
-            {Object.keys(paymentMethodCounts).length === 0 && <p className="text-gray-400">No paid orders yet.</p>}
+            {Object.keys(paymentMethodCounts).length === 0 && <p className="text-stone-400">No paid orders yet.</p>}
           </div>
         </Card>
       </div>
 
       {discounts.length > 0 && (
         <Card className="mt-4">
-          <h2 className="text-sm font-semibold text-gray-900">Top discount codes</h2>
-          <div className="mt-3 divide-y divide-gray-100">
+          <h2 className="text-sm font-semibold text-stone-900">Top discount codes</h2>
+          <div className="mt-3 divide-y divide-stone-100">
             {discounts.map((d) => (
               <div key={d.id} className="flex items-center justify-between py-2 text-sm">
-                <span className="text-gray-900">{d.code}</span>
-                <span className="text-gray-500">{d.usageCount} uses</span>
+                <span className="text-stone-900">{d.code}</span>
+                <span className="text-stone-500">{d.usageCount} uses</span>
               </div>
             ))}
           </div>

@@ -29,14 +29,14 @@ export function PlanPicker({ plans, currentPlanSlug }: { plans: PlanOption[]; cu
 
   return (
     <div>
-      <div className="flex w-fit items-center gap-1 rounded-full border border-gray-200 bg-white p-1">
+      <div className="flex w-fit items-center gap-1 rounded-full border border-stone-200 bg-white p-1">
         {(Object.keys(CYCLE_LABEL) as Cycle[]).map((c) => (
           <button
             key={c}
             type="button"
             onClick={() => setCycle(c)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
-              cycle === c ? "bg-brand-600 text-white" : "text-gray-600 hover:text-gray-900"
+              cycle === c ? "bg-brand-600 text-white" : "text-stone-600 hover:text-stone-900"
             }`}
           >
             {CYCLE_LABEL[c]}
@@ -52,13 +52,13 @@ export function PlanPicker({ plans, currentPlanSlug }: { plans: PlanOption[]; cu
           const isCurrent = plan.slug === currentPlanSlug;
           const amount = cycleAmount(plan.monthlyPrice, cycle);
           return (
-            <div key={plan.slug} className="flex flex-col rounded-xl border border-gray-200 bg-white p-5 shadow-card">
-              <h3 className="font-semibold text-gray-900">{plan.name}</h3>
-              <p className="mt-2 text-2xl font-bold text-gray-900">
+            <div key={plan.slug} className="flex flex-col rounded-xl border border-stone-200 bg-white p-5 shadow-card">
+              <h3 className="font-semibold text-stone-900">{plan.name}</h3>
+              <p className="mt-2 text-2xl font-bold text-stone-900">
                 ₦{amount.toLocaleString()}
-                <span className="text-sm font-normal text-gray-500"> / {CYCLE_LABEL[cycle].toLowerCase()}</span>
+                <span className="text-sm font-normal text-stone-500"> / {CYCLE_LABEL[cycle].toLowerCase()}</span>
               </p>
-              <p className="mt-2 text-sm text-gray-600">
+              <p className="mt-2 text-sm text-stone-600">
                 {plan.productLimit == null ? "Unlimited products" : `Up to ${plan.productLimit} products`}
               </p>
               <div className="mt-4">

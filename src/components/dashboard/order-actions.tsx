@@ -48,7 +48,7 @@ export function OrderActions({ orderId, status, paymentMethod }: Props) {
 
   return (
     <Card>
-      <h2 className="text-sm font-semibold text-gray-900">Actions</h2>
+      <h2 className="text-sm font-semibold text-stone-900">Actions</h2>
       {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
       <div className="mt-3 flex flex-wrap gap-2">
@@ -101,7 +101,7 @@ export function OrderActions({ orderId, status, paymentMethod }: Props) {
       </div>
 
       {canMarkShipped && showShipForm && (
-        <div className="mt-3 flex items-center gap-2 border-t border-gray-100 pt-3">
+        <div className="mt-3 flex items-center gap-2 border-t border-stone-100 pt-3">
           <Input
             type="text"
             value={trackingNote}

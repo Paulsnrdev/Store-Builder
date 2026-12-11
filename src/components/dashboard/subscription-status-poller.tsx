@@ -23,7 +23,7 @@ export function SubscriptionStatusPoller() {
   }, [attempts, router]);
 
   return (
-    <p className="mt-2 flex items-center gap-2 text-sm text-gray-500">
+    <p className="mt-2 flex items-center gap-2 text-sm text-stone-500">
       <span className="h-2 w-2 animate-pulse rounded-full bg-amber-500" />
       Confirming your payment...
     </p>

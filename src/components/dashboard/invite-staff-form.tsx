@@ -14,7 +14,7 @@ export function InviteStaffForm() {
     <form action={formAction}>
       <div className="flex items-end gap-2">
         <div className="flex-1">
-          <label className="block text-sm font-medium text-gray-700">Invite by email</label>
+          <label className="block text-sm font-medium text-stone-700">Invite by email</label>
           <Input name="email" type="email" required placeholder="teammate@email.com" className="mt-1" />
         </div>
         <Button type="submit" disabled={pending}>

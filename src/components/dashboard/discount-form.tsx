@@ -42,7 +42,7 @@ export function DiscountForm({
   return (
     <form action={formAction} className="max-w-lg space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Code</label>
+        <label className="block text-sm font-medium text-stone-700">Code</label>
         <Input
           name="code"
           defaultValue={initial.code}
@@ -55,21 +55,21 @@ export function DiscountForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Type</label>
+          <label className="block text-sm font-medium text-stone-700">Type</label>
           <Select name="type" defaultValue={initial.type} className="mt-1">
             <option value="PERCENTAGE">Percentage off</option>
             <option value="FIXED">Fixed amount off (₦)</option>
           </Select>
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Value</label>
+          <label className="block text-sm font-medium text-stone-700">Value</label>
           <Input name="value" type="number" min="0" step="0.01" defaultValue={initial.value} required className="mt-1" />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Minimum order (₦)</label>
+          <label className="block text-sm font-medium text-stone-700">Minimum order (₦)</label>
           <Input
             name="minOrderValue"
             type="number"
@@ -81,7 +81,7 @@ export function DiscountForm({
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Usage limit</label>
+          <label className="block text-sm font-medium text-stone-700">Usage limit</label>
           <Input
             name="usageLimit"
             type="number"
@@ -96,16 +96,16 @@ export function DiscountForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Starts at</label>
+          <label className="block text-sm font-medium text-stone-700">Starts at</label>
           <Input name="startsAt" type="date" defaultValue={initial.startsAt ?? ""} className="mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Expires at</label>
+          <label className="block text-sm font-medium text-stone-700">Expires at</label>
           <Input name="expiresAt" type="date" defaultValue={initial.expiresAt ?? ""} className="mt-1" />
         </div>
       </div>
 
-      <label className="flex items-center gap-2 rounded-md border border-gray-200 p-3 text-sm">
+      <label className="flex items-center gap-2 rounded-md border border-stone-200 p-3 text-sm">
         <input type="checkbox" name="isActive" defaultChecked={initial.isActive} className="accent-brand-600" />
         <span>Active</span>
       </label>

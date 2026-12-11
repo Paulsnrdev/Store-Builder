@@ -50,33 +50,33 @@ export function ShippingZoneForm({
   return (
     <form action={formAction} className="max-w-lg space-y-6">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Zone name</label>
+        <label className="block text-sm font-medium text-stone-700">Zone name</label>
         <Input name="name" defaultValue={initial.name} required placeholder="e.g. Lagos, South West, Rest of Nigeria" className="mt-1" />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Shipping rate (₦)</label>
+          <label className="block text-sm font-medium text-stone-700">Shipping rate (₦)</label>
           <Input name="rate" type="number" min="0" step="0.01" defaultValue={initial.rate} required className="mt-1" />
         </div>
         <div>
-          <label className="block text-sm font-medium text-gray-700">Free above (₦)</label>
+          <label className="block text-sm font-medium text-stone-700">Free above (₦)</label>
           <Input name="freeAbove" type="number" min="0" step="0.01" defaultValue={initial.freeAbove ?? ""} placeholder="Optional" className="mt-1" />
         </div>
       </div>
 
       <div>
         <div className="flex items-center justify-between">
-          <label className="block text-sm font-medium text-gray-700">States in this zone</label>
-          <span className="text-xs text-gray-400">{selected.size} selected</span>
+          <label className="block text-sm font-medium text-stone-700">States in this zone</label>
+          <span className="text-xs text-stone-400">{selected.size} selected</span>
         </div>
-        <div className="mt-2 max-h-96 space-y-4 overflow-y-auto rounded-md border border-gray-200 p-3">
+        <div className="mt-2 max-h-96 space-y-4 overflow-y-auto rounded-md border border-stone-200 p-3">
           {NIGERIAN_ZONES.map((zone) => {
             const allSelected = zone.states.every((state) => selected.has(state));
             return (
               <div key={zone.name}>
                 <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold uppercase text-gray-500">{zone.name}</h4>
+                  <h4 className="text-xs font-semibold uppercase text-stone-500">{zone.name}</h4>
                   <button
                     type="button"
                     onClick={() => toggleZone(zone.states)}

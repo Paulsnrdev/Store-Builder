@@ -17,9 +17,9 @@ export function SuspendControl({
   if (isSuspended) {
     return (
       <div className="space-y-3">
-        {reason && <p className="text-sm text-gray-500">Reason: {reason}</p>}
+        {reason && <p className="text-sm text-stone-500">Reason: {reason}</p>}
         <form action={activateStore.bind(null, storeId)}>
-          <button type="submit" className="rounded-md bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800">
+          <button type="submit" className="rounded-md bg-stone-900 px-4 py-2 text-sm font-medium text-white hover:bg-stone-800">
             Reactivate store
           </button>
         </form>
@@ -41,7 +41,7 @@ export function SuspendControl({
         name="reason"
         placeholder="Reason for suspension (optional)"
         rows={2}
-        className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm"
+        className="w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
       />
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}
       <button

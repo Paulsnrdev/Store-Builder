@@ -43,15 +43,15 @@ export default async function ShippingPage() {
           <TableBody>
             {zones.map((zone) => (
               <tr key={zone.id}>
-                <td className="px-4 py-3 font-medium text-gray-900">{zone.name}</td>
-                <td className="max-w-xs px-4 py-3 text-gray-500">
+                <td className="px-4 py-3 font-medium text-stone-900">{zone.name}</td>
+                <td className="max-w-xs px-4 py-3 text-stone-500">
                   {zone.states.length > 4 ? `${zone.states.slice(0, 4).join(", ")} +${zone.states.length - 4} more` : zone.states.join(", ")}
                 </td>
-                <td className="px-4 py-3 text-gray-700">₦{Number(zone.rate).toLocaleString()}</td>
-                <td className="px-4 py-3 text-gray-500">{zone.freeAbove ? `₦${Number(zone.freeAbove).toLocaleString()}` : "—"}</td>
+                <td className="px-4 py-3 text-stone-700">₦{Number(zone.rate).toLocaleString()}</td>
+                <td className="px-4 py-3 text-stone-500">{zone.freeAbove ? `₦${Number(zone.freeAbove).toLocaleString()}` : "—"}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-4">
-                    <Link href={`/dashboard/shipping/${zone.id}`} className="font-medium text-gray-600 hover:underline">
+                    <Link href={`/dashboard/shipping/${zone.id}`} className="font-medium text-stone-600 hover:underline">
                       Edit
                     </Link>
                     <DeleteButton action={deleteShippingZone.bind(null, zone.id)} />

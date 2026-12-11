@@ -29,13 +29,13 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       <PageHeader title="Billing" description="Manage your StoreHike plan." />
 
       <Card>
-        <h2 className="text-sm font-semibold text-gray-900">Current plan</h2>
-        <p className="mt-2 text-2xl font-bold text-gray-900">{currentPlanName}</p>
+        <h2 className="text-sm font-semibold text-stone-900">Current plan</h2>
+        <p className="mt-2 text-2xl font-bold text-stone-900">{currentPlanName}</p>
 
         {awaitingConfirmation && <SubscriptionStatusPoller />}
 
         {subscription && subscription.currentPeriodEnd && (
-          <p className="mt-1 text-sm text-gray-500">
+          <p className="mt-1 text-sm text-stone-500">
             {subscription.status === "CANCELED"
               ? `Canceled — features stay active until ${subscription.currentPeriodEnd.toLocaleDateString()}`
               : subscription.paystackCustomerCode
@@ -44,7 +44,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
           </p>
         )}
 
-        <p className="mt-3 text-sm text-gray-600">
+        <p className="mt-3 text-sm text-stone-600">
           {productCount} product{productCount === 1 ? "" : "s"} used
           {currentLimit == null ? " (unlimited)" : ` of ${currentLimit}`}
         </p>
@@ -57,7 +57,7 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </Card>
 
       <div>
-        <h2 className="text-sm font-semibold text-gray-900">Change plan</h2>
+        <h2 className="text-sm font-semibold text-stone-900">Change plan</h2>
         <div className="mt-3">
           <PlanPicker
             plans={plans.map((p) => ({

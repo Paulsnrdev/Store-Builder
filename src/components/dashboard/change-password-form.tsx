@@ -13,15 +13,15 @@ export function ChangePasswordForm() {
   return (
     <form action={formAction} className="max-w-sm space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700">Current password</label>
+        <label className="block text-sm font-medium text-stone-700">Current password</label>
         <Input type="password" name="currentPassword" required className="mt-1" />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700">New password</label>
+        <label className="block text-sm font-medium text-stone-700">New password</label>
         <Input type="password" name="newPassword" required minLength={8} className="mt-1" />
       </div>
       <div>
-        <label className="block text-sm font-medium text-gray-700">Confirm new password</label>
+        <label className="block text-sm font-medium text-stone-700">Confirm new password</label>
         <Input type="password" name="confirmPassword" required className="mt-1" />
       </div>
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}

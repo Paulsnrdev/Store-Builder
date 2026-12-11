@@ -26,7 +26,7 @@ export function ForgotPasswordForm() {
     <AuthCard title="Forgot your password?" description="Enter your email and we'll send you a reset link.">
       <form action={formAction} className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-gray-700">Email</label>
+          <label className="block text-sm font-medium text-stone-700">Email</label>
           <Input type="email" name="email" required placeholder="you@email.com" className="mt-1" />
         </div>
         {state.error && <p className="text-sm text-red-600">{state.error}</p>}
@@ -34,7 +34,7 @@ export function ForgotPasswordForm() {
           {pending ? "Sending..." : "Send reset link"}
         </Button>
       </form>
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-stone-500">
         <Link href="/login" className="font-medium text-brand-600 hover:underline">
           Back to sign in
         </Link>
