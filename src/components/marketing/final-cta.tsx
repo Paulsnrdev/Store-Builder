@@ -13,7 +13,7 @@ export function FinalCta() {
         >
           <span className="block text-white/35 sm:inline">storehike.site/shop/</span>
           <span className="text-white">your-store</span>
-          <span className="ml-1 inline-block h-[0.85em] w-[0.08em] translate-y-[0.12em] bg-saffron" />
+          <span className="caret ml-1 inline-block h-[0.85em] w-[0.08em] translate-y-[0.12em] bg-saffron" />
         </p>
 
         <div className="mt-12 grid gap-8 border-t border-white/10 pt-10 lg:grid-cols-12 lg:items-end lg:gap-12">

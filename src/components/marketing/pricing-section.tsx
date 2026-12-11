@@ -28,7 +28,10 @@ const PLANS: Plan[] = [
       "Manage orders & customers",
       "Cash on delivery & bank transfer",
       "Customizable store link",
-      "Basic store branding (logo, accent color)",
+      "Logo and accent colour branding",
+      "Sales overview & low-stock alerts",
+      "CSV product import",
+      "Search-engine friendly storefront",
     ],
   },
   {
@@ -38,10 +41,8 @@ const PLANS: Plan[] = [
     productLimit: "Up to 20 products",
     adds: [
       "Card payments via Paystack",
-      "Discount codes",
+      "Bank transfers confirmed automatically",
       "WhatsApp order messaging",
-      "Sales dashboard & low-stock alerts",
-      "Search-engine friendly storefront",
     ],
   },
   {
@@ -51,7 +52,7 @@ const PLANS: Plan[] = [
     productLimit: "Up to 100 products",
     adds: [
       "Product variants (size, colour, etc.)",
-      "Full store customization (theme colour & font)",
+      "Storefront font choice",
       "Printable order invoices",
       "Shipping zones by state",
     ],
@@ -61,7 +62,12 @@ const PLANS: Plan[] = [
     tagline: "For sellers scaling up.",
     monthlyPrice: 7600,
     productLimit: "Up to 1,000 products",
-    adds: ["CSV product export", "Cross-device cart sync for customers", "Priority email support"],
+    adds: [
+      "Discount codes",
+      "CSV product export",
+      "Cross-device cart sync for customers",
+      "Priority email support",
+    ],
     popular: true,
   },
   {
@@ -69,7 +75,7 @@ const PLANS: Plan[] = [
     tagline: "For established stores.",
     monthlyPrice: 11000,
     productLimit: "Unlimited products",
-    adds: ["Fastest-priority support"],
+    adds: ["Staff accounts", "Advanced analytics", "Fastest-priority support"],
   },
 ];
 

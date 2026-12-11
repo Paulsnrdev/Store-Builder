@@ -5,19 +5,21 @@ import { CheckoutDemo } from "@/components/marketing/checkout-demo";
 import { SectionIntro } from "@/components/marketing/section-intro";
 import { BrowserFrame, DEMO_PRODUCTS, DEMO_STORE, StatusPill, Swatch } from "@/components/marketing/mockups";
 
-const PAYMENT_POINTS = [
-  { title: "Paystack payments", body: "Customers pay by card on Paystack's secure checkout." },
-  { title: "Bank transfer", body: "Each order gets its own account number, and payment is confirmed automatically." },
+type Point = { title: string; body: string; plan?: string };
+
+const PAYMENT_POINTS: Point[] = [
+  { title: "Paystack payments", plan: "From Lite", body: "Customers pay by card on Paystack's secure checkout." },
+  { title: "Bank transfer", body: "Customers pay into your account. From Lite, each order gets its own account number and payment is confirmed automatically." },
   { title: "Cash on delivery", body: "For customers who'd rather pay the rider." },
-  { title: "Shipping by state", body: "Set delivery fees per state and they're added at checkout." },
+  { title: "Shipping by state", plan: "From Basic", body: "Set delivery fees per state and they're added at checkout." },
 ];
 
-const EXTRAS = [
-  { title: "Discount codes", body: "Run promos for sales seasons and loyal customers." },
-  { title: "Printable invoices", body: "A clean invoice for any order, ready to print." },
-  { title: "Team accounts", body: "Invite staff to help manage orders and products." },
-  { title: "CSV import & export", body: "Move your whole catalogue in or out in one file." },
-  { title: "Your brand", body: "Your logo, theme colour and font on your storefront." },
+const EXTRAS: Point[] = [
+  { title: "Discount codes", plan: "From Growth", body: "Run promos for sales seasons and loyal customers." },
+  { title: "Printable invoices", plan: "From Basic", body: "A clean invoice for any order, ready to print." },
+  { title: "Team accounts", plan: "Business", body: "Invite staff to help manage orders and products." },
+  { title: "CSV import & export", body: "Bring your catalogue in from one file. Export is included from Growth." },
+  { title: "Your brand", body: "Your logo and theme colour on your storefront, plus a font choice from Basic." },
   { title: "Marketplace listing", body: "Get discovered by shoppers browsing by category." },
 ];
 
@@ -46,6 +48,12 @@ function FeatureLabel({ children }: { children: React.ReactNode }) {
   return <p className="font-mono text-xs uppercase tracking-[0.12em] text-stone-500">{children}</p>;
 }
 
+function PlanTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="rounded-full bg-stone-100 px-2 py-0.5 text-[11px] font-medium text-stone-600">{children}</span>
+  );
+}
+
 function FeatureTitle({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <h3 className={cn("mt-3 font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[1.75rem]", className)}>
@@ -62,13 +70,13 @@ function StorefrontBlock() {
         <FeatureTitle>A proper store at your own link, with stock that keeps itself honest.</FeatureTitle>
         <p className="mt-4 leading-relaxed text-stone-600">
           List products with photos, categories, variants and prices. Customers browse and search at your StoreHike link,
-          and stock is reserved the moment an order is placed — so the last unit can&apos;t be sold twice.
+          and stock is reserved the moment an order is placed, so the last unit can&apos;t be sold twice.
         </p>
         <ul className="mt-6 space-y-2.5 text-[15px] text-stone-700">
           {[
             "Hosted storefront with search and categories",
-            "Variants for size, colour and more",
-            "Stock reserved at checkout — no overselling",
+            "Variants for size, colour and more (from Basic)",
+            "Stock reserved at checkout, so nothing is oversold",
             "Low-stock alerts on your dashboard",
           ].map((item) => (
             <li key={item} className="flex gap-2.5">
@@ -174,7 +182,10 @@ function CheckoutBlock() {
         <dl className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-2">
           {PAYMENT_POINTS.map((point) => (
             <div key={point.title} className="border-t border-line pt-4">
-              <dt className="text-[15px] font-semibold text-ink">{point.title}</dt>
+              <dt className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink">
+                {point.title}
+                {point.plan && <PlanTag>{point.plan}</PlanTag>}
+              </dt>
               <dd className="mt-1 text-sm leading-relaxed text-stone-600">{point.body}</dd>
             </div>
           ))}
@@ -185,7 +196,7 @@ function CheckoutBlock() {
         <div className="rounded-2xl bg-brand-50 p-4 ring-1 ring-brand-100 sm:p-8">
           <p className="mb-4 flex items-center gap-2 text-xs font-medium text-brand-800">
             <span className="h-1.5 w-1.5 rounded-full bg-brand-600" />
-            Try it — change the state or payment method
+            Try it: change the state or payment method
           </p>
           <div className="mx-auto max-w-md">
             <CheckoutDemo />
@@ -243,7 +254,7 @@ function OperationsBlock() {
                   )}
                 </div>
                 <p className={cn("mt-2 text-xs font-medium", step.done ? "text-ink" : "text-stone-400")}>{step.label}</p>
-                <p className="text-[11px] text-stone-500">{step.time || "—"}</p>
+                <p className="text-[11px] text-stone-500">{step.time || "Pending"}</p>
               </li>
             ))}
           </ol>
@@ -260,12 +271,17 @@ function OperationsBlock() {
       </div>
 
       <div className="reveal flex flex-col rounded-2xl bg-brand-950 p-6 text-white sm:p-10 lg:col-span-5">
-        <p className="font-mono text-xs uppercase tracking-[0.12em] text-white/50">04 · WhatsApp</p>
+        <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-white/50">
+          04 · WhatsApp
+          <span className="rounded-full bg-white/10 px-2 py-0.5 font-sans text-[11px] font-medium normal-case tracking-normal text-white/70">
+            From Lite
+          </span>
+        </p>
         <h3 className="mt-3 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-[1.75rem]">
           Message customers in one tap.
         </h3>
         <p className="mt-4 leading-relaxed text-white/70">
-          Open a WhatsApp chat with any customer straight from their order — the order number and status are already
+          Open a WhatsApp chat with any customer straight from their order. The order number and status are already
           typed out.
         </p>
 
@@ -298,12 +314,15 @@ function OperationsBlock() {
 
 function ExtrasList() {
   return (
-    <div className="reveal">
-      <h3 className="font-display text-xl font-semibold tracking-tight text-ink">Also included</h3>
-      <dl className="mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+    <div>
+      <h3 className="reveal font-display text-xl font-semibold tracking-tight text-ink">Also included</h3>
+      <dl className="reveal-children mt-6 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
         {EXTRAS.map((extra) => (
           <div key={extra.title} className="border-t border-line py-5">
-            <dt className="text-[15px] font-semibold text-ink">{extra.title}</dt>
+            <dt className="flex flex-wrap items-center gap-2 text-[15px] font-semibold text-ink">
+              {extra.title}
+              {extra.plan && <PlanTag>{extra.plan}</PlanTag>}
+            </dt>
             <dd className="mt-1 text-sm leading-relaxed text-stone-600">{extra.body}</dd>
           </div>
         ))}

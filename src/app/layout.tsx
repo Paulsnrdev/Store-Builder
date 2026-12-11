@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -21,7 +22,7 @@ const display = Bricolage_Grotesque({
 
 export const metadata: Metadata = {
   title: { default: "StoreHike", template: "%s · StoreHike" },
-  description: "Hosted storefronts for Instagram and WhatsApp sellers — products, cart, checkout, and order management in one dashboard.",
+  description: "Hosted storefronts for Instagram and WhatsApp sellers: products, cart, checkout, and order management in one dashboard.",
 };
 
 export default function RootLayout({
@@ -36,6 +37,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
+        <ScrollReveal />
         <Analytics />
       </body>
     </html>

@@ -53,7 +53,9 @@ export default async function MarketplaceNichePage({ params }: { params: Promise
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {stores.map((store) => (
-                <StoreCard key={store.id} store={store} />
+                <div key={store.id} className="reveal">
+                  <StoreCard store={store} />
+                </div>
               ))}
             </div>
           )}

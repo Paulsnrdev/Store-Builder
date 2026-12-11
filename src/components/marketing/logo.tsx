@@ -1,6 +1,7 @@
 import Link from "next/link";
+import { cn } from "@/lib/cn";
 
-export function Logo() {
+export function Logo({ inverse = false }: { inverse?: boolean }) {
   return (
     <Link href="/" className="flex items-center gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-600">
       <span className="flex h-7 w-7 items-center justify-center rounded-[7px] bg-brand-600 shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]">
@@ -10,7 +11,9 @@ export function Logo() {
           <path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05" />
         </svg>
       </span>
-      <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-ink">StoreHike</span>
+      <span className={cn("font-display text-[17px] font-semibold tracking-[-0.02em]", inverse ? "text-white" : "text-ink")}>
+        StoreHike
+      </span>
     </Link>
   );
 }

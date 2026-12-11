@@ -12,7 +12,7 @@
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-display-face);
 
-  /* Brand color — a deep, slightly cool green. Semantic alias so the whole
+  /* Brand color, a deep, slightly cool green. Semantic alias so the whole
      app's color can be changed by editing these values instead of hunting
      color names across every file. 600 is the action color: it keeps white
      text above WCAG AA (5.5:1). */
@@ -76,12 +76,14 @@
   }
 }
 
-/* Scroll-driven section reveal. Browsers without view timelines simply show
-   the content, so nothing depends on JavaScript or the feature existing. */
+/* Scroll reveal for `.reveal` and each child of `.reveal-children`, driven by
+   <ScrollReveal />. Nothing is hidden until that component marks
+   <html data-reveal="ready">, so pages render normally without JavaScript. `backwards` fill (not `both`) hands transform back to the element
+   once the animation ends, so hover effects keep working. */
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(24px);
   }
   to {
     opacity: 1;
@@ -89,13 +91,22 @@
   }
 }
 
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
 @layer components {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
+  [data-reveal="ready"] :is(.reveal, .reveal-children > *):not([data-reveal="shown"], [data-reveal="in"]) {
+    opacity: 0;
+  }
+  [data-reveal="ready"] :is(.reveal, .reveal-children > *)[data-reveal="in"] {
+    animation: reveal 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) var(--reveal-delay, 0ms) backwards;
+  }
+
+  .caret {
+    animation: caret-blink 1.06s step-end infinite;
   }
 }
 
@@ -103,11 +114,13 @@ html {
   scroll-behavior: smooth;
 }
 
+/* ScrollReveal skips itself under reduced motion, so only the caret and other
+   one-off animations need turning off here. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .reveal {
+  .caret {
     animation: none !important;
   }
   *,

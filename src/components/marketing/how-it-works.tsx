@@ -43,12 +43,15 @@ export function HowItWorks() {
           {STEPS.map((step, i) => (
             <li
               key={step.title}
-              className="reveal flex flex-col border-t border-line bg-white p-6 first:border-t-0 sm:p-8 md:border-t-0"
+              className="flex flex-col border-t border-line bg-white p-6 first:border-t-0 sm:p-8 md:border-t-0"
             >
-              <span className="font-mono text-xs text-brand-700">0{i + 1}</span>
-              <h3 className="mt-3 font-display text-xl font-semibold tracking-tight text-ink">{step.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-stone-600">{step.body}</p>
-              <div className="mt-8 md:mt-auto md:pt-8">{step.artifact}</div>
+              {/* Reveal the content, not the cell, so the grid lines never show through. */}
+              <div className="reveal flex flex-1 flex-col">
+                <span className="font-mono text-xs text-brand-700">0{i + 1}</span>
+                <h3 className="mt-3 font-display text-xl font-semibold tracking-tight text-ink">{step.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-stone-600">{step.body}</p>
+                <div className="mt-8 md:mt-auto md:pt-8">{step.artifact}</div>
+              </div>
             </li>
           ))}
         </ol>

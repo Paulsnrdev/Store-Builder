@@ -15,8 +15,8 @@ export function StaticPageLayout({ title, children }: { title: string; children:
           </div>
         </div>
 
-        <div className="mx-auto max-w-3xl animate-fade-in px-5 py-12 sm:px-8 sm:py-16">
-          <div className="space-y-4 text-base leading-relaxed text-stone-700 [&_a]:font-medium [&_a]:text-brand-700 [&_a]:underline [&_a]:decoration-brand-200 [&_a]:underline-offset-4 hover:[&_a]:decoration-brand-600 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+        <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
+          <div className="reveal-children space-y-4 text-base leading-relaxed text-stone-700 [&_a]:font-medium [&_a]:text-brand-700 [&_a]:underline [&_a]:decoration-brand-200 [&_a]:underline-offset-4 hover:[&_a]:decoration-brand-600 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
             {children}
           </div>
         </div>

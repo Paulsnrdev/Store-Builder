@@ -33,15 +33,15 @@ export default async function MarketplacePage() {
           {niches.length === 0 ? (
             <div className="rounded-2xl bg-paper px-6 py-14 text-center ring-1 ring-line">
               <p className="font-display text-xl font-semibold text-ink">No published stores yet</p>
-              <p className="mt-2 text-sm text-stone-600">Check back soon — or be the first seller listed here.</p>
+              <p className="mt-2 text-sm text-stone-600">Check back soon, or be the first seller listed here.</p>
               <Button href="/register" className="mt-6">
                 Create your store
               </Button>
             </div>
           ) : (
             <>
-              <h2 className="text-sm font-medium text-stone-500">Browse by category</h2>
-              <ul className="mt-4 divide-y divide-line border-y border-line">
+              <h2 className="reveal text-sm font-medium text-stone-500">Browse by category</h2>
+              <ul className="reveal-children mt-4 divide-y divide-line border-y border-line">
                 {niches.map((n) => (
                   <li key={n.value}>
                     <Link

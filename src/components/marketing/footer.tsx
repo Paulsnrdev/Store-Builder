@@ -39,7 +39,7 @@ export function MarketingFooter() {
   return (
     <footer className="border-t border-line bg-white">
       <div className="mx-auto max-w-6xl px-5 pb-8 pt-14 sm:px-8">
-        <div className="grid gap-10 lg:grid-cols-12">
+        <div className="reveal grid gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-600">
