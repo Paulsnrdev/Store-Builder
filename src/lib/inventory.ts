@@ -11,7 +11,7 @@ export class InsufficientStockError extends Error {
  * Atomically reserves stock for an order at creation time (not at payment
  * confirmation) so two concurrent checkouts for the last unit can't both
  * succeed. The conditional `stockQuantity: { gte }` in the WHERE clause
- * makes each decrement a single atomic compare-and-set — the loser sees
+ * makes each decrement a single atomic compare-and-set, the loser sees
  * `count === 0` and the whole order creation transaction rolls back.
  */
 export async function reserveStock(tx: Prisma.TransactionClient, lineItems: PricedLineItem[]) {
@@ -38,7 +38,7 @@ export async function reserveStock(tx: Prisma.TransactionClient, lineItems: Pric
   }
 }
 
-/** Restores stock reserved by reserveStock — used on order cancellation/refund. */
+/** Restores stock reserved by reserveStock, used on order cancellation/refund. */
 export async function restoreStock(
   tx: Prisma.TransactionClient,
   orderItems: { productId: string | null; variantId: string | null; quantity: number }[]

@@ -69,7 +69,7 @@ export async function updateStoreSettings(_prev: SettingsFormState, formData: Fo
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const data = parsed.data;
 
-  // Font choice is a Basic+ feature (accent color stays available on every plan) — silently
+  // Font choice is a Basic+ feature (accent color stays available on every plan), silently
   // clamp rather than error, so a gated field doesn't block saving the rest of this form.
   const themeFont = hasFeature(store.subscription, "THEME_CUSTOMIZATION") ? data.themeFont : "sans";
 
@@ -119,7 +119,7 @@ export async function updateStoreSettings(_prev: SettingsFormState, formData: Fo
 
 type VerifyBankAccountResult = { ok: true; accountName: string } | { ok: false; error: string };
 
-/** Called from the settings form's "Verify" button — confirms the account is real via Paystack before the seller can save it as verified. */
+/** Called from the settings form's "Verify" button, confirms the account is real via Paystack before the seller can save it as verified. */
 export async function verifyBankAccount(accountNumber: string, bankCode: string): Promise<VerifyBankAccountResult> {
   await getCurrentStore();
   if (!accountNumber.trim() || !bankCode.trim()) return { ok: false, error: "Select a bank and enter an account number." };

@@ -19,7 +19,7 @@ export function CartSyncControl() {
     return (
       <div className="mb-4 flex items-center justify-between rounded-md bg-gray-50 px-3 py-2 text-xs text-gray-500">
         <span>
-          {syncing ? "Syncing..." : `Synced to ${linkedPhone}`} — use this number on another device to pick up this cart.
+          {syncing ? "Syncing..." : `Synced to ${linkedPhone}`}. Use this number on another device to pick up this cart.
         </span>
         <button type="button" onClick={unlinkPhone} className="font-medium text-gray-700 underline transition-colors hover:text-gray-900">
           Unlink

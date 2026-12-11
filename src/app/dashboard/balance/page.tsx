@@ -32,7 +32,7 @@ export default async function BalancePage() {
     <div className="space-y-6">
       <PageHeader
         title="Balance"
-        description="Money collected on your behalf through StoreHike's payment account — for sellers without their own Paystack account."
+        description="Money collected on your behalf through StoreHike's payment account, for sellers without their own Paystack account."
       />
 
       <Card>
@@ -62,7 +62,7 @@ export default async function BalancePage() {
                   <tr key={entry.id} className="border-b border-stone-50 last:border-0">
                     <td className="px-4 py-3 text-stone-500">{entry.createdAt.toLocaleDateString()}</td>
                     <td className="px-4 py-3 text-stone-900">{REASON_LABEL[entry.reason] ?? entry.reason}</td>
-                    <td className="px-4 py-3 text-stone-500">{entry.order?.orderNumber ?? "—"}</td>
+                    <td className="px-4 py-3 text-stone-500">{entry.order?.orderNumber ?? "None"}</td>
                     <td className="px-4 py-3 text-stone-500">{STATUS_LABEL[entry.status] ?? entry.status}</td>
                     <td className={`px-4 py-3 text-right font-medium ${entry.type === "CREDIT" ? "text-green-700" : "text-stone-900"}`}>
                       {entry.type === "CREDIT" ? "+" : "−"}₦{Number(entry.amount).toLocaleString()}

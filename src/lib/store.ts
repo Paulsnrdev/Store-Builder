@@ -23,7 +23,7 @@ export const getCurrentStore = cache(async () => {
   return store;
 });
 
-/** For pages/actions only the store owner should reach — staff members are redirected away. */
+/** For pages/actions only the store owner should reach, staff members are redirected away. */
 export async function requireStoreOwner() {
   const session = await requireSession();
   const store = await getCurrentStore();

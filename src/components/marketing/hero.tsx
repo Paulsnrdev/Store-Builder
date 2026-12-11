@@ -31,7 +31,7 @@ export function Hero() {
           <div className="animate-slide-up lg:col-span-5 lg:pb-1.5" style={{ animationDelay: "120ms" }}>
             <p className="text-[17px] leading-relaxed text-stone-600">
               StoreHike gives you a storefront at your own link, a checkout that takes card, bank transfer or cash on
-              delivery, and one dashboard for every order — set up in minutes.
+              delivery, and one dashboard for every order, all set up in minutes.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Button href="/register" size="lg" className="group">

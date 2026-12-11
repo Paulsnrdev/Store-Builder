@@ -103,7 +103,7 @@ export function CartProvider({
       return { restored: true };
     }
 
-    // Nothing saved under this number yet — treat this device's cart as the starting point.
+    // Nothing saved under this number yet, treat this device's cart as the starting point.
     await pushCart(storeId, trimmed, items).catch(() => {});
     return { restored: false };
   }

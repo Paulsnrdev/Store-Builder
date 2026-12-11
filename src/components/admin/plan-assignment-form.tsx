@@ -22,7 +22,7 @@ export function PlanAssignmentForm({
   const [state, formAction, pending] = useActionState(assignStorePlan.bind(null, storeId), {} as AdminFormState);
   const initialInterval = (initial?.interval as Cycle) ?? "MONTHLY";
   // Mirrors how the real Paystack webhook computes currentPeriodEnd (addCycle(new Date(),
-  // cycle)) — auto-filled here so the admin isn't guessing a date, but still editable for
+  // cycle)), auto-filled here so the admin isn't guessing a date, but still editable for
   // backdating or syncing with an actual external subscription.
   const [periodEnd, setPeriodEnd] = useState(initial?.currentPeriodEnd || toDateInputValue(addCycle(new Date(), initialInterval)));
 
@@ -85,7 +85,7 @@ export function PlanAssignmentForm({
           onChange={(e) => setPeriodEnd(e.target.value)}
           className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         />
-        <p className="mt-1 text-xs text-stone-400">Auto-set from the billing interval — adjust if it should differ.</p>
+        <p className="mt-1 text-xs text-stone-400">Auto-set from the billing interval. Adjust if it should differ.</p>
       </div>
 
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}

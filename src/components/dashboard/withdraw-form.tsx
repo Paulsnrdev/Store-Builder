@@ -34,7 +34,7 @@ export function WithdrawForm({ balance }: { balance: number }) {
         router.refresh();
         return;
       }
-      if (Date.now() >= deadline) return; // Give up silently — the history table below still updates once the webhook lands.
+      if (Date.now() >= deadline) return; // Give up silently, the history table below still updates once the webhook lands.
       pollStatus(reference, deadline);
     }, POLL_INTERVAL_MS);
   }
@@ -83,7 +83,7 @@ export function WithdrawForm({ balance }: { balance: number }) {
         {error && <p className="mt-1.5 text-xs font-medium text-red-600">{error}</p>}
         {tracking?.status === "PENDING" && <p className="mt-1.5 text-xs font-medium text-stone-500">Processing your withdrawal…</p>}
         {tracking?.status === "COMPLETED" && <p className="mt-1.5 text-xs font-medium text-green-700">Withdrawal completed.</p>}
-        {tracking?.status === "FAILED" && <p className="mt-1.5 text-xs font-medium text-red-600">Withdrawal failed — funds returned to your balance.</p>}
+        {tracking?.status === "FAILED" && <p className="mt-1.5 text-xs font-medium text-red-600">Withdrawal failed. The funds were returned to your balance.</p>}
       </div>
       <Button type="submit" variant="primary" size="md" disabled={isPending}>
         {isPending ? "Requesting..." : "Withdraw"}

@@ -77,7 +77,7 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
       <label className="flex items-center gap-2 rounded-md border border-stone-200 p-3 text-sm">
         <input type="checkbox" name="isPublished" defaultChecked={initial.isPublished} className="accent-brand-600" />
         <span>
-          Publish store <span className="text-stone-400">— visible at /shop/{initial.slug}</span>
+          Publish store <span className="text-stone-400">(visible at /shop/{initial.slug})</span>
         </span>
       </label>
 
@@ -131,7 +131,7 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium text-stone-700">Accent color</label>
-            {/* This sets the SELLER's own storefront accent color (--store-primary) —
+            {/* This sets the SELLER's own storefront accent color (--store-primary),
                 unrelated to the dashboard's brand color, kept as a plain color input. */}
             <input
               name="themeColor"
@@ -228,7 +228,7 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
       <div>
         <label className="block text-sm font-medium text-stone-700">Paystack public key</label>
         <p className="mb-1 text-xs text-stone-400">
-          From your Paystack dashboard → Settings → API Keys &amp; Webhooks. Buyers pay you directly — StoreHike never touches your funds.
+          From your Paystack dashboard → Settings → API Keys &amp; Webhooks. Buyers pay you directly. StoreHike never touches your funds.
         </p>
         <Input name="paystackPublicKey" defaultValue={initial.paystackPublicKey ?? ""} placeholder="pk_live_xxxxxxxx" />
       </div>

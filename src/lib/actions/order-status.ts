@@ -15,7 +15,7 @@ type ConfirmResult = { ok: true } | { ok: false; error: string };
  * Called from the storefront checkout after Paystack's client-side widget
  * reports a successful payment against the seller's own account. There is no
  * secret key or webhook available to re-verify this server-side (the seller
- * only provides a public key) — this trusts the browser's report. The
+ * only provides a public key), this trusts the browser's report. The
  * `status !== "PENDING"` guard makes repeat calls a no-op rather than letting
  * this flip an already-resolved order, but it does not stop a buyer from
  * calling this directly without actually paying; that trade-off was a

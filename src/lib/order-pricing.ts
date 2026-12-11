@@ -35,7 +35,7 @@ export type PriceCartResult = { ok: true; lineItems: PricedLineItem[]; subtotal:
 
 /**
  * Re-prices and re-validates a cart against live product data. Never trusts
- * client-supplied names/prices — only productId/variantId/quantity are used
+ * client-supplied names/prices, only productId/variantId/quantity are used
  * from the request, everything else is looked up fresh.
  */
 export function priceCartItems(requests: CartItemRequest[], products: Map<string, PricingProduct>): PriceCartResult {

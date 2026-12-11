@@ -39,7 +39,7 @@ function revalidateOrder(orderId: string) {
   revalidatePath("/dashboard");
 }
 
-/** Bank transfer / cash on delivery orders only — Paystack orders are confirmed automatically by the checkout widget's callback. */
+/** Bank transfer / cash on delivery orders only, Paystack orders are confirmed automatically by the checkout widget's callback. */
 export async function markOrderPaid(orderId: string): Promise<ActionResult> {
   const store = await getCurrentStore();
   const order = await loadOwnedOrder(orderId, store.id);
@@ -100,7 +100,7 @@ export async function markOrderDelivered(orderId: string): Promise<ActionResult>
   return { ok: true };
 }
 
-/** Restores reserved stock — allowed any time before the order is delivered or already cancelled/refunded. */
+/** Restores reserved stock, allowed any time before the order is delivered or already cancelled/refunded. */
 export async function cancelOrder(orderId: string): Promise<ActionResult> {
   const store = await getCurrentStore();
   const order = await loadOwnedOrder(orderId, store.id);

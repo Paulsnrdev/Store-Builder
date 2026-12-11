@@ -22,7 +22,7 @@ export async function POST(req: Request) {
   const event = JSON.parse(rawBody);
 
   // A seller canceled their StoreHike plan from Paystack's own side (dashboard/support)
-  // rather than through /dashboard/billing — reflect that here so we don't keep treating
+  // rather than through /dashboard/billing, reflect that here so we don't keep treating
   // them as an active paying subscriber.
   if (event.event === "subscription.disable") {
     await handleSubscriptionDisabledEvent(event.data ?? {});
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true });
   }
 
-  // Final state of a seller withdrawal (see requestWithdrawal in src/lib/actions/ledger.ts) —
+  // Final state of a seller withdrawal (see requestWithdrawal in src/lib/actions/ledger.ts),
   // reference is our own "WD-..." value, echoed back by Paystack on the transfer.
   if (event.event === "transfer.success" || event.event === "transfer.failed" || event.event === "transfer.reversed") {
     const transferReference: string | undefined = event.data?.reference;
@@ -54,7 +54,7 @@ export async function POST(req: Request) {
   if (!reference) return NextResponse.json({ received: true });
 
   // Buyer order paid into a pooled Dedicated Virtual Account (seller has no Paystack account
-  // of their own — see createOrderVirtualAccount in src/lib/paystack.ts). Checked first: these
+  // of their own, see createOrderVirtualAccount in src/lib/paystack.ts). Checked first: these
   // use Paystack-generated customer codes tied to a one-time order, which never collide with
   // a StoreHike subscription's reference/customer, so there's no ambiguity with the branches
   // below.
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ received: true });
   }
 
-  // Our own reference for a seller's first charge on a newly picked StoreHike plan — see
+  // Our own reference for a seller's first charge on a newly picked StoreHike plan, see
   // subscribeToPlan in src/lib/actions/billing.ts. Everything needed to activate it is
   // embedded in the reference itself, so this never depends on the webhook echoing back
   // which Paystack plan the charge belongs to.
@@ -73,7 +73,7 @@ export async function POST(req: Request) {
 
   // Anything else at this point is a *recurring* auto-charge Paystack triggered on its own
   // schedule for an existing subscription, using a reference it generated itself that we
-  // don't control. Buyer orders never go through this webhook at all — each seller's own
+  // don't control. Buyer orders never go through this webhook at all, each seller's own
   // Paystack account handles and confirms those independently of the platform.
   const handled = await handleRenewalCharge(event.data, reference);
   if (!handled) console.error(`Paystack webhook: no subscription found for reference ${reference}`);
@@ -82,7 +82,7 @@ export async function POST(req: Request) {
 
 /**
  * A buyer's payment into a pooled Dedicated Virtual Account. Matched back to its order via
- * the customer_code stashed on the order at checkout time — not by reference, since Paystack
+ * the customer_code stashed on the order at checkout time, not by reference, since Paystack
  * generates its own reference for these and we don't control it. Returns whether this event
  * was actually a DVA payment (so the caller knows whether to fall through to subscription
  * handling), not whether it succeeded.
@@ -150,7 +150,7 @@ async function logSubscriptionPaymentAndNotify(
   }
 }
 
-/** The first charge for a plan a seller just picked on /dashboard/billing — reference is SH-SUB_<storeId>_<planSlug>_<cycle>_<ts>. */
+/** The first charge for a plan a seller just picked on /dashboard/billing, reference is SH-SUB_<storeId>_<planSlug>_<cycle>_<ts>. */
 async function handleNewSubscriptionCharge(data: Record<string, unknown>, reference: string) {
   // Idempotent: a replayed webhook delivery for a charge we've already logged is a no-op.
   if (await prisma.subscriptionPayment.findUnique({ where: { txRef: reference } })) return;
@@ -198,7 +198,7 @@ async function handleNewSubscriptionCharge(data: Record<string, unknown>, refere
  * trusted. Returns whether a matching subscription was found and updated.
  *
  * NOTE: this path could not be exercised against a real Paystack renewal from this
- * environment — verify with a real test subscription before relying on it in production.
+ * environment, verify with a real test subscription before relying on it in production.
  */
 async function handleRenewalCharge(data: Record<string, unknown>, reference: string): Promise<boolean> {
   const { code: customerCode, email: customerEmail } = chargeCustomer(data);
@@ -239,11 +239,11 @@ async function handleRenewalCharge(data: Record<string, unknown>, reference: str
 /**
  * A renewal charge failed (declined card, insufficient funds, etc). Marks the matching
  * subscription PAST_DUE, which immediately reverts the store to Free's product limit
- * (see isSubscriptionEntitled in src/lib/plan-limits.ts) until a charge succeeds again —
+ * (see isSubscriptionEntitled in src/lib/plan-limits.ts) until a charge succeeds again,
  * no grace period.
  *
  * NOTE: this path could not be exercised against a real Paystack invoice.payment_failed
- * event from this environment — the exact payload shape (customer/subscription nesting)
+ * event from this environment, the exact payload shape (customer/subscription nesting)
  * should be confirmed against a real test event before relying on it in production.
  */
 async function handleFailedSubscriptionCharge(data: Record<string, unknown>) {
@@ -276,7 +276,7 @@ async function handleFailedSubscriptionCharge(data: Record<string, unknown>) {
   }
 }
 
-/** Paystack's subscription.disable event — identifies the plan by data.plan.plan_code and the customer by email. */
+/** Paystack's subscription.disable event, identifies the plan by data.plan.plan_code and the customer by email. */
 async function handleSubscriptionDisabledEvent(data: Record<string, unknown>) {
   const planCode = (data.plan as { plan_code?: string } | undefined)?.plan_code;
   const customerEmail = (data.customer as { email?: string } | undefined)?.email;

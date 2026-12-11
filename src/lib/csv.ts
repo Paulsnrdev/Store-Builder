@@ -1,5 +1,5 @@
 export function parseCsv(text: string): Record<string, string>[] {
-  // Excel (and some other spreadsheet apps) prepend a UTF-8 BOM when saving CSVs —
+  // Excel (and some other spreadsheet apps) prepend a UTF-8 BOM when saving CSVs,
   // left in place, it silently attaches to the first header (turning "name" into
   // "﻿name"), so every row looks like it's missing that column.
   const rows = parseCsvRows(text.replace(/^﻿/, ""));

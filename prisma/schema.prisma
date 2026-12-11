@@ -5,7 +5,7 @@ generator client {
   provider      = "prisma-client"
   output        = "../src/generated/prisma"
   // "native" covers local dev (Windows); "rhel-openssl-3.0.x" is Vercel's actual Lambda
-  // runtime, which differs from its build machine — without this, prisma generate (run
+  // runtime, which differs from its build machine, without this, prisma generate (run
   // via postinstall during the Vercel build) produces an engine binary that works during
   // build but can't be found at runtime, failing every single database call in production.
   binaryTargets = ["native", "rhel-openssl-3.0.x"]
@@ -102,17 +102,17 @@ model Store {
   paystackPublicKey       String?
   bankAccountVerified     Boolean @default(false)
   bankName                String?
-  // Paystack's own bank code for bankName (e.g. "058" for GTBank) — needed to create the
+  // Paystack's own bank code for bankName (e.g. "058" for GTBank), needed to create the
   // Paystack subaccount below; free-typed bankName alone isn't enough for their API.
   bankCode                String?
   bankAccountNumber       String?
   bankAccountName         String?
   // Lazily created (see getOrCreateStoreSubaccount in orders.ts) once bankAccountVerified is
   // true, purely so pooled Dedicated Virtual Accounts can show this store's name instead of
-  // the platform's own — set with percentage_charge: 100 so nothing auto-settles to the
+  // the platform's own, set with percentage_charge: 100 so nothing auto-settles to the
   // seller's bank; the pooled ledger stays the only payout path.
   paystackSubaccountCode  String?
-  // Lazily created (see getOrCreateTransferRecipient in ledger.ts) once bankAccountVerified —
+  // Lazily created (see getOrCreateTransferRecipient in ledger.ts) once bankAccountVerified,
   // Paystack requires a Transfer Recipient before it'll send money to a bank account.
   paystackTransferRecipientCode String?
   isSuspended             Boolean @default(false)
@@ -121,8 +121,8 @@ model Store {
   niche                   StoreNiche @default(OTHER)
 
   // Cached running total of this store's pooled-collection earnings, in Naira. Always
-  // updated inside the same transaction as the LedgerEntry that changes it — never
-  // written to directly — so it stays in lockstep with the entries below.
+  // updated inside the same transaction as the LedgerEntry that changes it, never
+  // written to directly, so it stays in lockstep with the entries below.
   ledgerBalance           Decimal @default(0) @db.Decimal(10, 2)
   // Only applies to pooled-collection payments (no Paystack account of their own).
   // LEDGER: proceeds sit in ledgerBalance until the seller withdraws. INSTANT_PAYOUT:
@@ -245,7 +245,7 @@ model ProductVariant {
 
 // A cross-device cart, keyed by phone number so a customer can pick up the
 // same cart on a different device without creating an account. Items are
-// stored as a JSON snapshot (id/qty/display fields) rather than relations —
+// stored as a JSON snapshot (id/qty/display fields) rather than relations,
 // carts are ephemeral and always re-validated against live product data at
 // checkout, so there's no need for referential integrity here.
 model Cart {
@@ -300,11 +300,11 @@ model Order {
   trackingNote     String?
 
   // Set only for pooled-collection bank transfer (seller has no Paystack account of their
-  // own) — a fresh Dedicated Virtual Account created for this order alone. customerCode is
+  // own), a fresh Dedicated Virtual Account created for this order alone. customerCode is
   // needed to deactivate the account once paid or expired; the account/bank fields let the
   // checkout page redisplay the same details on a refresh instead of creating a new one.
   paystackDvaCustomerCode  String?
-  // Paystack's own numeric ID for the dedicated account (distinct from customerCode) —
+  // Paystack's own numeric ID for the dedicated account (distinct from customerCode),
   // needed to deactivate it later; customerCode alone identifies who to match a webhook
   // charge back to, not how to deactivate the account.
   paystackDvaAccountId     String?
@@ -392,7 +392,7 @@ enum OrderStatus {
   DELIVERED
   CANCELLED
   REFUNDED
-  // Pooled bank-transfer order whose 30-minute virtual account window closed unpaid —
+  // Pooled bank-transfer order whose 30-minute virtual account window closed unpaid,
   // see the expiry sweep. Distinct from CANCELLED, which is a seller/buyer decision.
   EXPIRED
 }
@@ -418,7 +418,7 @@ enum DiscountType {
 // Pooled-collection money only: credited when a buyer pays into the platform's own
 // Paystack account on a seller's behalf (seller has no Paystack account of their own)
 // and debited when the seller withdraws. Orders paid straight into a seller's own
-// Paystack account, or via their own manually-displayed bank details, never touch this —
+// Paystack account, or via their own manually-displayed bank details, never touch this,
 // the platform never held that money, so there's nothing to reconcile.
 model LedgerEntry {
   id      String            @id @default(cuid())
@@ -475,7 +475,7 @@ model Plan {
   // no Subscription row at all (the default for new signups) fall back to the
   // hardcoded FREE_PRODUCT_LIMIT in src/lib/plan-limits.ts, not a DB row here.
   productLimit Int?
-  // Which tier of gated features this plan unlocks — see FEATURE_TIER in
+  // Which tier of gated features this plan unlocks, see FEATURE_TIER in
   // src/lib/plan-features.ts for what each level requires. 0 = Free-equivalent.
   // An explicit admin-set number rather than inferring from the plan's slug/name,
   // so renaming a plan later can't silently change what it unlocks.
@@ -484,7 +484,7 @@ model Plan {
   sortOrder    Int      @default(0)
 
   // Paystack "Plan" codes, one per billing interval, created lazily (self-provisioned)
-  // the first time a seller subscribes at that cycle — see getOrCreatePaystackPlanCode
+  // the first time a seller subscribes at that cycle, see getOrCreatePaystackPlanCode
   // in src/lib/actions/billing.ts.
   paystackMonthlyPlanCode  String?
   paystackBiannualPlanCode String?
@@ -505,7 +505,7 @@ model Subscription {
   currentPeriodEnd DateTime?
   canceledAt       DateTime?
   notes            String?
-  // Paystack's own customer_code (data.customer.customer_code on a charge webhook) — the
+  // Paystack's own customer_code (data.customer.customer_code on a charge webhook), the
   // reliable key for matching a later auto-renewal back to this subscription, since a
   // renewal's reference is generated by Paystack and we don't control it.
   paystackCustomerCode String?
@@ -522,7 +522,7 @@ model Subscription {
 }
 
 // One row per successful Paystack charge (initial subscribe or each
-// recurring auto-renewal) — gives idempotency on txRef for the webhook and a
+// recurring auto-renewal), gives idempotency on txRef for the webhook and a
 // payment history.
 model SubscriptionPayment {
   id             String   @id @default(cuid())
@@ -554,7 +554,7 @@ enum SubscriptionStatus {
 
 // ---------- Staff accounts (Business tier) ----------
 
-// The store owner is still Store.userId — this is only for additional staff.
+// The store owner is still Store.userId, this is only for additional staff.
 // PENDING rows may have no userId yet (invited by email, no account linked
 // until they accept); ACTIVE rows always have one.
 model StoreMember {

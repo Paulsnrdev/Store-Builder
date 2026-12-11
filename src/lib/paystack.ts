@@ -3,7 +3,7 @@ import crypto from "node:crypto";
 const PAYSTACK_BASE_URL = "https://api.paystack.co";
 
 // Lightweight namespacing for our own transaction references, mirroring the tx_ref
-// prefix convention used elsewhere in this project — harmless if the Paystack account
+// prefix convention used elsewhere in this project, harmless if the Paystack account
 // is dedicated to StoreHike, and keeps refs easy to identify either way.
 export const PAYSTACK_TX_PREFIX = "SH-";
 
@@ -20,7 +20,7 @@ type InitializeTransactionInput = {
 type InitializeTransactionResult = { ok: true; paymentLink: string } | { ok: false; error: string };
 
 // Paystack amounts are in the currency's smallest unit (kobo for NGN), unlike
-// Flutterwave's major-unit amounts — callers pass major units (Naira) and this
+// Flutterwave's major-unit amounts, callers pass major units (Naira) and this
 // converts, so the rest of the app never has to think about kobo.
 export async function initializeTransaction(input: InitializeTransactionInput): Promise<InitializeTransactionResult> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
@@ -54,7 +54,7 @@ export async function initializeTransaction(input: InitializeTransactionInput): 
   return { ok: true, paymentLink: json.data.authorization_url };
 }
 
-/** Recomputes the HMAC-SHA512 signature Paystack sends in the `x-paystack-signature` header — unlike Flutterwave, no separate dashboard-configured secret is needed, the secret key itself signs the payload. */
+/** Recomputes the HMAC-SHA512 signature Paystack sends in the `x-paystack-signature` header, unlike Flutterwave, no separate dashboard-configured secret is needed, the secret key itself signs the payload. */
 export function verifyWebhookSignature(rawBody: string, signature: string | null): boolean {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   if (!secretKey || !signature) return false;
@@ -81,7 +81,7 @@ export async function verifyTransaction(reference: string): Promise<VerifiedTran
   return {
     status: json.data.status,
     reference: json.data.reference,
-    // Paystack reports amount in kobo — convert back to major units so callers never
+    // Paystack reports amount in kobo, convert back to major units so callers never
     // have to think about the /100 either.
     amount: json.data.amount / 100,
     currency: json.data.currency,
@@ -93,7 +93,7 @@ export async function verifyTransaction(reference: string): Promise<VerifiedTran
 type CreatePaymentPlanInput = { name: string; amount: number; interval: string; currency: string };
 type CreatePaymentPlanResult = { ok: true; planCode: string } | { ok: false; error: string };
 
-/** Creates a Paystack "Plan" — initializing a transaction against it (via `plan` in initializeTransaction) auto-enrolls the card for recurring billing on this schedule. */
+/** Creates a Paystack "Plan", initializing a transaction against it (via `plan` in initializeTransaction) auto-enrolls the card for recurring billing on this schedule. */
 export async function createPaymentPlan(input: CreatePaymentPlanInput): Promise<CreatePaymentPlanResult> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   if (!secretKey) return { ok: false, error: "Paystack is not configured yet." };
@@ -111,7 +111,7 @@ export async function createPaymentPlan(input: CreatePaymentPlanInput): Promise<
   return { ok: true, planCode: json.data.plan_code };
 }
 
-// Both fields are required by /subscription/disable below — Paystack scopes cancellation
+// Both fields are required by /subscription/disable below, Paystack scopes cancellation
 // to the specific email_token issued for that subscription, not just its code.
 type PaystackSubscription = { subscription_code: string; email_token: string; customer: { email: string }; status: string };
 
@@ -165,7 +165,7 @@ export async function listNigerianBanks(): Promise<Bank[]> {
 
 type ResolveBankAccountResult = { ok: true; accountName: string } | { ok: false; error: string };
 
-/** Confirms an account number is real and returns the bank-registered account holder name — never trust a seller-typed name. */
+/** Confirms an account number is real and returns the bank-registered account holder name, never trust a seller-typed name. */
 export async function resolveBankAccount(accountNumber: string, bankCode: string): Promise<ResolveBankAccountResult> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   if (!secretKey) return { ok: false, error: "Paystack is not configured yet." };
@@ -185,7 +185,7 @@ type CreateSubaccountResult = { ok: true; subaccountCode: string } | { ok: false
 /**
  * Creates a Paystack subaccount for a store, purely so pooled Dedicated Virtual Accounts can
  * be branded with the store's name (see createOrderVirtualAccount). percentage_charge: 100
- * means the platform's main account keeps 100% of every split — see the note above
+ * means the platform's main account keeps 100% of every split, see the note above
  * createOrderVirtualAccount on why this specific combination still needs live verification.
  */
 export async function createSubaccount(input: { businessName: string; bankCode: string; accountNumber: string }): Promise<CreateSubaccountResult> {
@@ -224,13 +224,13 @@ type CreateOrderVirtualAccountResult =
  * account number only arrives later via webhook) and checkout needs it immediately.
  *
  * Exercised against a live Paystack account and fixed twice against real failures: the
- * customer step needs an international-format phone (+234...), and — despite not being in
- * Paystack's own docs, which this environment can't fetch — the /dedicated_account step
+ * customer step needs an international-format phone (+234...), and, despite not being in
+ * Paystack's own docs, which this environment can't fetch, the /dedicated_account step
  * independently validates `phone` on its own body even when `customer` already points at a
  * customer record that has one.
  */
 /**
- * Paystack's customer API rejects local Nigerian numbers (e.g. "07069094959") as invalid —
+ * Paystack's customer API rejects local Nigerian numbers (e.g. "07069094959") as invalid,
  * it needs international format. Buyers only ever enter the local form at checkout, so this
  * converts 0XXXXXXXXXX -> +234XXXXXXXXXX. Leaves anything already in +234/234 form untouched.
  */
@@ -268,15 +268,15 @@ export async function createOrderVirtualAccount(
   const customerCode: string = customerJson.data.customer_code;
 
   // Passing `subaccount` here is what makes the account show the store's own name instead of
-  // the platform's — but it also has a real money side effect: Paystack automatically splits
+  // the platform's, but it also has a real money side effect: Paystack automatically splits
   // settlement to the subaccount's bank per its percentage_charge. createSubaccount below sets
   // percentage_charge: 100 (everything stays with the platform's pooled account) specifically
   // to prevent that, but this exact combination (subaccount + DVA, not subaccount + a normal
   // transaction charge) has not been confirmed against a live Paystack transfer from this
-  // environment — verify with a real small transfer, checking the money lands fully in the
+  // environment, verify with a real small transfer, checking the money lands fully in the
   // platform's balance and nothing auto-settles to the seller's bank, before trusting this.
   // Confirmed via a live failure: /dedicated_account validates `phone` on its own request
-  // body even when `customer` already references a customer record that has one — omitting
+  // body even when `customer` already references a customer record that has one, omitting
   // it here was the actual root cause of every prior "Customer phone number is required"
   // failure, not the customer-creation step (which was succeeding the whole time).
   const accountBody: Record<string, unknown> = {
@@ -312,11 +312,11 @@ export async function createOrderVirtualAccount(
 
 /**
  * Deactivates a Dedicated Virtual Account once its order is paid or its 30-minute window
- * expires, so it can't keep collecting money against a no-longer-open order. Never throws —
+ * expires, so it can't keep collecting money against a no-longer-open order. Never throws,
  * a failed deactivation leaves an orphaned (but harmless) account rather than blocking the
  * order status update that called it.
  *
- * NOTE: unverified against Paystack's live API from this environment — confirm the endpoint
+ * NOTE: unverified against Paystack's live API from this environment, confirm the endpoint
  * path/method against a real test account before relying on it.
  */
 export async function deactivateDedicatedVirtualAccount(accountId: string): Promise<void> {
@@ -338,7 +338,7 @@ export async function deactivateDedicatedVirtualAccount(accountId: string): Prom
 
 type CreateTransferRecipientResult = { ok: true; recipientCode: string } | { ok: false; error: string };
 
-/** Paystack requires a "Transfer Recipient" registered against a bank account before it'll send money to it — created once per store and cached (see getOrCreateTransferRecipient in ledger.ts). */
+/** Paystack requires a "Transfer Recipient" registered against a bank account before it'll send money to it, created once per store and cached (see getOrCreateTransferRecipient in ledger.ts). */
 export async function createTransferRecipient(input: { name: string; accountNumber: string; bankCode: string }): Promise<CreateTransferRecipientResult> {
   const secretKey = process.env.PAYSTACK_SECRET_KEY;
   if (!secretKey) return { ok: false, error: "Paystack is not configured yet." };
@@ -366,7 +366,7 @@ type InitiateTransferResult =
  *
  * NOTE: Paystack accounts require OTP approval for transfers by default (Settings ->
  * Preferences -> "Approve transfers without OTP" must be turned on to allow API-only
- * transfers) — without that, this call returns status "otp" and cannot complete, since
+ * transfers), without that, this call returns status "otp" and cannot complete, since
  * there's no flow here for entering a one-time code. If withdrawals start failing with
  * requiresOtp: true, that dashboard setting is what needs changing, not this code.
  */
@@ -395,7 +395,7 @@ export async function initiateTransfer(input: { amount: number; recipientCode: s
   }
 
   if (json.data.status === "otp") {
-    return { ok: false, error: "Transfers on this Paystack account require OTP approval — disable that in Paystack settings to allow automatic withdrawals.", requiresOtp: true };
+    return { ok: false, error: "Transfers on this Paystack account require OTP approval. Disable that in Paystack settings to allow automatic withdrawals.", requiresOtp: true };
   }
 
   return { ok: true, status: json.data.status === "success" ? "success" : "pending", transferCode: json.data.transfer_code };

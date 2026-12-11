@@ -6,7 +6,7 @@ export const NIGERIAN_STATES = [
   "Rivers", "Sokoto", "Taraba", "Yobe", "Zamfara",
 ] as const;
 
-// Nigeria's 6 official geopolitical zones — used to group the state picker so
+// Nigeria's 6 official geopolitical zones, used to group the state picker so
 // sellers can select a whole region (e.g. "South West") at a glance instead of
 // hunting through a flat alphabetical list.
 export const NIGERIAN_ZONES = [

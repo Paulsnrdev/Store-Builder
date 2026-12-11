@@ -9,12 +9,12 @@ export const CYCLE_LABEL: Record<Cycle, string> = {
   YEARLY: "Yearly",
 };
 
-// Discretionary discount off the monthly rate for committing longer — a common
+// Discretionary discount off the monthly rate for committing longer, a common
 // SaaS convention (~10% for a half-year commitment, ~20% for a full year).
 export const CYCLE_DISCOUNT: Record<Cycle, number> = { MONTHLY: 0, BIANNUAL: 0.1, YEARLY: 0.2 };
 export const CYCLE_MONTHS: Record<Cycle, number> = { MONTHLY: 1, BIANNUAL: 6, YEARLY: 12 };
 
-// Paystack's Plan `interval` field — confirmed against their current API docs
+// Paystack's Plan `interval` field, confirmed against their current API docs
 // (paystack.com/docs/payments/subscriptions): a 6-month cycle is "biannually"
 // (no hyphen), and a 12-month cycle is "annually", not "yearly".
 export const PAYSTACK_INTERVAL: Record<Cycle, string> = {

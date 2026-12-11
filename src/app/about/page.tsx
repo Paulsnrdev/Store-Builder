@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StaticPageLayout } from "@/components/marketing/static-page-layout";
 
-export const metadata: Metadata = { title: "About — StoreHike" };
+export const metadata: Metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
@@ -12,8 +12,8 @@ export default function AboutPage() {
         of stock in their heads.
       </p>
       <p>
-        We give those sellers a real, hosted storefront — with a proper cart, checkout, shipping by state, and
-        an order dashboard — without needing to write a line of code or hire a developer.
+        We give those sellers a real, hosted storefront with a proper cart, checkout, shipping by state, and
+        an order dashboard, without needing to write a line of code or hire a developer.
       </p>
       <h2>What we&apos;re building</h2>
       <p>

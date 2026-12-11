@@ -23,7 +23,7 @@ export default async function StaffInvitePage({ params }: { params: Promise<{ to
         <AcceptInviteButton token={token} />
       ) : (
         <p className="text-sm text-red-600">
-          This invitation was sent to {invite.email}. You&apos;re signed in as {session.user.email} — sign out and back in with the
+          This invitation was sent to {invite.email}. You&apos;re signed in as {session.user.email}. Sign out and back in with the
           invited email to accept it.
         </p>
       )}

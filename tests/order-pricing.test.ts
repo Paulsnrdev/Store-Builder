@@ -22,7 +22,7 @@ describe("priceCartItems", () => {
 
   it("prices a simple item from live product data, ignoring any client-supplied price", () => {
     const products = new Map([["prod_1", product()]]);
-    // The request only ever carries productId/variantId/quantity — there is no
+    // The request only ever carries productId/variantId/quantity, there is no
     // price field a malicious client could tamper with in devtools.
     const result = priceCartItems([{ productId: "prod_1", variantId: null, quantity: 2 }], products);
 

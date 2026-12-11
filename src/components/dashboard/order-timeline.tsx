@@ -57,7 +57,7 @@ export function OrderTimeline({
       </ol>
       {isTerminal && (
         <div className={`mt-3 rounded-md px-3 py-2 text-sm font-medium ${status === "CANCELLED" ? "bg-stone-100 text-stone-600" : "bg-red-50 text-red-700"}`}>
-          {status === "CANCELLED" ? "Cancelled" : "Refunded"} — {fmt(updatedAt)}
+          {status === "CANCELLED" ? "Cancelled" : "Refunded"} on {fmt(updatedAt)}
         </div>
       )}
     </div>

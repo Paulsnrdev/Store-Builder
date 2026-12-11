@@ -84,7 +84,7 @@ const storeSetupSchema = z.object({ storeName: z.string().min(2), niche: z.enum(
 /**
  * For a user who's already authenticated (e.g. just signed in with Google for the
  * first time) but has no store yet. Unlike registerSeller, this never touches
- * User/password — it only attaches a Store to the existing session's user.
+ * User/password, it only attaches a Store to the existing session's user.
  */
 export async function completeStoreSetup(_prevState: RegisterState, formData: FormData): Promise<RegisterState> {
   const session = await requireSession();

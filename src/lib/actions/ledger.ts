@@ -30,7 +30,7 @@ async function getOrCreateTransferRecipient(store: Store): Promise<{ ok: true; r
 /**
  * Sends a seller's requested amount to their verified bank account via Paystack Transfers,
  * then records the debit against their ledger. The transfer call happens BEFORE any DB write
- * — if Paystack rejects it, nothing changes here, so a seller can just retry rather than being
+ *, if Paystack rejects it, nothing changes here, so a seller can just retry rather than being
  * left with a stuck reservation. The ledger entry starts COMPLETED if Paystack confirms
  * immediately, or PENDING if settlement is still in progress (see the webhook handler for how
  * PENDING gets resolved to COMPLETED/FAILED).
@@ -63,7 +63,7 @@ export async function requestWithdrawal(amount: number): Promise<WithdrawResult>
     await prisma.$transaction(async (tx) => {
       const current = await tx.store.findUniqueOrThrow({ where: { id: store.id }, select: { ledgerBalance: true } });
       if (Number(current.ledgerBalance) < amount) {
-        // The transfer already went out — this shouldn't be reachable since a store can only
+        // The transfer already went out, this shouldn't be reachable since a store can only
         // withdraw through this action, but if it ever is, the ledger entry still needs to
         // exist (money really left), just flagged for manual reconciliation via the negative
         // balance rather than silently dropped.
@@ -78,7 +78,7 @@ export async function requestWithdrawal(amount: number): Promise<WithdrawResult>
     });
   } catch (err) {
     console.error("requestWithdrawal: transfer succeeded but recording the ledger entry failed", err);
-    return { ok: false, error: "Withdrawal was sent but couldn't be recorded — contact support with reference " + reference };
+    return { ok: false, error: "Withdrawal was sent but couldn't be recorded. Contact support with reference " + reference };
   }
 
   revalidatePath("/dashboard/balance");

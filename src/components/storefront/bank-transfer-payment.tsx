@@ -12,7 +12,7 @@ function formatCountdown(msLeft: number) {
 }
 
 /**
- * Shown after checkout when the seller has no Paystack account of their own — payment goes
+ * Shown after checkout when the seller has no Paystack account of their own, payment goes
  * to a one-time pooled account instead. Confirmation is entirely webhook-driven (the seller
  * isn't expected to manually confirm anything), so this just polls order status and moves on
  * once it flips to PAID.

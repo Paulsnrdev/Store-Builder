@@ -15,7 +15,7 @@ export default auth((req) => {
 
 // /dist (the admin panel) is gated separately by its own shared-password
 // session (see src/lib/admin.ts / src/lib/admin-auth.ts), not the seller
-// NextAuth session — it must stay reachable without a seller login at all.
+// NextAuth session, it must stay reachable without a seller login at all.
 export const config = {
   matcher: ["/dashboard/:path*"],
 };

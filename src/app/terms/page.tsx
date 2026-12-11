@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StaticPageLayout } from "@/components/marketing/static-page-layout";
 
-export const metadata: Metadata = { title: "Terms of Service — StoreHike" };
+export const metadata: Metadata = { title: "Terms of Service" };
 
 export default function TermsPage() {
   return (
@@ -12,7 +12,7 @@ export default function TermsPage() {
       <p>
         You&apos;re responsible for the accuracy of your product listings, fulfilling orders you accept, and
         complying with applicable Nigerian consumer and tax law for your business. StoreHike provides the
-        storefront, checkout, and order management tools — it is not a party to the sale between you and your
+        storefront, checkout, and order management tools. It is not a party to the sale between you and your
         customers.
       </p>
       <h2>For customers</h2>

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 type CreditResult = { ok: true } | { ok: false; error: string };
 
 /**
- * Credits a store's ledger for a pooled-collection payment — only used when the platform's
+ * Credits a store's ledger for a pooled-collection payment, only used when the platform's
  * own Paystack account collected the money on a seller's behalf (they have no Paystack
  * account of their own). Idempotent on `reference` so a replayed webhook delivery can't
  * double-credit the same payment.
@@ -45,7 +45,7 @@ export async function creditStoreLedger(input: {
 
 /**
  * Resolves a PENDING withdrawal once Paystack's transfer webhook reports its final state.
- * On failure/reversal, the balance is credited back — the debit happened when the seller
+ * On failure/reversal, the balance is credited back, the debit happened when the seller
  * requested the withdrawal, but if the transfer didn't actually go through, that money never
  * left the platform's account and shouldn't stay deducted from their ledger. A no-op if the
  * entry isn't PENDING (already resolved, or this is a replayed webhook delivery).

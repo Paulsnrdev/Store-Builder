@@ -6,7 +6,7 @@ import { formatNaira } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { DEMO_PRODUCTS, Swatch } from "@/components/marketing/mockups";
 
-// Example zones a seller might configure — fees are illustrative.
+// Example zones a seller might configure, fees are illustrative.
 const ZONES = [
   { state: "Lagos", fee: 2500 },
   { state: "Oyo", fee: 3000 },
@@ -67,7 +67,7 @@ export function CheckoutDemo() {
             >
               {ZONES.map((z) => (
                 <option key={z.state} value={z.state}>
-                  {z.state} — {formatNaira(z.fee)} delivery
+                  {z.state}: {formatNaira(z.fee)} delivery
                 </option>
               ))}
             </select>
@@ -149,7 +149,7 @@ function MethodDetail({ method, total }: { method: Method; total: number }) {
     <p className="rounded-lg bg-stone-50 p-3 text-xs text-stone-600 ring-1 ring-stone-200/70">
       {method === "card"
         ? "Pay securely with your debit card on Paystack's checkout."
-        : "No payment now — pay the rider in cash when your order arrives."}
+        : "No payment now. Pay the rider in cash when your order arrives."}
     </p>
   );
 }

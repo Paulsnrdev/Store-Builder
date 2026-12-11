@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StaticPageLayout } from "@/components/marketing/static-page-layout";
 
-export const metadata: Metadata = { title: "Privacy Policy — StoreHike" };
+export const metadata: Metadata = { title: "Privacy Policy" };
 
 export default function PrivacyPage() {
   return (
@@ -19,12 +19,12 @@ export default function PrivacyPage() {
       </p>
       <h2>How we use it</h2>
       <p>
-        To operate your store or process your order — nothing more. We don&apos;t sell customer or seller data to
+        To operate your store or process your order, nothing more. We don&apos;t sell customer or seller data to
         third parties.
       </p>
       <h2>Payments</h2>
       <p>
-        Card payments are processed by Paystack. We never see or store your full card details — those are
+        Card payments are processed by Paystack. We never see or store your full card details. Those are
         handled entirely by Paystack&apos;s payment infrastructure.
       </p>
       <h2>Data retention</h2>

@@ -11,7 +11,7 @@ export default async function RegisterPage() {
 
   // A signed-in user with no store yet (e.g. just completed Google sign-in for the
   // first time) needs a lightweight "name your store" step, not the full signup
-  // form — that form creates a new User/password and would collide with the one
+  // form. That form creates a new User/password and would collide with the one
   // the OAuth adapter already created for them.
   if (session?.user?.id) {
     const existingStore = await prisma.store.findFirst({ where: { userId: session.user.id } });

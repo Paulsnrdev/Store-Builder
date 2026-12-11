@@ -111,10 +111,10 @@ export function ProductsTable({ products }: { products: ProductRow[] }) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-stone-500">{product.categoryName ?? "—"}</td>
+                  <td className="px-4 py-3 text-stone-500">{product.categoryName ?? "Uncategorized"}</td>
                   <td className="px-4 py-3 text-stone-700">₦{Number(product.price).toLocaleString()}</td>
                   <td className="px-4 py-3 text-stone-500">
-                    {product.trackInventory ? product.stockQuantity : "—"}
+                    {product.trackInventory ? product.stockQuantity : "Not tracked"}
                   </td>
                   <td className="px-4 py-3">
                     <StatusBadge tone={stockStatusClass[status]}>{stockStatusLabel[status]}</StatusBadge>

@@ -14,7 +14,7 @@ export function appUrl(): string {
   return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
 }
 
-/** For `<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />` — escapes `<` so embedded text can't break out of the script tag. */
+/** For `<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(data)} />`, escapes `<` so embedded text can't break out of the script tag. */
 export function jsonLd(data: object): { __html: string } {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }

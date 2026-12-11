@@ -49,7 +49,7 @@ export async function generateMetadata({
   const data = await fetchCategoryData(store.id, categorySlug, "newest");
   if (!data) return {};
 
-  return { title: `${data.name} — ${store.name}`, description: `Shop ${data.name} at ${store.name}.` };
+  return { title: `${data.name} | ${store.name}`, description: `Shop ${data.name} at ${store.name}.` };
 }
 
 export default async function CategoryPage({

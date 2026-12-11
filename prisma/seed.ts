@@ -373,7 +373,7 @@ async function main() {
   });
 
   // Mirrors the tiers/prices/limits shown on the homepage pricing section
-  // (src/components/marketing/pricing-section.tsx). "Free" has no row here —
+  // (src/components/marketing/pricing-section.tsx). "Free" has no row here,
   // a store with no Subscription at all is treated as Free by default; see
   // FREE_PRODUCT_LIMIT in src/lib/plan-limits.ts.
   const paidPlans = [

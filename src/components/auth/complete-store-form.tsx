@@ -16,7 +16,7 @@ export function CompleteStoreForm({ name }: { name: string }) {
   return (
     <form action={formAction} className="space-y-4">
       <p className="text-sm text-stone-500">
-        You&apos;re signed in as <span className="font-medium text-stone-700">{name}</span>. One more step — name your
+        You&apos;re signed in as <span className="font-medium text-stone-700">{name}</span>. One more step: name your
         store.
       </p>
       <div>

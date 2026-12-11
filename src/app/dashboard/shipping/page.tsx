@@ -48,7 +48,7 @@ export default async function ShippingPage() {
                   {zone.states.length > 4 ? `${zone.states.slice(0, 4).join(", ")} +${zone.states.length - 4} more` : zone.states.join(", ")}
                 </td>
                 <td className="px-4 py-3 text-stone-700">₦{Number(zone.rate).toLocaleString()}</td>
-                <td className="px-4 py-3 text-stone-500">{zone.freeAbove ? `₦${Number(zone.freeAbove).toLocaleString()}` : "—"}</td>
+                <td className="px-4 py-3 text-stone-500">{zone.freeAbove ? `₦${Number(zone.freeAbove).toLocaleString()}` : "Not offered"}</td>
                 <td className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-4">
                     <Link href={`/dashboard/shipping/${zone.id}`} className="font-medium text-stone-600 hover:underline">
@@ -59,7 +59,7 @@ export default async function ShippingPage() {
                 </td>
               </tr>
             ))}
-            {zones.length === 0 && <TableEmpty colSpan={5}>No shipping zones yet — every state currently ships free.</TableEmpty>}
+            {zones.length === 0 && <TableEmpty colSpan={5}>No shipping zones yet, so every state currently ships free.</TableEmpty>}
           </TableBody>
         </table>
       </TableShell>

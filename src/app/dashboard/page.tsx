@@ -139,7 +139,7 @@ export default async function DashboardHomePage() {
 
       <Card className="mt-4">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-sm font-semibold text-ink">Revenue — last 30 days</h2>
+          <h2 className="text-sm font-semibold text-ink">Revenue, last 30 days</h2>
           <p className="font-display text-lg font-semibold tabular-nums text-ink">{formatNaira(revenueLast30Days)}</p>
         </div>
         <div className="mt-4">

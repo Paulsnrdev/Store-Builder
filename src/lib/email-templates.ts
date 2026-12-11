@@ -1,5 +1,5 @@
 // Restrained by design: mail providers' promotions filters key on the visual
-// patterns of marketing email — color-block banners, logo images, filled
+// patterns of marketing email, color-block banners, logo images, filled
 // "sale button" CTAs. This stays clean and legible (a real item table, a
 // light header rule, an outline-style link for the one primary action) while
 // avoiding every one of those triggers, so these keep landing in the primary
@@ -27,7 +27,7 @@ function paragraph(text: string): string {
   return `<p style="margin:0 0 14px;">${text}</p>`;
 }
 
-/** A single, restrained action — outlined rather than filled, so it reads as a link with structure, not a "sale" button. */
+/** A single, restrained action, outlined rather than filled, so it reads as a link with structure, not a "sale" button. */
 function button(label: string, url: string): string {
   return `
     <p style="margin:20px 0;">
@@ -82,7 +82,7 @@ function orderEmail(intro: string, data: OrderEmailData, footer = "") {
 /** Bank transfer / cash on delivery: order placed but payment not yet confirmed. */
 export function customerOrderPendingEmail(data: OrderEmailData, paymentInstructions: string) {
   return {
-    subject: `Order ${data.orderNumber} received — ${data.storeName}`,
+    subject: `Order ${data.orderNumber} received | ${data.storeName}`,
     html: orderEmail(
       `Hi ${data.customerName}, we've received your order ${data.orderNumber} from ${data.storeName}.`,
       data,
@@ -93,7 +93,7 @@ export function customerOrderPendingEmail(data: OrderEmailData, paymentInstructi
 
 export function sellerOrderPendingEmail(data: OrderEmailData, paymentMethodLabel: string) {
   return {
-    subject: `New order ${data.orderNumber} (${paymentMethodLabel}) — ${data.storeName}`,
+    subject: `New order ${data.orderNumber} (${paymentMethodLabel}) | ${data.storeName}`,
     html: orderEmail(`Order ${data.orderNumber} from ${data.customerName} was placed via ${paymentMethodLabel}.`, data),
   };
 }
@@ -101,24 +101,24 @@ export function sellerOrderPendingEmail(data: OrderEmailData, paymentMethodLabel
 /** Paystack: payment confirmed via webhook. */
 export function customerOrderPaidEmail(data: OrderEmailData) {
   return {
-    subject: `Payment received for order ${data.orderNumber} — ${data.storeName}`,
+    subject: `Payment received for order ${data.orderNumber} | ${data.storeName}`,
     html: orderEmail(`Hi ${data.customerName}, your payment for order ${data.orderNumber} from ${data.storeName} has been confirmed.`, data),
   };
 }
 
 export function sellerOrderPaidEmail(data: OrderEmailData) {
   return {
-    subject: `Payment received — order ${data.orderNumber} — ${data.storeName}`,
+    subject: `Payment received for order ${data.orderNumber} | ${data.storeName}`,
     html: orderEmail(`Order ${data.orderNumber} from ${data.customerName} has been paid.`, data),
   };
 }
 
 type SubscriptionEmailData = { storeName: string; planName: string };
 
-/** A plan subscription became active — first charge or a renewal. */
+/** A plan subscription became active, first charge or a renewal. */
 export function sellerSubscriptionActiveEmail(data: SubscriptionEmailData & { currentPeriodEnd: Date | null; billingUrl: string }) {
   return {
-    subject: `You're on the ${data.planName} plan — StoreHike`,
+    subject: `You're on the ${data.planName} plan | StoreHike`,
     html: shell(
       `
         ${paragraph(
@@ -135,7 +135,7 @@ export function sellerSubscriptionActiveEmail(data: SubscriptionEmailData & { cu
 
 export function sellerSubscriptionCanceledEmail(data: SubscriptionEmailData & { accessUntil: Date | null }) {
   return {
-    subject: `Your ${data.planName} plan was canceled — StoreHike`,
+    subject: `Your ${data.planName} plan was canceled | StoreHike`,
     html: shell(
       paragraph(
         `Your ${data.planName} plan for ${data.storeName} has been canceled and won't renew.${
@@ -147,10 +147,10 @@ export function sellerSubscriptionCanceledEmail(data: SubscriptionEmailData & { 
   };
 }
 
-/** A renewal charge was declined — subscription just dropped to PAST_DUE (Free-tier limits apply immediately, no grace period). */
+/** A renewal charge was declined, subscription just dropped to PAST_DUE (Free-tier limits apply immediately, no grace period). */
 export function sellerSubscriptionPastDueEmail(data: SubscriptionEmailData & { billingUrl: string }) {
   return {
-    subject: `Payment failed for your ${data.planName} plan — StoreHike`,
+    subject: `Payment failed for your ${data.planName} plan | StoreHike`,
     html: shell(
       `
         ${paragraph(
@@ -196,7 +196,7 @@ type OrderStatusEmailData = OrderEmailData & { trackingNote?: string | null };
 
 export function customerOrderShippedEmail(data: OrderStatusEmailData) {
   return {
-    subject: `Your order ${data.orderNumber} has shipped — ${data.storeName}`,
+    subject: `Your order ${data.orderNumber} has shipped | ${data.storeName}`,
     html: orderEmail(
       `Hi ${data.customerName}, order ${data.orderNumber} from ${data.storeName} has been shipped.`,
       data,
@@ -207,21 +207,21 @@ export function customerOrderShippedEmail(data: OrderStatusEmailData) {
 
 export function customerOrderDeliveredEmail(data: OrderEmailData) {
   return {
-    subject: `Your order ${data.orderNumber} was delivered — ${data.storeName}`,
+    subject: `Your order ${data.orderNumber} was delivered | ${data.storeName}`,
     html: orderEmail(`Hi ${data.customerName}, order ${data.orderNumber} from ${data.storeName} has been marked as delivered.`, data),
   };
 }
 
 export function customerOrderCancelledEmail(data: OrderEmailData) {
   return {
-    subject: `Your order ${data.orderNumber} was cancelled — ${data.storeName}`,
+    subject: `Your order ${data.orderNumber} was cancelled | ${data.storeName}`,
     html: orderEmail(`Order ${data.orderNumber} from ${data.storeName} has been cancelled.`, data),
   };
 }
 
 export function customerOrderRefundedEmail(data: OrderEmailData) {
   return {
-    subject: `Your order ${data.orderNumber} was refunded — ${data.storeName}`,
+    subject: `Your order ${data.orderNumber} was refunded | ${data.storeName}`,
     html: orderEmail(`Order ${data.orderNumber} from ${data.storeName} has been refunded.`, data),
   };
 }

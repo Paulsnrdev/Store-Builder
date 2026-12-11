@@ -15,9 +15,9 @@ const DVA_EXPIRY_MINUTES = 30;
 
 /**
  * Lazily creates and caches a Paystack subaccount for a store, purely so its pooled DVAs can
- * be branded with the store's name instead of the platform's — see the note on
+ * be branded with the store's name instead of the platform's, see the note on
  * createOrderVirtualAccount for why this needs live verification before being fully trusted.
- * Returns null (not an error) if the store hasn't verified a bank account yet — checkout
+ * Returns null (not an error) if the store hasn't verified a bank account yet, checkout
  * still proceeds, just without the custom naming, same as before this existed.
  */
 async function getOrCreateStoreSubaccount(store: Store): Promise<string | null> {
@@ -102,7 +102,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   const priced = priceCartItems(input.items, productMap);
   if (!priced.ok) return { ok: false, error: priced.error };
 
-  // Shipping cost is recomputed server-side from the store's zones — never trust a client-supplied amount.
+  // Shipping cost is recomputed server-side from the store's zones, never trust a client-supplied amount.
   const zone = await prisma.shippingZone.findFirst({ where: { storeId: store.id, states: { has: input.shippingAddress.state } } });
   const shippingCost = zone ? (zone.freeAbove && priced.subtotal >= Number(zone.freeAbove) ? 0 : Number(zone.rate)) : 0;
 
@@ -173,7 +173,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 
     // Card checkout happens entirely client-side against the seller's own
     // Paystack account (their public key, passed straight through to the
-    // browser widget) — StoreHike's server never calls Paystack for this.
+    // browser widget), StoreHike's server never calls Paystack for this.
     // "Pending" emails don't apply here; the buyer/seller "paid" emails go out
     // once the widget's callback confirms payment (see confirmPaystackPayment
     // in src/lib/actions/order-status.ts).
@@ -188,7 +188,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
 
     // Pooled bank transfer: the seller has no Paystack account of their own, so a fresh
     // Dedicated Virtual Account is created for this order alone (30-min expiry, see the
-    // cron sweep) and payment is confirmed automatically via webhook — no seller action
+    // cron sweep) and payment is confirmed automatically via webhook, no seller action
     // needed. Falls back to the static "seller's own account" flow below on any failure,
     // same trade-off as the original Flutterwave version of this feature.
     if (input.paymentMethod === "BANK_TRANSFER" && hasFeature(store.subscription, "AUTO_BANK_TRANSFER")) {

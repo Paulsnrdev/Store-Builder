@@ -86,7 +86,7 @@ export function StorefrontHeader({
     </header>
 
     {/* Off-canvas nav drawer (mobile only). Rendered as a sibling of <header>, not a
-        descendant — header's backdrop-blur creates a containing block in Safari that
+        descendant, header's backdrop-blur creates a containing block in Safari that
         would otherwise confine this fixed-position panel to the header's own height. */}
     <div
         className={`fixed inset-0 z-30 sm:hidden ${menuOpen ? "pointer-events-auto" : "pointer-events-none"}`}

@@ -72,7 +72,7 @@ export async function generateMetadata({
   const description = product.description ? truncate(stripHtml(product.description), 160) : `${product.name} at ${store.name}.`;
 
   return {
-    title: `${product.name} — ${store.name}`,
+    title: `${product.name} | ${store.name}`,
     description,
     openGraph: {
       title: product.name,

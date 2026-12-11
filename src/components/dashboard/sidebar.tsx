@@ -193,7 +193,7 @@ export function Sidebar(props: SidebarProps) {
 
   return (
     <>
-      {/* Desktop/tablet sidebar — sticky so navigation stays reachable on long pages. */}
+      {/* Desktop/tablet sidebar, sticky so navigation stays reachable on long pages. */}
       <aside className="hidden w-64 shrink-0 border-r border-line bg-paper sm:sticky sm:top-0 sm:flex sm:h-screen sm:flex-col sm:self-start print:hidden">
         <div className="border-b border-line p-4">
           <StoreHeader {...props} />

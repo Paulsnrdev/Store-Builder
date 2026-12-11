@@ -45,7 +45,7 @@ export async function subscribeToPlan(planSlug: string, cycle: Cycle): Promise<S
   const store = await requireStoreOwner();
 
   if (!store.email) {
-    return { ok: false, error: "Add a store email in Settings first — Paystack needs one to bill you." };
+    return { ok: false, error: "Add a store email in Settings first. Paystack needs one to bill you." };
   }
 
   const plan = await prisma.plan.findUnique({ where: { slug: planSlug } });

@@ -111,20 +111,20 @@ export function PlanForm({ action, initial }: { action: Action; initial?: Initia
           defaultValue={initial?.featureTier ?? 0}
           className="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 text-sm"
         >
-          <option value={0}>0 — Free (no gated features)</option>
-          <option value={1}>1 — Lite (card payments, WhatsApp messaging)</option>
-          <option value={2}>2 — Basic (+ variants, theme font, invoices, shipping zones)</option>
-          <option value={3}>3 — Growth (+ CSV export, cart sync)</option>
-          <option value={4}>4 — Business</option>
+          <option value={0}>0: Free (no gated features)</option>
+          <option value={1}>1: Lite (card payments, auto-confirmed transfers, WhatsApp messaging)</option>
+          <option value={2}>2: Basic (+ variants, theme font, invoices, shipping zones)</option>
+          <option value={3}>3: Growth (+ discount codes, CSV export, cart sync)</option>
+          <option value={4}>4: Business (+ staff accounts, analytics)</option>
         </select>
         <p className="mt-1 text-xs text-stone-500">
-          Which gated features this plan unlocks — see FEATURE_TIER in src/lib/plan-features.ts.
+          Which gated features this plan unlocks. See FEATURE_TIER in src/lib/plan-features.ts.
         </p>
       </div>
 
       <label className="flex items-center gap-2 rounded-md border border-stone-200 p-3 text-sm">
         <input type="checkbox" name="isActive" defaultChecked={initial?.isActive ?? true} />
-        <span>Active — visible for admins to assign to businesses</span>
+        <span>Active (visible for admins to assign to businesses)</span>
       </label>
 
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}

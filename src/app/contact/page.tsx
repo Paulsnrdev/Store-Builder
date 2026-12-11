@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { StaticPageLayout } from "@/components/marketing/static-page-layout";
 
-export const metadata: Metadata = { title: "Contact — StoreHike" };
+export const metadata: Metadata = { title: "Contact" };
 
 export default function ContactPage() {
   return (
@@ -13,8 +13,8 @@ export default function ContactPage() {
       </p>
       <h2>Already have a store?</h2>
       <p>
-        For order or payment issues on a specific store, log in to your <a href="/login">dashboard</a> first —
-        most account details help us resolve things faster.
+        For order or payment issues on a specific store, log in to your <a href="/login">dashboard</a> first.
+        Most account details help us resolve things faster.
       </p>
     </StaticPageLayout>
   );

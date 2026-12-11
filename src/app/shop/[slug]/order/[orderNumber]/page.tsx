@@ -6,7 +6,7 @@ import { PaymentStatusPoller } from "@/components/storefront/payment-status-poll
 
 const STATUS_MESSAGE: Record<string, string> = {
   PENDING: "We're confirming your order.",
-  PAID: "Payment received — your order is confirmed.",
+  PAID: "Payment received. Your order is confirmed.",
   PROCESSING: "Your order is being prepared.",
   SHIPPED: "Your order is on its way.",
   DELIVERED: "Your order has been delivered.",

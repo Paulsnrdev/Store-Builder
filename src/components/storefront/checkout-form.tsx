@@ -76,7 +76,7 @@ export function CheckoutForm({
 
   const zone = useMemo(() => zones.find((z) => z.states.includes(state)), [zones, state]);
   // No state picked yet, or the seller hasn't set up a shipping zone covering the picked
-  // state — the total below is product cost only, not a final delivery-inclusive price.
+  // state, the total below is product cost only, not a final delivery-inclusive price.
   const shippingUnset = !zone;
   const shippingCost = zone ? (zone.freeAbove !== null && subtotal >= zone.freeAbove ? 0 : zone.rate) : 0;
   const discountAmount = discount?.amount ?? 0;
@@ -123,7 +123,7 @@ export function CheckoutForm({
 
       if (result.paystack && window.PaystackPop) {
         // Paystack amounts are in kobo (smallest unit), unlike the rest of this app
-        // which works in Naira — convert only at this final boundary call.
+        // which works in Naira, convert only at this final boundary call.
         window.PaystackPop.setup({
           key: result.paystack.publicKey,
           email: email || `${phone.replace(/[^\d]/g, "")}@guest.storehike.ng`,
@@ -327,7 +327,7 @@ export function CheckoutForm({
             <div className="flex justify-between text-gray-600">
               <span>Shipping{zone ? ` (${zone.name})` : ""}</span>
               <span>
-                {!state ? "—" : zone ? (shippingCost > 0 ? `₦${shippingCost.toLocaleString()}` : "Free") : "Not set yet"}
+                {!state ? "Select a state" : zone ? (shippingCost > 0 ? `₦${shippingCost.toLocaleString()}` : "Free") : "Not set yet"}
               </span>
             </div>
             {discount && (

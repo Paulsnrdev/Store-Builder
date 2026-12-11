@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { reserveStock, restoreStock, InsufficientStockError } from "@/lib/inventory";
 import type { PricedLineItem } from "@/lib/order-pricing";
 
-// Integration tests — exercise the real atomic UPDATE ... WHERE stockQuantity >= ?
+// Integration tests, exercise the real atomic UPDATE ... WHERE stockQuantity >= ?
 // against the dev database, since that's the mechanism that actually prevents
 // overselling under concurrency (a mocked Prisma client can't prove that).
 
@@ -80,7 +80,7 @@ describe("reserveStock", () => {
     expect(variant.stockQuantity).toBe(4);
   });
 
-  it("never oversells: two concurrent buyers for the last unit — exactly one succeeds", async () => {
+  it("never oversells: two concurrent buyers for the last unit, exactly one succeeds", async () => {
     // Two round trips to a remote Supabase instance in a single interactive
     // transaction can comfortably exceed vitest's 5s default over a slow link.
     // Drain to exactly 1 in stock.
@@ -95,7 +95,7 @@ describe("reserveStock", () => {
     // The property that actually matters is "at most one buyer wins and stock
     // never goes negative" (asserted below). The loser's rejection is usually
     // our InsufficientStockError, but DATABASE_URL pins connection_limit=1
-    // (correct for serverless — one connection per function invocation) which
+    // (correct for serverless, one connection per function invocation) which
     // means two truly concurrent interactive transactions in the *same*
     // process, like this test, can instead contend for that single connection
     // and have Prisma reject with a generic pool error. Both outcomes are
@@ -104,7 +104,7 @@ describe("reserveStock", () => {
     expect(failed).toHaveLength(1);
 
     const final = await prisma.product.findUniqueOrThrow({ where: { id: productId } });
-    expect(final.stockQuantity).toBe(0); // not -1 — the DB-level conditional update is what prevents this
+    expect(final.stockQuantity).toBe(0); // not -1, the DB-level conditional update is what prevents this
 
     await prisma.product.update({ where: { id: productId }, data: { stockQuantity: current.stockQuantity } });
   });
