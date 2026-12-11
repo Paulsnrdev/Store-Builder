@@ -37,9 +37,12 @@ export async function POST(req: Request) {
   if (event.type !== "email.received") return NextResponse.json({ received: true });
 
   const from = process.env.RESEND_FROM_EMAIL || "StoreHike <onboarding@resend.dev>";
-  const sender = addressOf(event.data.from);
-  // Never forward our own mail back to ourselves (bounces, auto-replies, misrouted forwards).
-  if (sender === addressOf(from) || forwardTo.includes(sender)) return NextResponse.json({ received: true });
+  // Skip mail sent from our own address so an auto-forward back to support@ can't loop.
+  // Mail from the team's own inbox is still forwarded: that's how they test it.
+  if (addressOf(event.data.from) === addressOf(from)) {
+    console.info("Skipped inbound email sent from our own address:", event.data.email_id);
+    return NextResponse.json({ received: true });
+  }
 
   const { data: email, error } = await resend.emails.receiving.get(event.data.email_id);
   if (error || !email) {
