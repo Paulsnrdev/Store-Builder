@@ -1,33 +1,28 @@
-import Link from "next/link";
-import { Logo } from "@/components/marketing/logo";
+import { MarketingHeader } from "@/components/marketing/header";
+import { MarketingFooter } from "@/components/marketing/footer";
 
 export function StaticPageLayout({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col bg-white">
-      <header className="sticky top-0 z-20 border-b border-gray-100 bg-white px-4 py-4">
-        <div className="mx-auto flex max-w-3xl items-center justify-between">
-          <Logo />
-          <nav className="flex items-center gap-4 text-sm font-medium">
-            <Link href="/marketplace" className="text-gray-600 hover:text-gray-900">
-              Marketplace
-            </Link>
-            <Link href="/" className="text-gray-600 hover:text-gray-900">
-              Back home
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <MarketingHeader />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 animate-fade-in px-4 py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">{title}</h1>
-        <div className="prose prose-sm mt-8 max-w-none space-y-4 text-gray-700 [&_h2]:mt-8 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:text-gray-900 [&_a]:text-brand-600 [&_a]:underline">
-          {children}
+      <main className="flex-1">
+        <div className="border-b border-line bg-paper">
+          <div className="mx-auto max-w-3xl px-5 pb-12 pt-14 sm:px-8 sm:pt-20">
+            <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] text-ink animate-slide-up sm:text-5xl">
+              {title}
+            </h1>
+          </div>
+        </div>
+
+        <div className="mx-auto max-w-3xl animate-fade-in px-5 py-12 sm:px-8 sm:py-16">
+          <div className="space-y-4 text-base leading-relaxed text-stone-700 [&_a]:font-medium [&_a]:text-brand-700 [&_a]:underline [&_a]:decoration-brand-200 [&_a]:underline-offset-4 hover:[&_a]:decoration-brand-600 [&_h2]:mt-10 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:tracking-tight [&_h2]:text-ink [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
+            {children}
+          </div>
         </div>
       </main>
 
-      <footer className="border-t border-gray-100 px-4 py-8 text-center text-xs text-gray-400">
-        StoreHike — hosted storefronts for Instagram &amp; WhatsApp sellers.
-      </footer>
+      <MarketingFooter />
     </div>
   );
 }

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowRight } from "lucide-react";
 import { getNicheCounts } from "@/lib/marketplace";
-import { Logo } from "@/components/marketing/logo";
+import { MarketingHeader } from "@/components/marketing/header";
 import { MarketingFooter } from "@/components/marketing/footer";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Marketplace" };
 export const revalidate = 60;
@@ -13,36 +14,55 @@ export default async function MarketplacePage() {
 
   return (
     <div className="flex flex-1 flex-col bg-white">
-      <header className="sticky top-0 z-20 border-b border-gray-100 bg-white px-4 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Logo />
-          <Link href="/register" className="text-sm font-medium text-gray-600 hover:text-gray-900">
-            Create your store
-          </Link>
-        </div>
-      </header>
+      <MarketingHeader />
 
-      <section className="mx-auto w-full max-w-5xl flex-1 animate-fade-in px-4 py-16">
-        <h1 className="text-3xl font-semibold tracking-tight text-gray-900">Marketplace</h1>
-        <p className="mt-2 max-w-xl text-gray-600">Browse sellers on StoreHike by what they sell.</p>
-
-        {niches.length === 0 ? (
-          <p className="mt-10 text-sm text-gray-500">No published stores yet — check back soon.</p>
-        ) : (
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {niches.map((n) => (
-              <Link key={n.value} href={`/marketplace/${n.slug}`}>
-                <Card className="transition-shadow duration-200 hover:shadow-card-hover">
-                  <h2 className="font-semibold text-gray-900">{n.label}</h2>
-                  <p className="mt-1 text-sm text-gray-500">
-                    {n.count} {n.count === 1 ? "seller" : "sellers"}
-                  </p>
-                </Card>
-              </Link>
-            ))}
+      <main className="flex-1">
+        <div className="border-b border-line bg-paper">
+          <div className="mx-auto max-w-6xl px-5 pb-12 pt-14 sm:px-8 sm:pt-20">
+            <p className="text-sm font-medium text-brand-700 animate-slide-up">Marketplace</p>
+            <h1 className="mt-3 max-w-2xl font-display text-4xl font-semibold leading-[1.08] tracking-[-0.03em] text-ink animate-slide-up sm:text-5xl">
+              Shop from independent Nigerian sellers.
+            </h1>
+            <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-stone-600 animate-slide-up">
+              Browse stores on StoreHike by what they sell, then order straight from their storefront.
+            </p>
           </div>
-        )}
-      </section>
+        </div>
+
+        <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+          {niches.length === 0 ? (
+            <div className="rounded-2xl bg-paper px-6 py-14 text-center ring-1 ring-line">
+              <p className="font-display text-xl font-semibold text-ink">No published stores yet</p>
+              <p className="mt-2 text-sm text-stone-600">Check back soon — or be the first seller listed here.</p>
+              <Button href="/register" className="mt-6">
+                Create your store
+              </Button>
+            </div>
+          ) : (
+            <>
+              <h2 className="text-sm font-medium text-stone-500">Browse by category</h2>
+              <ul className="mt-4 divide-y divide-line border-y border-line">
+                {niches.map((n) => (
+                  <li key={n.value}>
+                    <Link
+                      href={`/marketplace/${n.slug}`}
+                      className="group -mx-3 flex items-center justify-between gap-4 rounded-lg px-3 py-5 transition-colors hover:bg-paper"
+                    >
+                      <div>
+                        <p className="font-display text-lg font-semibold tracking-tight text-ink">{n.label}</p>
+                        <p className="mt-0.5 text-sm text-stone-500">
+                          {n.count} {n.count === 1 ? "seller" : "sellers"}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 shrink-0 text-stone-400 transition-all group-hover:translate-x-0.5 group-hover:text-brand-700" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </main>
 
       <MarketingFooter />
     </div>

@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0d1f17;
 }
 
 @theme inline {
@@ -10,27 +10,39 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display-face);
 
-  /* Brand color (emerald) — semantic alias so the whole app's color can be
-     changed later by editing these values instead of hunting `emerald-`
-     across every file. */
-  --color-brand-50: #ecfdf5;
-  --color-brand-100: #d1fae5;
-  --color-brand-200: #a7f3d0;
-  --color-brand-300: #6ee7b7;
-  --color-brand-400: #34d399;
-  --color-brand-500: #10b981;
-  --color-brand-600: #059669;
-  --color-brand-700: #047857;
-  --color-brand-800: #065f46;
-  --color-brand-900: #064e3b;
+  /* Brand color — a deep, slightly cool green. Semantic alias so the whole
+     app's color can be changed by editing these values instead of hunting
+     color names across every file. 600 is the action color: it keeps white
+     text above WCAG AA (5.5:1). */
+  --color-brand-50: #eef8f2;
+  --color-brand-100: #d5eedf;
+  --color-brand-200: #ade0c3;
+  --color-brand-300: #78c9a0;
+  --color-brand-400: #43ad7c;
+  --color-brand-500: #1f915f;
+  --color-brand-600: #11784e;
+  --color-brand-700: #0e6141;
+  --color-brand-800: #0d4d35;
+  --color-brand-900: #0b3f2c;
+  --color-brand-950: #05231a;
 
-  --shadow-card: 0 1px 2px rgba(17, 24, 39, 0.04), 0 1px 3px rgba(17, 24, 39, 0.06);
-  --shadow-card-hover: 0 4px 10px rgba(17, 24, 39, 0.08), 0 2px 4px rgba(17, 24, 39, 0.06);
-  --shadow-glow: 0 8px 24px rgba(5, 150, 105, 0.25), 0 2px 8px rgba(5, 150, 105, 0.15);
+  /* Marketing surfaces: near-black green ink, a warm paper tone, and one
+     warm accent reserved for highlights on dark backgrounds. */
+  --color-ink: #0d1f17;
+  --color-paper: #f7f6f1;
+  --color-line: #e7e5dc;
+  --color-saffron: #f2b544;
+
+  --shadow-card: 0 1px 2px rgba(13, 31, 23, 0.04), 0 1px 3px rgba(13, 31, 23, 0.06);
+  --shadow-card-hover: 0 4px 10px rgba(13, 31, 23, 0.08), 0 2px 4px rgba(13, 31, 23, 0.06);
+  --shadow-glow: 0 8px 24px rgba(17, 120, 78, 0.22), 0 2px 8px rgba(17, 120, 78, 0.12);
+  --shadow-float: 0 0 0 1px rgba(13, 31, 23, 0.06), 0 2px 4px rgba(13, 31, 23, 0.04), 0 24px 48px -16px rgba(13, 31, 23, 0.28);
 
   --animate-fade-in: fade-in 0.5s ease-out both;
   --animate-slide-up: slide-up 0.5s ease-out both;
+  --animate-toast-in: toast-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s both;
 }
 
 @keyframes fade-in {
@@ -53,7 +65,51 @@
   }
 }
 
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Scroll-driven section reveal. Browsers without view timelines simply show
+   the content, so nothing depends on JavaScript or the feature existing. */
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@layer components {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 40%;
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after {

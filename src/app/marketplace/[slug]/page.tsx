@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { getStoresByNiche } from "@/lib/marketplace";
 import { nicheBySlug } from "@/lib/store-niches";
-import { Logo } from "@/components/marketing/logo";
+import { MarketingHeader } from "@/components/marketing/header";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { StoreCard } from "@/components/marketing/store-card";
 
@@ -24,34 +25,40 @@ export default async function MarketplaceNichePage({ params }: { params: Promise
 
   return (
     <div className="flex flex-1 flex-col bg-white">
-      <header className="sticky top-0 z-20 border-b border-gray-100 bg-white px-4 py-4">
-        <div className="mx-auto flex max-w-5xl items-center justify-between">
-          <Logo />
-          <Link href="/marketplace" className="text-sm font-medium text-gray-600 hover:text-gray-900">
-            All niches
-          </Link>
-        </div>
-      </header>
+      <MarketingHeader />
 
-      <section className="mx-auto w-full max-w-5xl flex-1 animate-fade-in px-4 py-16">
-        <Link href="/marketplace" className="text-sm text-gray-500 hover:underline">
-          ← Marketplace
-        </Link>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-gray-900">{niche.label}</h1>
-        <p className="mt-2 text-gray-600">
-          {stores.length} {stores.length === 1 ? "seller" : "sellers"} in this niche
-        </p>
-
-        {stores.length === 0 ? (
-          <p className="mt-10 text-sm text-gray-500">No sellers here yet.</p>
-        ) : (
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {stores.map((store) => (
-              <StoreCard key={store.id} store={store} />
-            ))}
+      <main className="flex-1">
+        <div className="border-b border-line bg-paper">
+          <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8 sm:pt-14">
+            <Link
+              href="/marketplace"
+              className="inline-flex items-center gap-1.5 text-sm text-stone-600 transition-colors hover:text-ink"
+            >
+              <ArrowLeft className="h-4 w-4" /> Marketplace
+            </Link>
+            <h1 className="mt-6 font-display text-4xl font-semibold tracking-[-0.03em] text-ink animate-slide-up sm:text-5xl">
+              {niche.label}
+            </h1>
+            <p className="mt-3 text-stone-600">
+              {stores.length} {stores.length === 1 ? "seller" : "sellers"} in this category
+            </p>
           </div>
-        )}
-      </section>
+        </div>
+
+        <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+          {stores.length === 0 ? (
+            <p className="rounded-2xl bg-paper px-6 py-14 text-center text-sm text-stone-600 ring-1 ring-line">
+              No sellers here yet.
+            </p>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {stores.map((store) => (
+                <StoreCard key={store.id} store={store} />
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
 
       <MarketingFooter />
     </div>

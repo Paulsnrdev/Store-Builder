@@ -14,19 +14,18 @@ export function AuthCard({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gray-50 px-4 py-12">
-      <div className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-brand-100 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-brand-50 blur-3xl" />
-
-      <div
-        className={`relative w-full ${MAX_WIDTH[size]} animate-fade-in space-y-6 rounded-xl border border-gray-200 bg-white p-8 shadow-card-hover`}
-      >
-        <Logo />
-        <div>
-          <h1 className="text-2xl font-semibold text-gray-900">{title}</h1>
-          {description && <p className="mt-1 text-sm text-gray-500">{description}</p>}
+    <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 py-12">
+      <div className={`w-full ${MAX_WIDTH[size]} animate-fade-in`}>
+        <div className="mb-8 flex justify-center">
+          <Logo />
         </div>
-        {children}
+        <div className="space-y-6 rounded-2xl bg-white p-6 shadow-card ring-1 ring-line sm:p-8">
+          <div>
+            <h1 className="font-display text-2xl font-semibold tracking-[-0.02em] text-ink">{title}</h1>
+            {description && <p className="mt-1.5 text-sm text-stone-600">{description}</p>}
+          </div>
+          {children}
+        </div>
       </div>
     </div>
   );

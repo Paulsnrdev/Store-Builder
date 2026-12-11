@@ -1,27 +1,28 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
-type ButtonSize = "md" | "sm";
+type ButtonVariant = "primary" | "secondary" | "danger" | "ghost" | "inverse";
+type ButtonSize = "md" | "sm" | "lg";
 
 const VARIANT_CLASS: Record<ButtonVariant, string> = {
   primary:
-    "bg-linear-to-b from-brand-500 to-brand-600 text-white shadow-glow hover:from-brand-600 hover:to-brand-700 hover:-translate-y-0.5 focus-visible:ring-2 focus-visible:ring-brand-600/40 disabled:opacity-50 disabled:pointer-events-none disabled:translate-y-0 disabled:shadow-none",
+    "bg-brand-600 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(13,31,23,0.18)] hover:bg-brand-700 focus-visible:ring-2 focus-visible:ring-brand-600/40 focus-visible:ring-offset-2",
   secondary:
-    "border border-gray-300 text-gray-700 hover:border-gray-400 hover:bg-gray-50 disabled:opacity-50 disabled:pointer-events-none",
-  danger:
-    "border border-gray-300 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:pointer-events-none",
-  ghost: "text-gray-500 hover:underline",
+    "border border-stone-300 bg-white text-stone-800 hover:border-stone-400 hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-stone-400/40",
+  danger: "border border-stone-300 text-red-600 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-500/30",
+  ghost: "text-stone-500 hover:underline",
+  // For dark backgrounds.
+  inverse: "bg-white text-ink hover:bg-brand-50 focus-visible:ring-2 focus-visible:ring-white/50 focus-visible:ring-offset-2 focus-visible:ring-offset-ink",
 };
 
-const SIZE_CLASS: Record<ButtonVariant, Record<ButtonSize, string>> = {
-  primary: { md: "rounded-lg px-4 py-2 text-sm font-medium", sm: "rounded-lg px-3 py-1.5 text-sm font-medium" },
-  secondary: { md: "rounded-lg px-4 py-2 text-sm font-medium", sm: "rounded-lg px-3 py-1.5 text-sm font-medium" },
-  danger: { md: "rounded-lg px-4 py-2 text-sm font-medium", sm: "rounded-lg px-3 py-1.5 text-sm font-medium" },
-  ghost: { md: "text-sm font-medium", sm: "text-sm font-medium" },
+const BOXED_SIZE: Record<ButtonSize, string> = {
+  sm: "rounded-lg px-3 py-1.5 text-sm font-medium",
+  md: "rounded-lg px-4 py-2 text-sm font-medium",
+  lg: "rounded-lg px-5 py-2.5 text-[15px] font-medium",
 };
 
-const BASE = "inline-flex items-center justify-center gap-2 transition-all duration-150 focus-visible:outline-none";
+const BASE =
+  "inline-flex items-center justify-center gap-2 transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50";
 
 type CommonProps = {
   variant?: ButtonVariant;
@@ -34,7 +35,8 @@ type ButtonAsButton = CommonProps & { href?: undefined } & Omit<React.ButtonHTML
 type ButtonAsLink = CommonProps & { href: string } & Omit<React.ComponentProps<typeof Link>, "className" | "href">;
 
 export function Button({ variant = "primary", size = "md", className, ...props }: ButtonAsButton | ButtonAsLink) {
-  const classes = cn(BASE, VARIANT_CLASS[variant], SIZE_CLASS[variant][size], className);
+  const sizeClass = variant === "ghost" ? "text-sm font-medium" : BOXED_SIZE[size];
+  const classes = cn(BASE, VARIANT_CLASS[variant], sizeClass, className);
 
   if (props.href !== undefined) {
     const { href, children, ...linkProps } = props as ButtonAsLink;
