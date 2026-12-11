@@ -19,6 +19,7 @@ const limiters = {
   adminLogin: makeLimiter(5, "5 m"),
   register: makeLimiter(5, "1 h"),
   passwordReset: makeLimiter(3, "15 m"),
+  contact: makeLimiter(5, "1 h"),
 };
 
 /** Returns true if the request is allowed, false if it should be rejected. */

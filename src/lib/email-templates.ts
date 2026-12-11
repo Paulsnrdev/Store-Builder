@@ -238,3 +238,22 @@ export function staffInviteEmail(data: { storeName: string; acceptUrl: string })
     ),
   };
 }
+
+export function escapeHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+export function supportContactEmail(data: { name: string; email: string; message: string }) {
+  return {
+    // Same "[Support]" prefix as mail forwarded from support@, so both land in one inbox filter.
+    subject: `[Support] Contact form: ${data.name}`,
+    html: shell(
+      `
+        ${paragraph(`<strong>${escapeHtml(data.name)}</strong> (${escapeHtml(data.email)}) wrote:`)}
+        <p style="margin:0 0 14px;white-space:pre-wrap;">${escapeHtml(data.message)}</p>
+        ${paragraph(`<span style="color:${MUTED};font-size:13px;">Reply to this email to answer them directly.</span>`)}
+      `,
+      "Contact form"
+    ),
+  };
+}

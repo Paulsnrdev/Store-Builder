@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Logo } from "@/components/marketing/logo";
+import { CopyEmail } from "@/components/marketing/copy-email";
 
 const COLUMNS = [
   {
@@ -45,12 +46,7 @@ export function MarketingFooter() {
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-stone-600">
               Hosted storefronts, checkout and order management for Instagram &amp; WhatsApp sellers in Nigeria.
             </p>
-            <a
-              href="mailto:support@storehike.site"
-              className="mt-4 inline-block text-sm font-medium text-ink underline decoration-line underline-offset-4 transition-colors hover:decoration-brand-600"
-            >
-              support@storehike.site
-            </a>
+            <CopyEmail className="mt-4 text-sm font-medium text-ink [&>a]:underline [&>a]:decoration-line [&>a]:underline-offset-4 [&>a]:transition-colors [&>a:hover]:decoration-brand-600" />
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4 lg:col-span-8">

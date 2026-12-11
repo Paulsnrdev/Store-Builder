@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
+import { escapeHtml } from "@/lib/email-templates";
+import { supportInbox } from "@/lib/email";
 
 /**
  * Inbound support mail. Resend receives mail sent to support@storehike.site and
@@ -10,7 +12,7 @@ import { Resend } from "resend";
 export async function POST(req: Request) {
   const apiKey = process.env.RESEND_API_KEY;
   const secret = process.env.RESEND_WEBHOOK_SECRET;
-  const forwardTo = parseAddresses(process.env.SUPPORT_FORWARD_TO);
+  const forwardTo = supportInbox();
   if (!apiKey || !secret || forwardTo.length === 0) {
     // 503 so the failed delivery shows up (and is retried) in the Resend dashboard.
     return NextResponse.json({ error: "Support inbox is not configured." }, { status: 503 });
@@ -103,15 +105,4 @@ function forwardedHtml(email: { from: string; to: string[]; created_at: string; 
 /** "Ada Obi <ada@example.com>" → "ada@example.com" */
 function addressOf(value: string) {
   return (value.match(/<([^>]+)>/)?.[1] ?? value).trim().toLowerCase();
-}
-
-function parseAddresses(value: string | undefined) {
-  return (value ?? "")
-    .split(",")
-    .map((address) => address.trim().toLowerCase())
-    .filter(Boolean);
-}
-
-function escapeHtml(value: string) {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
