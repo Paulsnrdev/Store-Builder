@@ -749,6 +749,41 @@ export function supportContactEmail(data: { name: string; email: string; message
   });
 }
 
+/** To the team inbox when QStash gives up on a scheduled /api/cron/* call. */
+export function scheduledJobFailedEmail(data: {
+  job: string;
+  url: string;
+  status: number | null;
+  attempts: number;
+  response: string;
+  failedAt: Date;
+}) {
+  const result = data.status ? `HTTP ${data.status}` : "No response";
+  return renderEmail({
+    subject: `[Alert] Scheduled job failed: ${data.job}`,
+    preheader: `${data.job} failed with ${result} after ${data.attempts} ${data.attempts === 1 ? "attempt" : "attempts"}.`,
+    header: platformHeader(),
+    body: [
+      pill("Job failed", "danger"),
+      heading(`${data.job} failed`),
+      paragraph("QStash couldn't run this scheduled job and has stopped retrying it. The next scheduled run will try again."),
+      details([
+        ["Job", data.job],
+        ["Endpoint", data.url],
+        ["Result", result],
+        ["Attempts", String(data.attempts)],
+        ["Failed at", formatDateTime(data.failedAt)],
+      ]),
+      ...(data.response ? [sectionLabel("Response"), quote(data.response)] : []),
+      paragraph(
+        "A 401 usually means CRON_SECRET in Vercel no longer matches the one the QStash schedule sends. For anything else, check the Vercel function logs. Further alerts for this job are held back for an hour.",
+        { muted: true }
+      ),
+    ],
+    footer: platformFooter("your address is in SUPPORT_FORWARD_TO"),
+  });
+}
+
 /**
  * Auto-reply to whoever used the contact form. It deliberately repeats nothing
  * they typed, not even their name: the address is unverified, so echoing input

@@ -21,6 +21,8 @@ const limiters = {
   passwordReset: makeLimiter(3, "15 m"),
   verifyEmail: makeLimiter(3, "15 m"),
   contact: makeLimiter(5, "1 h"),
+  // One alert per failing job per hour, so an outage of the every-5-minutes sweep is one email, not twelve.
+  jobFailureAlert: makeLimiter(1, "1 h"),
 };
 
 /** Returns true if the request is allowed, false if it should be rejected. */

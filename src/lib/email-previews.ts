@@ -149,4 +149,6 @@ export const emailPreviews: EmailPreview[] = [
   // Support
   { id: "support-contact-form", group: "Support", label: "Contact form (to team)", render: () => t.supportContactEmail({ name: "Tunde Bakare", email: "tunde@example.com", message: "Hi,\n\nCan I connect a custom domain on the Growth plan?\n\nThanks" }) },
   { id: "support-acknowledgement", group: "Support", label: "Contact receipt (to sender)", render: () => t.contactAcknowledgementEmail() },
+  { id: "support-job-failed", group: "Support", label: "Scheduled job failed (to team)", render: () => t.scheduledJobFailedEmail({ job: "expire-orders", url: "https://www.storehike.site/api/cron/expire-orders", status: 401, attempts: 1, response: '{"error":"Unauthorized"}', failedAt: new Date("2026-12-14T15:05:00Z") }) },
+  { id: "support-job-failed-timeout", group: "Support", label: "Scheduled job failed: no response", render: () => t.scheduledJobFailedEmail({ job: "setup-reminders", url: "https://www.storehike.site/api/cron/setup-reminders", status: null, attempts: 3, response: "", failedAt: new Date("2026-12-15T08:02:00Z") }) },
 ];

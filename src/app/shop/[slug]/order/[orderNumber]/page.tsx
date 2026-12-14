@@ -12,7 +12,11 @@ const STATUS_MESSAGE: Record<string, string> = {
   DELIVERED: "Your order has been delivered.",
   CANCELLED: "This order was cancelled.",
   REFUNDED: "This order was refunded.",
+  EXPIRED: "This order expired because payment wasn't received in time. You can place it again from the store.",
 };
+
+// A tick reads as "all good", which is wrong for an order that will never be fulfilled.
+const ENDED_STATUSES = ["CANCELLED", "EXPIRED"];
 
 export default async function OrderConfirmationPage({
   params,
@@ -35,7 +39,7 @@ export default async function OrderConfirmationPage({
 
   return (
     <div className="mx-auto max-w-md px-4 py-10 text-center">
-      <div className="mb-4 text-3xl">✓</div>
+      {!ENDED_STATUSES.includes(order.status) && <div className="mb-4 text-3xl">✓</div>}
       <h1 className="text-xl font-semibold text-gray-900">Order {order.orderNumber}</h1>
       <p className="mt-1 text-sm text-gray-500">{STATUS_MESSAGE[order.status] ?? order.status}</p>
 

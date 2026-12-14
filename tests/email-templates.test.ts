@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   customerOrderExpiredEmail,
+  scheduledJobFailedEmail,
   customerOrderPaidEmail,
   customerOrderPendingEmail,
   customerOrderShippedEmail,
@@ -164,6 +165,22 @@ describe("withdrawal emails", () => {
 
   it("escapes the store name", () => {
     expect(sellerWithdrawalFailedEmail(withdrawal).html).not.toContain("<b>Ada</b>");
+  });
+});
+
+describe("scheduled job alert", () => {
+  it("names the job and result, and escapes the response it quotes", () => {
+    const email = scheduledJobFailedEmail({
+      job: "expire-orders",
+      url: "https://www.storehike.site/api/cron/expire-orders",
+      status: 500,
+      attempts: 1,
+      response: "<script>alert(1)</script>",
+      failedAt: new Date("2026-12-14T15:05:00Z"),
+    });
+    expect(email.subject).toBe("[Alert] Scheduled job failed: expire-orders");
+    expect(email.text).toContain("Result: HTTP 500");
+    expect(email.html).not.toContain("<script>alert(1)</script>");
   });
 });
 
