@@ -5,9 +5,17 @@ on:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 
+# GitHub's scheduler is best-effort and often runs this far less than every 5 minutes;
+# an Upstash QStash schedule is the primary trigger and this is the backup. Delayed runs
+# can bunch up, so never let two sweeps overlap.
+concurrency:
+  group: expire-orders
+  cancel-in-progress: false
+
 jobs:
   sweep:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Call expire-orders endpoint
         run: |
