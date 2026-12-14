@@ -3,6 +3,7 @@ import { getPublishedStore } from "@/lib/storefront";
 import { prisma } from "@/lib/prisma";
 import { whatsappLink } from "@/lib/whatsapp";
 import { PaymentStatusPoller } from "@/components/storefront/payment-status-poller";
+import { BankTransferPayment } from "@/components/storefront/bank-transfer-payment";
 
 const STATUS_MESSAGE: Record<string, string> = {
   PENDING: "We're confirming your order.",
@@ -32,8 +33,20 @@ export default async function OrderConfirmationPage({
   });
   if (!order) notFound();
 
+  // Automatic bank transfer: the order has its own temporary account, which the customer
+  // must be able to find again after a refresh. Paying the store's own account instead
+  // wouldn't confirm the order, so those details are only for manual bank transfer orders.
+  const transferAccount =
+    order.status === "PENDING" && order.paystackDvaAccountNumber && order.paystackDvaBankName && order.expiresAt
+      ? { accountNumber: order.paystackDvaAccountNumber, bankName: order.paystackDvaBankName, expiresAt: order.expiresAt.toISOString() }
+      : null;
+
   const bankInstructions =
-    order.paymentMethod === "BANK_TRANSFER" && order.status === "PENDING" && store.bankName && store.bankAccountNumber
+    !transferAccount &&
+    order.paymentMethod === "BANK_TRANSFER" &&
+    order.status === "PENDING" &&
+    store.bankName &&
+    store.bankAccountNumber
       ? `Transfer ₦${Number(order.total).toLocaleString()} to ${store.bankName}, account number ${store.bankAccountNumber} (${store.bankAccountName ?? store.name}).`
       : null;
 
@@ -44,6 +57,18 @@ export default async function OrderConfirmationPage({
       <p className="mt-1 text-sm text-gray-500">{STATUS_MESSAGE[order.status] ?? order.status}</p>
 
       {order.paymentMethod === "PAYSTACK" && <PaymentStatusPoller orderId={order.id} initialStatus={order.status} />}
+
+      {transferAccount && (
+        <div className="mt-6">
+          <BankTransferPayment
+            storeSlug={store.slug}
+            orderId={order.id}
+            orderNumber={order.orderNumber}
+            amount={Number(order.total)}
+            {...transferAccount}
+          />
+        </div>
+      )}
 
       {bankInstructions && (
         <div className="mt-4 rounded-md bg-amber-50 p-3 text-left text-sm text-amber-800">{bankInstructions}</div>

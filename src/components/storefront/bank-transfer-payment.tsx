@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { getOrderStatus } from "@/lib/actions/order-status";
 
 function formatCountdown(msLeft: number) {
@@ -15,7 +15,7 @@ function formatCountdown(msLeft: number) {
  * Shown after checkout when the seller has no Paystack account of their own, payment goes
  * to a one-time pooled account instead. Confirmation is entirely webhook-driven (the seller
  * isn't expected to manually confirm anything), so this just polls order status and moves on
- * once it flips to PAID.
+ * once it flips to PAID. Also shown on the order page itself, so the details survive a refresh.
  */
 export function BankTransferPayment({
   storeSlug,
@@ -35,6 +35,7 @@ export function BankTransferPayment({
   expiresAt: string;
 }) {
   const router = useRouter();
+  const pathname = usePathname();
   const expiry = useMemo(() => new Date(expiresAt).getTime(), [expiresAt]);
   const [now, setNow] = useState(() => Date.now());
   const [checking, setChecking] = useState(false);
@@ -49,20 +50,27 @@ export function BankTransferPayment({
     return () => clearInterval(tick);
   }, [expired]);
 
+  const showPaidOrder = useCallback(() => {
+    const orderPath = `/shop/${storeSlug}/order/${orderNumber}`;
+    // Already on the order page: re-render it so it shows the paid order.
+    if (pathname === orderPath) router.refresh();
+    else router.push(orderPath);
+  }, [orderNumber, pathname, router, storeSlug]);
+
   useEffect(() => {
     if (expired) return;
     const poll = setInterval(async () => {
       const status = await getOrderStatus(orderId);
-      if (status === "PAID") router.push(`/shop/${storeSlug}/order/${orderNumber}`);
+      if (status === "PAID") showPaidOrder();
     }, 4000);
     return () => clearInterval(poll);
-  }, [expired, orderId, orderNumber, storeSlug, router]);
+  }, [expired, orderId, showPaidOrder]);
 
   function checkNow() {
     setChecking(true);
     getOrderStatus(orderId).then((status) => {
       if (status === "PAID") {
-        router.push(`/shop/${storeSlug}/order/${orderNumber}`);
+        showPaidOrder();
       } else {
         setChecking(false);
       }

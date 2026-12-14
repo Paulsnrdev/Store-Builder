@@ -28,6 +28,8 @@ export type OrderEmailData = {
   discountCode: string | null;
   total: number;
   paymentMethod: string;
+  /** Automatic bank transfer: the temporary account created for this order alone. */
+  transferAccount: { bankName: string; accountNumber: string; expiresAt: Date } | null;
   shippingAddress: { address: string; state: string } | null;
   customerNote: string | null;
   trackingNote: string | null;
@@ -92,6 +94,10 @@ export async function getOrderEmailData(orderId: string): Promise<OrderEmailData
     discountCode: order.discountCode,
     total: Number(order.total),
     paymentMethod: order.paymentMethod,
+    transferAccount:
+      order.paystackDvaAccountNumber && order.paystackDvaBankName && order.expiresAt
+        ? { bankName: order.paystackDvaBankName, accountNumber: order.paystackDvaAccountNumber, expiresAt: order.expiresAt }
+        : null,
     shippingAddress: address?.address ? { address: address.address, state: address.state ?? "" } : null,
     customerNote: order.customerNote,
     trackingNote: order.trackingNote,

@@ -37,6 +37,7 @@ const order: OrderEmailData = {
   discountCode: "WELCOME10",
   total: 57400,
   paymentMethod: "PAYSTACK",
+  transferAccount: null,
   shippingAddress: { address: "14 Admiralty Way, Lekki Phase 1", state: "Lagos" },
   customerNote: null,
   trackingNote: null,
@@ -107,6 +108,7 @@ export type EmailPreview = { id: string; group: string; label: string; render: (
 export const emailPreviews: EmailPreview[] = [
   // Customer
   { id: "customer-order-pending-bank", group: "Customer", label: "Order received: bank transfer", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER" }) },
+  { id: "customer-order-pending-auto-transfer", group: "Customer", label: "Order received: automatic bank transfer", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER", transferAccount: { bankName: "Wema Bank", accountNumber: "9912345678", expiresAt: new Date("2026-12-14T10:30:00Z") } }) },
   { id: "customer-order-pending-no-bank", group: "Customer", label: "Order received: no bank details", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER", store: { ...order.store, bank: null } }) },
   { id: "customer-order-pending-cod", group: "Customer", label: "Order received: cash on delivery", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "CASH_ON_DELIVERY" }) },
   { id: "customer-order-paid", group: "Customer", label: "Payment confirmed", render: () => t.customerOrderPaidEmail(order) },

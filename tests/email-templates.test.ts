@@ -41,6 +41,7 @@ const order: OrderEmailData = {
   discountCode: null,
   total: 6500,
   paymentMethod: "BANK_TRANSFER",
+  transferAccount: null,
   shippingAddress: { address: "<script>x</script> Street", state: "Lagos" },
   customerNote: "<i>ring twice</i>",
   trackingNote: "<i>GIG</i> #42",
@@ -72,6 +73,17 @@ describe("order emails", () => {
   it("keeps subjects and the text version as plain text", () => {
     expect(customerOrderPaidEmail(order).subject).toBe("Payment received for order ORD-ABC123 | Ada & Co");
     expect(customerOrderPaidEmail(order).text).toContain("Ada & Co");
+  });
+
+  it("gives automatic bank-transfer customers the order's own account and deadline, not the store's account", () => {
+    const { text, html } = customerOrderPendingEmail({
+      ...order,
+      status: "PENDING",
+      transferAccount: { bankName: "Wema Bank", accountNumber: "9912345678", expiresAt: new Date("2026-12-14T10:30:00Z") },
+    });
+    expect(text).toContain("Account number: 9912345678");
+    expect(text).toContain("Pay by bank transfer before 14 Dec 2026, 11:30 WAT");
+    expect(html).not.toContain("0123456789");
   });
 
   it("shows the store's bank details to bank-transfer customers, and says so when there are none", () => {

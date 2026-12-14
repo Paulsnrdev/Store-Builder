@@ -128,6 +128,22 @@ function paymentInstructions(data: OrderEmailData): Part {
   if (data.paymentMethod === "CASH_ON_DELIVERY") {
     return callout({ title: "Pay on delivery", body: [inline`Please have ${strong(amount)} ready for the courier when your order arrives.`] });
   }
+  if (data.transferAccount) {
+    const deadline = formatDateTime(data.transferAccount.expiresAt);
+    return callout({
+      title: `Pay by bank transfer before ${deadline}`,
+      tone: "warning",
+      rows: [
+        ["Amount", strong(amount)],
+        ["Bank", data.transferAccount.bankName],
+        ["Account number", strong(data.transferAccount.accountNumber)],
+      ],
+      body: [
+        "This account was created for this order only. Transfer the exact amount and your order is confirmed automatically.",
+        inline`After ${strong(deadline)} the order expires, so please don't pay into this account after that.`,
+      ],
+    });
+  }
   if (!data.store.bank) {
     return callout({
       title: "Complete your payment",
@@ -155,7 +171,9 @@ export function customerOrderPendingEmail(data: OrderEmailData) {
     subject: `Order ${data.orderNumber} received | ${data.store.name}`,
     preheader: cod
       ? `We've got your order. Payment of ${money(data, data.total)} is due on delivery.`
-      : `We've got your order. Here's how to pay ${money(data, data.total)} by bank transfer.`,
+      : data.transferAccount
+        ? `Pay ${money(data, data.total)} to ${data.transferAccount.bankName} ${data.transferAccount.accountNumber} before ${formatDateTime(data.transferAccount.expiresAt)}.`
+        : `We've got your order. Here's how to pay ${money(data, data.total)} by bank transfer.`,
     body: [
       pill(cod ? "Order received" : "Awaiting payment", cod ? "neutral" : "warning"),
       heading(`Thanks for your order, ${firstName(data.customer.name)}`),

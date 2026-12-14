@@ -214,6 +214,16 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
           },
         });
 
+        // The account details otherwise live only on the checkout screen. The seller isn't
+        // emailed yet: most of these orders confirm themselves or expire within 30 minutes,
+        // and the "new paid order" email follows payment.
+        if (input.customer.email) {
+          const emailData = await getOrderEmailData(order.id);
+          if (emailData) {
+            await sendEmail({ to: input.customer.email, ...customerOrderPendingEmail(emailData), replyTo: store.email });
+          }
+        }
+
         return {
           ok: true,
           orderId: order.id,
