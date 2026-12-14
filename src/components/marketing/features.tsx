@@ -3,7 +3,7 @@ import { formatNaira } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CheckoutDemo } from "@/components/marketing/checkout-demo";
 import { SectionIntro } from "@/components/marketing/section-intro";
-import { BrowserFrame, DEMO_PRODUCTS, DEMO_STORE, StatusPill, Swatch } from "@/components/marketing/mockups";
+import { BrowserFrame, DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_STORE, StatusPill, Swatch } from "@/components/marketing/mockups";
 
 type Point = { title: string; body: string; plan?: string };
 
@@ -93,7 +93,7 @@ function StorefrontBlock() {
             <div className="p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Swatch name="adire" className="h-7 w-7 rounded-full" />
+                  <Swatch name="lilac" className="h-7 w-7 rounded-full" />
                   <span className="font-display text-sm font-semibold text-ink">{DEMO_STORE.name}</span>
                 </div>
                 <span className="flex items-center gap-1.5 rounded-md bg-stone-100 px-2.5 py-1 text-[11px] text-stone-500">
@@ -101,7 +101,7 @@ function StorefrontBlock() {
                 </span>
               </div>
               <div className="mt-4 flex gap-1.5 overflow-hidden text-[11px]">
-                {["All", "Adire", "Aso-oke", "Bags", "Kaftans"].map((c, i) => (
+                {DEMO_CATEGORIES.map((c, i) => (
                   <span
                     key={c}
                     className={cn("shrink-0 rounded-full px-2.5 py-1", i === 0 ? "bg-ink text-white" : "bg-stone-100 text-stone-600")}

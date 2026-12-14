@@ -3,41 +3,37 @@
 // product rather than illustrations or screenshots that drift out of date.
 import { cn } from "@/lib/cn";
 
-// Fabric patterns stand in for product photos in the demo store.
+// Soft studio-style gradients stand in for product photos in the demo store.
 const SWATCHES = {
-  adire: {
-    backgroundColor: "#22356f",
+  sage: {
     backgroundImage:
-      "radial-gradient(circle, #c9d4f5 1.6px, transparent 2px), radial-gradient(circle, rgba(201,212,245,0.35) 1px, transparent 1.4px)",
-    backgroundSize: "14px 14px, 14px 14px",
-    backgroundPosition: "0 0, 7px 7px",
+      "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.55), transparent 55%), linear-gradient(160deg, #d6e2d1, #8fa98a)",
   },
-  asoOke: {
+  gold: {
     backgroundImage:
-      "repeating-linear-gradient(90deg, #8a4b14 0 7px, #e2a33b 7px 10px, #5a2f0e 10px 16px, #f3d59a 16px 18px)",
+      "radial-gradient(circle at 70% 30%, rgba(255,255,255,0.6), transparent 45%), linear-gradient(135deg, #f6d38b, #d49a3a)",
   },
-  ankara: {
-    backgroundColor: "#d9682a",
+  lilac: {
     backgroundImage:
-      "radial-gradient(circle, #0f5a5a 0 4px, transparent 4.5px), radial-gradient(circle, #f6d08b 0 8px, transparent 8.5px)",
-    backgroundSize: "22px 22px, 22px 22px",
-    backgroundPosition: "0 0, 11px 11px",
+      "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), transparent 50%), linear-gradient(150deg, #e6dcff, #a993f0)",
   },
-  linen: {
-    backgroundColor: "#e8dfcf",
-    backgroundImage: "repeating-linear-gradient(45deg, rgba(120,100,70,0.09) 0 2px, transparent 2px 6px)",
+  sand: {
+    backgroundImage:
+      "radial-gradient(circle at 60% 30%, rgba(255,255,255,0.5), transparent 50%), linear-gradient(160deg, #efe4d3, #cdb89a)",
   },
 } satisfies Record<string, React.CSSProperties>;
 
 export type SwatchName = keyof typeof SWATCHES;
 
-export const DEMO_STORE = { name: "Adunni Fabrics", slug: "adunni" };
+export const DEMO_STORE = { name: "Adunni Studio", slug: "adunni" };
+
+export const DEMO_CATEGORIES = ["All", "New in", "Clothing", "Bags", "Jewellery"];
 
 export const DEMO_PRODUCTS: { name: string; price: number; swatch: SwatchName; stock: number; variants: string }[] = [
-  { name: "Indigo adire two-piece", price: 24500, swatch: "adire", stock: 6, variants: "S · M · L" },
-  { name: "Aso-oke gele set", price: 18000, swatch: "asoOke", stock: 2, variants: "Gold · Wine" },
-  { name: "Ankara tote bag", price: 9800, swatch: "ankara", stock: 14, variants: "One size" },
-  { name: "Linen kaftan", price: 32000, swatch: "linen", stock: 0, variants: "M · L · XL" },
+  { name: "Oversized linen shirt", price: 24500, swatch: "sage", stock: 6, variants: "S · M · L" },
+  { name: "Gold hoop earrings", price: 18000, swatch: "gold", stock: 2, variants: "Gold · Silver" },
+  { name: "Mini crossbody bag", price: 9800, swatch: "lilac", stock: 14, variants: "Lilac · Black" },
+  { name: "Wide-leg trousers", price: 32000, swatch: "sand", stock: 0, variants: "M · L · XL" },
 ];
 
 export function Swatch({ name, className }: { name: SwatchName; className?: string }) {
@@ -63,17 +59,6 @@ export function BrowserFrame({ url, className, children }: { url: string; classN
         <span className="w-[42px]" aria-hidden="true" />
       </div>
       {children}
-    </div>
-  );
-}
-
-export function PhoneFrame({ className, children }: { className?: string; children: React.ReactNode }) {
-  return (
-    <div className={cn("rounded-[2rem] bg-ink p-1.5 shadow-float", className)}>
-      <div className="relative overflow-hidden rounded-[1.6rem] bg-white">
-        <div className="absolute left-1/2 top-1.5 z-10 h-4 w-16 -translate-x-1/2 rounded-full bg-ink" aria-hidden="true" />
-        {children}
-      </div>
     </div>
   );
 }

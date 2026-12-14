@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpRight, Check, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatNaira } from "@/lib/format";
-import { BrowserFrame, DEMO_PRODUCTS, DEMO_STORE, PhoneFrame, StatusPill, Swatch } from "@/components/marketing/mockups";
+import { BrowserFrame, DEMO_STORE, StatusPill, Swatch } from "@/components/marketing/mockups";
 
 const PROOF_POINTS = ["Free plan available", "Paystack, transfer & pay on delivery", "No code or designer needed"];
 
@@ -54,7 +54,7 @@ export function Hero() {
           ))}
         </ul>
 
-        <div className="mt-12 animate-fade-in sm:mt-14" style={{ animationDelay: "200ms" }}>
+        <div className="mt-14 hidden animate-fade-in md:block" style={{ animationDelay: "200ms" }}>
           <HeroShowcase />
         </div>
       </div>
@@ -65,20 +65,13 @@ export function Hero() {
 function HeroShowcase() {
   return (
     <div
-      className="relative overflow-hidden rounded-2xl bg-brand-950 px-5 pb-24 pt-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-8 md:px-10 md:pb-14 md:pt-12"
+      className="relative overflow-hidden rounded-2xl bg-brand-950 px-10 pb-14 pt-12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
       style={{
         backgroundImage: "radial-gradient(rgba(255,255,255,0.07) 1px, transparent 1px)",
         backgroundSize: "22px 22px",
       }}
     >
-      <div className="hidden md:block md:w-[76%] lg:w-[74%]">
-        <DashboardPreview />
-      </div>
-
-      <div className="mx-auto w-60 md:absolute md:right-8 md:top-20 md:mx-0 md:w-44 lg:right-12 lg:w-56">
-        <StorefrontPhone />
-      </div>
-
+      <DashboardPreview />
       <OrderToast />
     </div>
   );
@@ -101,7 +94,7 @@ function DashboardPreview() {
       <div className="flex text-[12px]">
         <aside className="hidden w-40 shrink-0 border-r border-stone-100 bg-stone-50/60 p-3 lg:block">
           <div className="flex items-center gap-2 px-1.5 pb-3">
-            <Swatch name="adire" className="h-6 w-6 rounded-full" />
+            <Swatch name="lilac" className="h-6 w-6 rounded-full" />
             <span className="truncate font-semibold text-ink">{DEMO_STORE.name}</span>
           </div>
           <ul className="space-y-0.5">
@@ -191,59 +184,11 @@ function Stat({ label, value, note, positive }: { label: string; value: string; 
   );
 }
 
-function StorefrontPhone() {
-  const [featured, ...more] = DEMO_PRODUCTS;
-  return (
-    <PhoneFrame>
-      <div className="flex aspect-9/19 flex-col pt-7 text-ink">
-        <div className="flex items-center justify-between border-b border-stone-100 px-3.5 pb-2">
-          <span className="text-[11px] font-semibold">{DEMO_STORE.name}</span>
-          <span className="relative">
-            <ShoppingBag className="h-3.5 w-3.5" />
-            <span className="absolute -right-1.5 -top-1.5 flex h-3 w-3 items-center justify-center rounded-full bg-brand-600 text-[7px] font-semibold text-white">
-              2
-            </span>
-          </span>
-        </div>
-        <div className="flex flex-1 flex-col p-3.5">
-          <Swatch name={featured.swatch} className="aspect-[4/3.4] w-full rounded-lg" />
-          <p className="mt-2.5 text-[11px] font-medium leading-tight">{featured.name}</p>
-          <p className="mt-0.5 text-[12px] font-semibold">
-            {formatNaira(featured.price)}{" "}
-            <span className="text-[10px] font-normal text-stone-400 line-through">{formatNaira(28000)}</span>
-          </p>
-          <div className="mt-2 flex gap-1">
-            {["S", "M", "L"].map((size) => (
-              <span
-                key={size}
-                className={`flex h-5 w-6 items-center justify-center rounded text-[9px] font-medium ring-1 ${
-                  size === "M" ? "bg-ink text-white ring-ink" : "text-stone-600 ring-stone-200"
-                }`}
-              >
-                {size}
-              </span>
-            ))}
-          </div>
-          <div className="mt-3 rounded-md bg-ink py-1.5 text-center text-[10px] font-medium text-white">Add to cart</div>
-          <p className="mt-1 text-center text-[8px] text-stone-500">Card · Transfer · Pay on delivery</p>
-
-          <p className="mt-auto pt-3 text-[9px] font-medium uppercase tracking-wide text-stone-400">More from this store</p>
-          <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-            {more.map((p) => (
-              <Swatch key={p.name} name={p.swatch} className="aspect-square rounded" />
-            ))}
-          </div>
-        </div>
-      </div>
-    </PhoneFrame>
-  );
-}
-
 function OrderToast() {
   return (
     <div
       role="presentation"
-      className="absolute inset-x-5 bottom-5 flex items-center gap-3 rounded-xl bg-white/95 p-3 shadow-float backdrop-blur animate-toast-in md:inset-x-auto md:bottom-6 md:left-6 md:w-80"
+      className="absolute inset-x-5 bottom-5 flex items-center gap-3 rounded-xl bg-white/95 p-3 shadow-float backdrop-blur animate-toast-in md:inset-x-auto md:bottom-6 md:right-6 md:w-80"
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white">
         <ShoppingBag className="h-4 w-4" />
