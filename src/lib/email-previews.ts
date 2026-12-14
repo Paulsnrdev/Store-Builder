@@ -9,6 +9,7 @@ import * as t from "@/lib/email-templates";
 
 const SAMPLE_IMAGE = "https://res.cloudinary.com/demo/image/upload/sample.jpg";
 const PLACED_AT = new Date("2026-12-14T10:24:00Z");
+const VERIFY_URL = "http://localhost:3000/verify-email/8d2f6b1c9e4a7d3f0b5c2e8a1f6d9b4c7e0a3f5d8b2c6e9a1d4f7b0c3e5a8d2f";
 
 const order: OrderEmailData = {
   store: {
@@ -108,8 +109,10 @@ export const emailPreviews: EmailPreview[] = [
   { id: "seller-order-paid-edge", group: "Seller", label: "New paid order: edge cases", render: () => t.sellerOrderPaidEmail(edgeCaseOrder) },
 
   // Account
-  { id: "account-welcome", group: "Account", label: "Welcome", render: () => t.welcomeSellerEmail({ name: "Chiamaka Okafor", storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
+  { id: "account-welcome", group: "Account", label: "Welcome: password sign-up (with verify)", render: () => t.welcomeSellerEmail({ name: "Chiamaka Okafor", storeName: "Ada & Co", storeSlug: "ada-and-co", verifyUrl: VERIFY_URL }) },
+  { id: "account-welcome-google", group: "Account", label: "Welcome: Google sign-up", render: () => t.welcomeSellerEmail({ name: "Chiamaka Okafor", storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
   { id: "account-welcome-no-name", group: "Account", label: "Welcome: no name (Google sign-up)", render: () => t.welcomeSellerEmail({ name: null, storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
+  { id: "account-verify-email", group: "Account", label: "Verify email (resend)", render: () => t.verifyEmailEmail({ name: "Chiamaka Okafor", verifyUrl: VERIFY_URL }) },
   { id: "account-password-reset", group: "Account", label: "Password reset", render: () => t.passwordResetEmail({ resetUrl: "http://localhost:3000/reset-password/3f9c2a7e1b5d48c6a0e2f71d9b4c8a65e3f1d7b9c2a4e6f8d0b1c3e5a7f9d2b4" }) },
   { id: "account-password-changed", group: "Account", label: "Password changed", render: () => t.passwordChangedEmail({ name: "Chiamaka Okafor", changedAt: PLACED_AT }) },
   { id: "account-staff-invite", group: "Account", label: "Staff invitation", render: () => t.staffInviteEmail({ storeName: "Ada & Co", acceptUrl: "http://localhost:3000/staff-invite/sample-token" }) },

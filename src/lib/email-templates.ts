@@ -361,26 +361,65 @@ function platformEmail(opts: { subject: string; preheader: string; body: Part[];
   });
 }
 
-/** New seller (or new store on an existing account) just registered. */
-export function welcomeSellerEmail(data: { name: string | null; storeName: string; storeSlug: string }) {
-  const dashboardUrl = `${APP_URL}/dashboard`;
+// Matches TOKEN_TTL_MS in src/lib/email-verification.ts.
+const VERIFY_LINK_LIFETIME = "24 hours";
+
+/**
+ * New seller (or new store on an existing account) just registered. Password
+ * sign-ups pass verifyUrl, so confirming their address is the first step and
+ * they get one email instead of a welcome plus a separate verification email.
+ */
+export function welcomeSellerEmail(data: { name: string | null; storeName: string; storeSlug: string; verifyUrl?: string }) {
+  const nextSteps = steps([
+    { title: "Add your products", body: "Photos, prices and stock. Sizes and colours work as variants.", url: `${APP_URL}/dashboard/products/new` },
+    { title: "Choose how you get paid", body: "Add your bank account so customers can pay you by transfer.", url: `${APP_URL}/dashboard/settings` },
+    {
+      title: "Publish your store",
+      body: `Add your logo and colours, then go live at ${storeUrl({ slug: data.storeSlug }).replace(/^https?:\/\//, "")}.`,
+      url: `${APP_URL}/dashboard/settings`,
+    },
+  ]);
+
+  const intro = data.verifyUrl
+    ? [
+        paragraph(inline`${strong(data.storeName)} is set up. First, confirm this is your email address. You'll need to before your store can go live.`),
+        button("Verify email address", data.verifyUrl),
+        paragraph(`This link expires in ${VERIFY_LINK_LIFETIME}.`, { muted: true }),
+        linkFallback(data.verifyUrl),
+        sectionLabel("Then, three steps to your first order"),
+        nextSteps,
+      ]
+    : [
+        paragraph(inline`${strong(data.storeName)} is set up. Three steps and you're ready to take your first order:`),
+        nextSteps,
+        button("Go to your dashboard", `${APP_URL}/dashboard`),
+      ];
+
   return platformEmail({
     subject: `Welcome to StoreHike, ${firstName(data.name)}`,
-    preheader: `${data.storeName} is ready. Here's how to take your first order.`,
+    preheader: data.verifyUrl
+      ? `Confirm your email to finish setting up ${data.storeName}.`
+      : `${data.storeName} is ready. Here's how to take your first order.`,
     body: [
       heading(`Welcome to StoreHike, ${firstName(data.name)}`),
-      paragraph(inline`${strong(data.storeName)} is set up. Three steps and you're ready to take your first order:`),
-      steps([
-        { title: "Add your products", body: "Photos, prices and stock. Sizes and colours work as variants.", url: `${APP_URL}/dashboard/products/new` },
-        { title: "Choose how you get paid", body: "Add your bank account so customers can pay you by transfer.", url: `${APP_URL}/dashboard/settings` },
-        {
-          title: "Publish your store",
-          body: `Add your logo and colours, then go live at ${storeUrl({ slug: data.storeSlug }).replace(/^https?:\/\//, "")}.`,
-          url: `${APP_URL}/dashboard/settings`,
-        },
-      ]),
-      button("Go to your dashboard", dashboardUrl),
+      ...intro,
       paragraph(inline`Stuck on anything? Write to ${strong(SUPPORT_EMAIL)} and we'll help.`, { muted: true }),
+    ],
+  });
+}
+
+/** Sent from the dashboard's "Resend email" button. */
+export function verifyEmailEmail(data: { name: string | null; verifyUrl: string }) {
+  return platformEmail({
+    subject: "Verify your StoreHike email address",
+    preheader: `Confirm your email address. The link expires in ${VERIFY_LINK_LIFETIME}.`,
+    body: [
+      heading("Confirm your email address"),
+      paragraph(`Hi ${firstName(data.name)}, confirm this is your email address so you can publish your store and keep your account secure.`),
+      button("Verify email address", data.verifyUrl),
+      paragraph(`This link expires in ${VERIFY_LINK_LIFETIME}.`, { muted: true }),
+      linkFallback(data.verifyUrl),
+      callout({ body: ["Didn't ask for this? You can safely ignore this email."] }),
     ],
   });
 }

@@ -5,6 +5,8 @@ import {
   customerOrderShippedEmail,
   sellerOrderPaidEmail,
   sellerOrderPendingEmail,
+  verifyEmailEmail,
+  welcomeSellerEmail,
 } from "@/lib/email-templates";
 import { safeColor, textOn } from "@/lib/email-layout";
 import { emailPreviews } from "@/lib/email-previews";
@@ -77,6 +79,29 @@ describe("order emails", () => {
     expect(text).toContain("Delivery: ₦1,500");
     expect(text).toContain("Total: ₦6,500");
     expect(text).toContain("2 × <img src=x onerror=alert(1)> (<b>Large</b>): ₦5,000");
+  });
+});
+
+describe("verification emails", () => {
+  const verifyUrl = "https://storehike.site/verify-email/abc123";
+
+  it("puts the verify link first in a password sign-up's welcome email", () => {
+    const { html, text } = welcomeSellerEmail({ name: "Ada Obi", storeName: "Ada & Co", storeSlug: "ada-and-co", verifyUrl });
+    expect(html).toContain(`href="${verifyUrl}"`);
+    expect(text.indexOf(verifyUrl)).toBeLessThan(text.indexOf("Add your products"));
+  });
+
+  it("leaves the verify step out of a Google sign-up's welcome email", () => {
+    const { text } = welcomeSellerEmail({ name: "Ada Obi", storeName: "Ada & Co", storeSlug: "ada-and-co" });
+    expect(text).not.toContain("verify-email");
+    expect(text).toContain("Go to your dashboard");
+  });
+
+  it("includes the link and its expiry in the resend email", () => {
+    const { text } = verifyEmailEmail({ name: null, verifyUrl });
+    expect(text).toContain(verifyUrl);
+    expect(text).toContain("24 hours");
+    expect(text).toContain("Hi there");
   });
 });
 

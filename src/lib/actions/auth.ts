@@ -9,7 +9,8 @@ import { slugify } from "@/lib/slugify";
 import { signIn } from "@/auth";
 import { requireSession } from "@/lib/store";
 import { sendEmail } from "@/lib/email";
-import { welcomeSellerEmail, passwordResetEmail, passwordChangedEmail } from "@/lib/email-templates";
+import { welcomeSellerEmail, passwordResetEmail, passwordChangedEmail, verifyEmailEmail } from "@/lib/email-templates";
+import { createVerificationUrl, VERIFY_IDENTIFIER_PREFIX } from "@/lib/email-verification";
 import { NICHE_VALUES } from "@/lib/store-niches";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -72,7 +73,8 @@ export async function registerSeller(_prevState: RegisterState, formData: FormDa
     },
   });
 
-  await sendEmail({ to: email, ...welcomeSellerEmail({ name, storeName, storeSlug: slug }) });
+  const verifyUrl = await createVerificationUrl(email);
+  await sendEmail({ to: email, ...welcomeSellerEmail({ name, storeName, storeSlug: slug, verifyUrl }) });
 
   await signIn("credentials", { email, password, redirectTo: "/dashboard" });
   return {};
@@ -166,13 +168,20 @@ export async function resetPassword(
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input." };
 
-  const record = await prisma.verificationToken.findFirst({ where: { token } });
+  const record = await prisma.verificationToken.findFirst({
+    where: { token, NOT: { identifier: { startsWith: VERIFY_IDENTIFIER_PREFIX } } },
+  });
   if (!record || record.expires < new Date()) {
     return { error: "This reset link is invalid or has expired. Request a new one." };
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 10);
-  const user = await prisma.user.update({ where: { email: record.identifier }, data: { password: passwordHash } });
+  const existing = await prisma.user.findUnique({ where: { email: record.identifier }, select: { emailVerified: true } });
+  const user = await prisma.user.update({
+    where: { email: record.identifier },
+    // Using a link sent to this address proves the person owns it.
+    data: { password: passwordHash, emailVerified: existing?.emailVerified ?? new Date() },
+  });
   await prisma.verificationToken.deleteMany({ where: { identifier: record.identifier } });
   await sendEmail({ to: record.identifier, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
 
@@ -211,4 +220,26 @@ export async function changePassword(
   if (user.email) await sendEmail({ to: user.email, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
 
   return { success: true };
+}
+
+export type ResendVerificationState = { sent?: boolean; error?: string };
+
+/** The dashboard banner's "Resend email" button. */
+export async function resendVerificationEmail(): Promise<ResendVerificationState> {
+  const session = await requireSession();
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { email: true, name: true, emailVerified: true },
+  });
+  if (!user?.email) return { error: "Your account has no email address." };
+  if (user.emailVerified) return { error: "Your email is already verified. Refresh the page." };
+
+  if (!(await checkRateLimit("verifyEmail", session.user.id))) {
+    return { error: "Too many emails sent. Try again in 15 minutes." };
+  }
+
+  const verifyUrl = await createVerificationUrl(user.email);
+  const sent = await sendEmail({ to: user.email, ...verifyEmailEmail({ name: user.name, verifyUrl }) });
+  if (!sent) return { error: "We couldn't send the email right now. Please try again." };
+  return { sent: true };
 }

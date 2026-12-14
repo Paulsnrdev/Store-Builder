@@ -7,6 +7,8 @@ import { getCurrentStore } from "@/lib/store";
 import { hasFeature } from "@/lib/plan-features";
 import { NICHE_VALUES } from "@/lib/store-niches";
 import { resolveBankAccount } from "@/lib/paystack";
+import { isOwnerVerified } from "@/lib/email-verification";
+import { auth } from "@/auth";
 
 const settingsSchema = z.object({
   name: z.string().min(1),
@@ -68,6 +70,18 @@ export async function updateStoreSettings(_prev: SettingsFormState, formData: Fo
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message };
   const data = parsed.data;
+
+  // Only going live is gated: stores that were published before verification
+  // existed stay up, and saving their settings keeps them published.
+  if (data.isPublished && !store.isPublished && !(await isOwnerVerified(store.userId))) {
+    const session = await auth();
+    return {
+      error:
+        session?.user?.id === store.userId
+          ? "Verify your email before you publish your store. Use the Resend button at the top of the page if you need a new link."
+          : "The store owner needs to verify their email before the store can go live.",
+    };
+  }
 
   // Font choice is a Basic+ feature (accent color stays available on every plan), silently
   // clamp rather than error, so a gated field doesn't block saving the rest of this form.
