@@ -29,8 +29,15 @@ const limiters = {
 export async function checkRateLimit(kind: keyof typeof limiters, identifier: string): Promise<boolean> {
   const limiter = limiters[kind];
   if (!limiter) return true;
-  const { success } = await limiter.limit(`${kind}:${identifier}`);
-  return success;
+  try {
+    const { success } = await limiter.limit(`${kind}:${identifier}`);
+    return success;
+  } catch (err) {
+    // Fail open: an unreachable Redis must not take login, sign-up and password reset down
+    // with it (it did, when the database was deleted). Logged so the outage is visible.
+    console.error(`checkRateLimit: Redis unavailable, allowing ${kind} request`, err);
+    return true;
+  }
 }
 
 export async function clientIp(): Promise<string> {
