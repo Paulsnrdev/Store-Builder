@@ -7,6 +7,7 @@ import { CancelSubscriptionButton } from "@/components/dashboard/cancel-subscrip
 import { SubscriptionStatusPoller } from "@/components/dashboard/subscription-status-poller";
 import { isSubscriptionEntitled, FREE_PRODUCT_LIMIT } from "@/lib/plan-limits";
 import { CYCLE_LABEL } from "@/lib/billing-cycles";
+import { formatDate } from "@/lib/format";
 
 export default async function BillingPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const { status } = await searchParams;
@@ -35,12 +36,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
         {awaitingConfirmation && <SubscriptionStatusPoller />}
 
         {subscription && subscription.currentPeriodEnd && (
-          <p className="mt-1 text-sm text-stone-500">
-            {subscription.status === "CANCELED"
-              ? `Canceled. Features stay active until ${subscription.currentPeriodEnd.toLocaleDateString()}`
-              : subscription.paystackCustomerCode
-                ? `Renews ${CYCLE_LABEL[subscription.interval].toLowerCase()}, next charge ${subscription.currentPeriodEnd.toLocaleDateString()}`
-                : `Access granted until ${subscription.currentPeriodEnd.toLocaleDateString()} (no payment on file)`}
+          <p className={`mt-1 text-sm ${entitled ? "text-stone-500" : "font-medium text-red-700"}`}>
+            {planStatusLine(subscription, entitled)}
           </p>
         )}
 
@@ -72,4 +69,22 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
       </div>
     </div>
   );
+}
+
+type BillingSubscription = NonNullable<Awaited<ReturnType<typeof requireStoreOwner>>["subscription"]>;
+
+function planStatusLine(subscription: BillingSubscription, entitled: boolean): string {
+  const date = formatDate(subscription.currentPeriodEnd!);
+  if (!entitled) {
+    // A declined renewal marks the plan PAST_DUE as soon as Paystack reports it, which can be
+    // before the period end date; otherwise the period simply ran out.
+    return subscription.status === "PAST_DUE" && subscription.currentPeriodEnd! > new Date()
+      ? `Your ${subscription.plan.name} plan's renewal payment didn't go through, so your store is on the Free plan.`
+      : `Your ${subscription.plan.name} plan ended on ${date}. Your store is on the Free plan.`;
+  }
+  if (subscription.status === "CANCELED") return `Canceled. Features stay active until ${date}.`;
+  if (subscription.paystackCustomerCode) {
+    return `Renews ${CYCLE_LABEL[subscription.interval].toLowerCase()}, next charge ${date}.`;
+  }
+  return `Access granted until ${date} (no payment on file).`;
 }

@@ -665,6 +665,32 @@ export function sellerSubscriptionPastDueEmail(data: SubscriptionEmailData) {
   });
 }
 
+/**
+ * A plan's period ended with no renewal (no charge arrived, or an admin-granted period ran out),
+ * found by the daily sweep in src/lib/subscription-expiry.ts rather than a Paystack event.
+ */
+export function sellerSubscriptionExpiredEmail(data: SubscriptionEmailData & { endedOn: Date; billed: boolean }) {
+  return platformEmail({
+    subject: `Your ${data.planName} plan has ended | StoreHike`,
+    preheader: `${data.storeName} is now on the Free plan. Pick a plan to get your features back.`,
+    reason: SELLER_REASON,
+    body: [
+      pill("Plan ended", "danger"),
+      heading(`Your ${data.planName} plan has ended`),
+      paragraph(
+        data.billed
+          ? inline`Your ${data.planName} plan for ${strong(data.storeName)} ended on ${strong(formatDate(data.endedOn))} and no renewal payment came through, so your store has moved to the Free plan.`
+          : inline`Your ${data.planName} plan for ${strong(data.storeName)} ended on ${strong(formatDate(data.endedOn))}, so your store has moved to the Free plan.`
+      ),
+      callout({
+        tone: "warning",
+        body: ["Your products, orders and customers are safe. Paid features are off until you pick a plan again."],
+      }),
+      button("Choose a plan", BILLING_URL),
+    ],
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Withdrawal emails
 // ---------------------------------------------------------------------------
