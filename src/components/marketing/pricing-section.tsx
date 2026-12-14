@@ -87,7 +87,7 @@ export function PricingSection() {
   const [showCompare, setShowCompare] = useState(false);
 
   return (
-    <section id="pricing" className="scroll-mt-16 bg-white py-20 sm:py-24 lg:py-28">
+    <section id="pricing" className="scroll-mt-16 bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <SectionIntro
@@ -99,7 +99,7 @@ export function PricingSection() {
           <CycleSelector cycle={cycle} onChange={setCycle} />
         </div>
 
-        <div className="reveal mt-12 grid overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-2 sm:gap-px lg:grid-cols-4">
+        <div className="reveal mt-10 grid overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:grid-cols-2 sm:gap-px lg:grid-cols-4">
           {PAID_PLANS.map((plan) => (
             <PlanColumn key={plan.name} plan={plan} previous={PLANS[PLANS.indexOf(plan) - 1].name} cycle={cycle} />
           ))}
@@ -125,7 +125,7 @@ export function PricingSection() {
           </Button>
         </div>
 
-        <div className="mt-10 text-center">
+        <div className="mt-8 text-center">
           <button
             type="button"
             onClick={() => setShowCompare((v) => !v)}

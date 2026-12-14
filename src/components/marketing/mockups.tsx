@@ -1,43 +1,39 @@
 // Building blocks for the product previews on the marketing pages. They render
 // believable StoreHike UI out of plain markup so the homepage shows the actual
 // product rather than illustrations or screenshots that drift out of date.
+import Image from "next/image";
 import { cn } from "@/lib/cn";
-
-// Soft studio-style gradients stand in for product photos in the demo store.
-const SWATCHES = {
-  sage: {
-    backgroundImage:
-      "radial-gradient(circle at 30% 25%, rgba(255,255,255,0.55), transparent 55%), linear-gradient(160deg, #d6e2d1, #8fa98a)",
-  },
-  gold: {
-    backgroundImage:
-      "radial-gradient(circle at 70% 30%, rgba(255,255,255,0.6), transparent 45%), linear-gradient(135deg, #f6d38b, #d49a3a)",
-  },
-  lilac: {
-    backgroundImage:
-      "radial-gradient(circle at 35% 30%, rgba(255,255,255,0.55), transparent 50%), linear-gradient(150deg, #e6dcff, #a993f0)",
-  },
-  sand: {
-    backgroundImage:
-      "radial-gradient(circle at 60% 30%, rgba(255,255,255,0.5), transparent 50%), linear-gradient(160deg, #efe4d3, #cdb89a)",
-  },
-} satisfies Record<string, React.CSSProperties>;
-
-export type SwatchName = keyof typeof SWATCHES;
 
 export const DEMO_STORE = { name: "Adunni Studio", slug: "adunni" };
 
-export const DEMO_CATEGORIES = ["All", "New in", "Clothing", "Bags", "Jewellery"];
+export const DEMO_CATEGORIES = ["All", "New in", "Fashion", "Tech", "Home"];
 
-export const DEMO_PRODUCTS: { name: string; price: number; swatch: SwatchName; stock: number; variants: string }[] = [
-  { name: "Oversized linen shirt", price: 24500, swatch: "sage", stock: 6, variants: "S · M · L" },
-  { name: "Gold hoop earrings", price: 18000, swatch: "gold", stock: 2, variants: "Gold · Silver" },
-  { name: "Mini crossbody bag", price: 9800, swatch: "lilac", stock: 14, variants: "Lilac · Black" },
-  { name: "Wide-leg trousers", price: 32000, swatch: "sand", stock: 0, variants: "M · L · XL" },
+// Photos are from Lorem Picsum (Unsplash licence), stored in public/demo.
+export const DEMO_PRODUCTS: { name: string; price: number; image: string; stock: number; variants: string }[] = [
+  { name: "White leather heels", price: 24500, image: "/demo/heels.jpg", stock: 6, variants: "38 · 39 · 40" },
+  { name: "Wireless controller", price: 18000, image: "/demo/controller.jpg", stock: 2, variants: "Black · White" },
+  { name: "Stamp print mug", price: 9800, image: "/demo/mug.jpg", stock: 14, variants: "One size" },
+  { name: "Retro film camera", price: 32000, image: "/demo/camera.jpg", stock: 0, variants: "Silver" },
 ];
 
-export function Swatch({ name, className }: { name: SwatchName; className?: string }) {
-  return <div aria-hidden="true" className={cn("rounded-md", className)} style={SWATCHES[name]} />;
+// Product names sit next to every photo, so the images are decorative.
+export function ProductImage({ src, className }: { src: string; className?: string }) {
+  return (
+    <div className={cn("relative overflow-hidden rounded-md bg-stone-100", className)}>
+      <Image src={src} alt="" fill sizes="200px" className="object-cover" />
+    </div>
+  );
+}
+
+export function StoreMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("flex items-center justify-center rounded-full bg-ink font-display font-semibold text-white", className)}
+    >
+      {DEMO_STORE.name[0]}
+    </span>
+  );
 }
 
 export function BrowserFrame({ url, className, children }: { url: string; className?: string; children: React.ReactNode }) {

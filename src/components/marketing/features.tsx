@@ -3,7 +3,7 @@ import { formatNaira } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { CheckoutDemo } from "@/components/marketing/checkout-demo";
 import { SectionIntro } from "@/components/marketing/section-intro";
-import { BrowserFrame, DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_STORE, StatusPill, Swatch } from "@/components/marketing/mockups";
+import { BrowserFrame, DEMO_CATEGORIES, DEMO_PRODUCTS, DEMO_STORE, ProductImage, StatusPill, StoreMark } from "@/components/marketing/mockups";
 
 type Point = { title: string; body: string; plan?: string };
 
@@ -25,7 +25,7 @@ const EXTRAS: Point[] = [
 
 export function Features() {
   return (
-    <section id="features" className="scroll-mt-16 bg-white py-20 sm:py-24 lg:py-28">
+    <section id="features" className="scroll-mt-16 bg-white py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <SectionIntro
           eyebrow="Features"
@@ -33,7 +33,7 @@ export function Features() {
           description="StoreHike replaces the screenshots, voice notes and notebook tallies with one system built around how Nigerians actually buy online."
         />
 
-        <div className="mt-16 space-y-20 sm:mt-20 lg:space-y-28">
+        <div className="mt-10 space-y-16 sm:mt-12 lg:space-y-20">
           <StorefrontBlock />
           <CheckoutBlock />
           <OperationsBlock />
@@ -93,7 +93,7 @@ function StorefrontBlock() {
             <div className="p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <Swatch name="lilac" className="h-7 w-7 rounded-full" />
+                  <StoreMark className="h-7 w-7 text-xs" />
                   <span className="font-display text-sm font-semibold text-ink">{DEMO_STORE.name}</span>
                 </div>
                 <span className="flex items-center gap-1.5 rounded-md bg-stone-100 px-2.5 py-1 text-[11px] text-stone-500">
@@ -114,7 +114,7 @@ function StorefrontBlock() {
                 {DEMO_PRODUCTS.map((p) => (
                   <div key={p.name} className="group">
                     <div className="relative overflow-hidden rounded-md">
-                      <Swatch name={p.swatch} className="aspect-square rounded-md transition-transform sm:aspect-4/5 duration-500 group-hover:scale-105" />
+                      <ProductImage src={p.image} className="aspect-square transition-transform duration-500 group-hover:scale-105 sm:aspect-4/5" />
                       {p.stock === 0 && (
                         <span className="absolute left-1.5 top-1.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[9px] font-medium text-stone-600">
                           Sold out
@@ -149,7 +149,7 @@ function InventoryPanel({ className }: { className?: string }) {
           .slice(0, 3)
           .map((p) => (
             <li key={p.name} className="flex items-center gap-2.5 text-[11px]">
-              <Swatch name={p.swatch} className="h-7 w-7 shrink-0 rounded" />
+              <ProductImage src={p.image} className="h-7 w-7 shrink-0 rounded" />
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-ink">{p.name}</p>
                 <p className="text-stone-500">{p.variants}</p>
@@ -217,7 +217,7 @@ const TIMELINE = [
 function OperationsBlock() {
   return (
     <div className="grid gap-5 lg:grid-cols-12">
-      <div className="reveal flex flex-col rounded-2xl bg-paper p-6 ring-1 ring-line sm:p-10 lg:col-span-7">
+      <div className="reveal flex flex-col rounded-2xl bg-paper p-6 ring-1 ring-line sm:p-8 lg:col-span-7">
         <FeatureLabel>03 · Order management</FeatureLabel>
         <FeatureTitle>Every order, from placed to delivered.</FeatureTitle>
         <p className="mt-4 max-w-md leading-relaxed text-stone-600">
@@ -270,7 +270,7 @@ function OperationsBlock() {
         </div>
       </div>
 
-      <div className="reveal flex flex-col rounded-2xl bg-brand-950 p-6 text-white sm:p-10 lg:col-span-5">
+      <div className="reveal flex flex-col rounded-2xl bg-brand-950 p-6 text-white sm:p-8 lg:col-span-5">
         <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-white/50">
           04 · WhatsApp
           <span className="rounded-full bg-white/10 px-2 py-0.5 font-sans text-[11px] font-medium normal-case tracking-normal text-white/70">

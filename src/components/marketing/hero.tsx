@@ -1,14 +1,14 @@
 import { ArrowRight, ArrowUpRight, Check, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatNaira } from "@/lib/format";
-import { BrowserFrame, DEMO_STORE, StatusPill, Swatch } from "@/components/marketing/mockups";
+import { BrowserFrame, DEMO_STORE, StatusPill, StoreMark } from "@/components/marketing/mockups";
 
 const PROOF_POINTS = ["Free plan available", "Paystack, transfer & pay on delivery", "No code or designer needed"];
 
 export function Hero() {
   return (
     <section className="relative">
-      <div className="mx-auto max-w-6xl px-5 pb-16 pt-10 sm:px-8 sm:pt-16 lg:pb-24 lg:pt-20">
+      <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-8 sm:pt-14 lg:pb-16 lg:pt-16">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
           <div className="lg:col-span-7">
             <p className="inline-flex items-center gap-2 text-sm font-medium text-brand-800 animate-slide-up">
@@ -54,7 +54,7 @@ export function Hero() {
           ))}
         </ul>
 
-        <div className="mt-14 hidden animate-fade-in md:block" style={{ animationDelay: "200ms" }}>
+        <div className="mt-12 hidden animate-fade-in md:block" style={{ animationDelay: "200ms" }}>
           <HeroShowcase />
         </div>
       </div>
@@ -94,7 +94,7 @@ function DashboardPreview() {
       <div className="flex text-[12px]">
         <aside className="hidden w-40 shrink-0 border-r border-stone-100 bg-stone-50/60 p-3 lg:block">
           <div className="flex items-center gap-2 px-1.5 pb-3">
-            <Swatch name="lilac" className="h-6 w-6 rounded-full" />
+            <StoreMark className="h-6 w-6 text-[11px]" />
             <span className="truncate font-semibold text-ink">{DEMO_STORE.name}</span>
           </div>
           <ul className="space-y-0.5">

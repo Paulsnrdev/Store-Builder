@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import { Banknote, ChevronDown, CreditCard, Landmark, Lock } from "lucide-react";
 import { formatNaira } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { DEMO_PRODUCTS, Swatch } from "@/components/marketing/mockups";
+import { DEMO_PRODUCTS, ProductImage } from "@/components/marketing/mockups";
 
 // Example zones a seller might configure, fees are illustrative.
 const ZONES = [
@@ -47,7 +47,7 @@ export function CheckoutDemo() {
         <ul className="space-y-3">
           {CART.map((p) => (
             <li key={p.name} className="flex items-center gap-3">
-              <Swatch name={p.swatch} className="h-10 w-10 shrink-0" />
+              <ProductImage src={p.image} className="h-10 w-10 shrink-0" />
               <span className="flex-1 truncate text-ink">{p.name}</span>
               <span className="tabular-nums text-stone-700">{formatNaira(p.price)}</span>
             </li>
