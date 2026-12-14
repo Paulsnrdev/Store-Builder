@@ -49,17 +49,27 @@ export async function creditStoreLedger(input: {
  * requested the withdrawal, but if the transfer didn't actually go through, that money never
  * left the platform's account and shouldn't stay deducted from their ledger. A no-op if the
  * entry isn't PENDING (already resolved, or this is a replayed webhook delivery).
+ *
+ * Returns the entry only when this call resolved it, so the caller notifies the seller once.
  */
-export async function resolveWithdrawal(reference: string, outcome: "success" | "failed"): Promise<void> {
+export async function resolveWithdrawal(
+  reference: string,
+  outcome: "success" | "failed"
+): Promise<{ storeId: string; amount: number; reference: string; requestedAt: Date } | null> {
   const entry = await prisma.ledgerEntry.findUnique({ where: { reference } });
-  if (!entry || entry.reason !== "WITHDRAWAL" || entry.status !== "PENDING") return;
+  if (!entry || entry.reason !== "WITHDRAWAL" || entry.status !== "PENDING") return null;
 
   const newStatus = outcome === "success" ? "COMPLETED" : "FAILED";
 
-  await prisma.$transaction([
-    prisma.ledgerEntry.update({ where: { id: entry.id }, data: { status: newStatus } }),
-    ...(outcome === "failed"
-      ? [prisma.store.update({ where: { id: entry.storeId }, data: { ledgerBalance: { increment: Number(entry.amount) } } })]
-      : []),
-  ]);
+  const resolved = await prisma.$transaction(async (tx) => {
+    // Conditional on PENDING so two concurrent deliveries can't both credit the balance back.
+    const { count } = await tx.ledgerEntry.updateMany({ where: { id: entry.id, status: "PENDING" }, data: { status: newStatus } });
+    if (count === 0) return false;
+    if (outcome === "failed") {
+      await tx.store.update({ where: { id: entry.storeId }, data: { ledgerBalance: { increment: Number(entry.amount) } } });
+    }
+    return true;
+  });
+
+  return resolved ? { storeId: entry.storeId, amount: Number(entry.amount), reference, requestedAt: entry.createdAt } : null;
 }

@@ -648,6 +648,82 @@ export function sellerSubscriptionPastDueEmail(data: SubscriptionEmailData) {
 }
 
 // ---------------------------------------------------------------------------
+// Withdrawal emails
+// ---------------------------------------------------------------------------
+
+export type WithdrawalEmailData = {
+  storeName: string;
+  /** Ledger balances are kept in naira. */
+  amount: number;
+  bankName: string | null;
+  accountNumber: string | null;
+  reference: string;
+  requestedAt: Date;
+};
+
+const BALANCE_URL = `${APP_URL}/dashboard/balance`;
+
+// Only the last four digits: enough to recognise the account, not enough to be useful if the email leaks.
+function bankAccountLabel(data: WithdrawalEmailData): string {
+  const lastFour = data.accountNumber ? `••••${data.accountNumber.slice(-4)}` : "";
+  return [data.bankName, lastFour].filter(Boolean).join(" ") || "your bank account";
+}
+
+function withdrawalDetails(data: WithdrawalEmailData): Part {
+  return details([
+    ["Store", data.storeName],
+    ["Bank account", bankAccountLabel(data)],
+    ["Requested", formatDateTime(data.requestedAt)],
+    ["Reference", data.reference],
+  ]);
+}
+
+/** Paystack's transfer webhook confirmed a withdrawal that was still processing. */
+export function sellerWithdrawalCompletedEmail(data: WithdrawalEmailData) {
+  const amount = formatMoney(data.amount);
+  return platformEmail({
+    subject: `Your withdrawal of ${amount} has been sent | StoreHike`,
+    preheader: `${amount} is on its way to ${bankAccountLabel(data)}.`,
+    reason: SELLER_REASON,
+    body: [
+      pill("Sent", "success"),
+      heading("Your withdrawal has been sent"),
+      amountHighlight("Sent to your bank", amount, bankAccountLabel(data)),
+      paragraph("Depending on your bank, it can take a little while to show in your account."),
+      withdrawalDetails(data),
+      button("View balance", BALANCE_URL),
+      paragraph(inline`Didn't request this? Change your password and contact ${SUPPORT_EMAIL} right away.`, { muted: true }),
+    ],
+  });
+}
+
+/** The transfer failed or was reversed, and the amount was returned to the seller's balance. */
+export function sellerWithdrawalFailedEmail(data: WithdrawalEmailData) {
+  const amount = formatMoney(data.amount);
+  return platformEmail({
+    subject: `Your withdrawal of ${amount} didn't go through | StoreHike`,
+    preheader: `The money is back in your StoreHike balance.`,
+    reason: SELLER_REASON,
+    body: [
+      pill("Failed", "danger"),
+      heading("Your withdrawal didn't go through"),
+      paragraph(
+        inline`Your withdrawal of ${strong(amount)} to ${bankAccountLabel(data)} failed, so the money has been returned to your StoreHike balance.`
+      ),
+      callout({
+        title: "Before you try again",
+        tone: "warning",
+        body: [
+          `Check that the bank details in Settings are correct. If they are, try again later, or contact ${SUPPORT_EMAIL} with the reference below.`,
+        ],
+      }),
+      withdrawalDetails(data),
+      button("Check bank details", `${APP_URL}/dashboard/settings`),
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Support
 // ---------------------------------------------------------------------------
 

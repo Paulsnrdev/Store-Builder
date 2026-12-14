@@ -86,6 +86,15 @@ const edgeCaseOrder: OrderEmailData = {
   customerNote: "Please call before delivery.\nThe gate is the second one on the left, painted green.",
 };
 
+const withdrawal = {
+  storeName: "Ada & Co",
+  amount: 125000,
+  bankName: "Guaranty Trust Bank",
+  accountNumber: "0123456789",
+  reference: "WD-5f3c2a1e-8b7d-4c61-9a2f-1d0e3b4c5a6f",
+  requestedAt: new Date("2026-12-14T09:12:00Z"),
+};
+
 const reminder = {
   name: "Chiamaka Okafor",
   storeName: "Ada & Co",
@@ -133,6 +142,9 @@ export const emailPreviews: EmailPreview[] = [
   { id: "billing-active", group: "Billing", label: "Plan active", render: () => t.sellerSubscriptionActiveEmail({ storeName: "Ada & Co", planName: "Growth", currentPeriodEnd: new Date("2027-01-14T10:00:00Z") }) },
   { id: "billing-canceled", group: "Billing", label: "Plan canceled", render: () => t.sellerSubscriptionCanceledEmail({ storeName: "Ada & Co", planName: "Growth", accessUntil: new Date("2027-01-14T10:00:00Z") }) },
   { id: "billing-past-due", group: "Billing", label: "Renewal failed", render: () => t.sellerSubscriptionPastDueEmail({ storeName: "Ada & Co", planName: "Growth" }) },
+  { id: "withdrawal-completed", group: "Billing", label: "Withdrawal sent", render: () => t.sellerWithdrawalCompletedEmail(withdrawal) },
+  { id: "withdrawal-failed", group: "Billing", label: "Withdrawal failed", render: () => t.sellerWithdrawalFailedEmail(withdrawal) },
+  { id: "withdrawal-failed-no-bank", group: "Billing", label: "Withdrawal failed: bank details since removed", render: () => t.sellerWithdrawalFailedEmail({ ...withdrawal, amount: 999.5, bankName: null, accountNumber: null }) },
 
   // Support
   { id: "support-contact-form", group: "Support", label: "Contact form (to team)", render: () => t.supportContactEmail({ name: "Tunde Bakare", email: "tunde@example.com", message: "Hi,\n\nCan I connect a custom domain on the Growth plan?\n\nThanks" }) },

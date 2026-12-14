@@ -3,7 +3,12 @@ import { prisma } from "@/lib/prisma";
 import { verifyWebhookSignature, verifyTransaction, deactivateDedicatedVirtualAccount, PAYSTACK_TX_PREFIX } from "@/lib/paystack";
 import { creditStoreLedger, resolveWithdrawal } from "@/lib/ledger";
 import { sendEmail } from "@/lib/email";
-import { sellerSubscriptionActiveEmail, sellerSubscriptionPastDueEmail } from "@/lib/email-templates";
+import {
+  sellerSubscriptionActiveEmail,
+  sellerSubscriptionPastDueEmail,
+  sellerWithdrawalCompletedEmail,
+  sellerWithdrawalFailedEmail,
+} from "@/lib/email-templates";
 import { sendOrderPaidEmails } from "@/lib/order-email";
 import { addCycle, cycleAmount, type Cycle } from "@/lib/billing-cycles";
 
@@ -37,7 +42,9 @@ export async function POST(req: Request) {
   if (event.event === "transfer.success" || event.event === "transfer.failed" || event.event === "transfer.reversed") {
     const transferReference: string | undefined = event.data?.reference;
     if (transferReference) {
-      await resolveWithdrawal(transferReference, event.event === "transfer.success" ? "success" : "failed");
+      const outcome = event.event === "transfer.success" ? "success" : "failed";
+      const resolved = await resolveWithdrawal(transferReference, outcome);
+      if (resolved) await emailWithdrawalResult(resolved, outcome);
     }
     return NextResponse.json({ received: true });
   }
@@ -74,6 +81,27 @@ export async function POST(req: Request) {
   const handled = await handleRenewalCharge(event.data, reference);
   if (!handled) console.error(`Paystack webhook: no subscription found for reference ${reference}`);
   return NextResponse.json({ received: true });
+}
+
+/**
+ * Tells the store owner how their withdrawal ended. Sent to the owner's account email rather
+ * than the store's public contact address, since it's about money leaving their balance.
+ */
+async function emailWithdrawalResult(
+  withdrawal: { storeId: string; amount: number; reference: string; requestedAt: Date },
+  outcome: "success" | "failed"
+): Promise<void> {
+  const store = await prisma.store.findUnique({
+    where: { id: withdrawal.storeId },
+    select: { name: true, bankName: true, bankAccountNumber: true, user: { select: { email: true } } },
+  });
+  if (!store?.user.email) return;
+
+  const data = { ...withdrawal, storeName: store.name, bankName: store.bankName, accountNumber: store.bankAccountNumber };
+  await sendEmail({
+    to: store.user.email,
+    ...(outcome === "success" ? sellerWithdrawalCompletedEmail(data) : sellerWithdrawalFailedEmail(data)),
+  });
 }
 
 /**

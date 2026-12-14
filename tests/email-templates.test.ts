@@ -6,6 +6,8 @@ import {
   customerOrderShippedEmail,
   sellerOrderPaidEmail,
   sellerOrderPendingEmail,
+  sellerWithdrawalCompletedEmail,
+  sellerWithdrawalFailedEmail,
   setupReminderEmail,
   verifyEmailEmail,
   welcomeSellerEmail,
@@ -131,6 +133,37 @@ describe("setup reminders", () => {
     expect(last.text).toContain("This is the last reminder");
     expect(last.text).toContain("Stop these reminders: https://storehike.site/reminders/stop?x");
     expect(last.text).toContain("Publish your store: http");
+  });
+});
+
+describe("withdrawal emails", () => {
+  const withdrawal = {
+    storeName: "<b>Ada</b>",
+    amount: 125000,
+    bankName: "GTBank",
+    accountNumber: "0123456789",
+    reference: "WD-abc",
+    requestedAt: new Date("2026-12-14T09:12:00Z"),
+  };
+
+  it("shows only the last four digits of the bank account", () => {
+    for (const email of [sellerWithdrawalCompletedEmail(withdrawal), sellerWithdrawalFailedEmail(withdrawal)]) {
+      expect(email.html).not.toContain("0123456789");
+      expect(email.text).not.toContain("0123456789");
+      expect(email.text).toContain("GTBank ••••6789");
+    }
+  });
+
+  it("puts the amount in the subject and says a failed amount went back to the balance", () => {
+    expect(sellerWithdrawalCompletedEmail(withdrawal).subject).toBe("Your withdrawal of ₦125,000 has been sent | StoreHike");
+    const failed = sellerWithdrawalFailedEmail(withdrawal);
+    expect(failed.subject).toBe("Your withdrawal of ₦125,000 didn't go through | StoreHike");
+    expect(failed.text).toContain("returned to your StoreHike balance");
+    expect(failed.text).toContain("WD-abc");
+  });
+
+  it("escapes the store name", () => {
+    expect(sellerWithdrawalFailedEmail(withdrawal).html).not.toContain("<b>Ada</b>");
   });
 });
 
