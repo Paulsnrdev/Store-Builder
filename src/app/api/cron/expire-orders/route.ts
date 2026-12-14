@@ -14,8 +14,9 @@ import { deactivateDedicatedVirtualAccount } from "@/lib/paystack";
  * plan, a 30-minute window needs finer granularity than that.
  */
 export async function GET(req: Request) {
-  const auth = req.headers.get("authorization");
-  if (auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  // Without the explicit check, an unset secret would make "Bearer undefined" a valid password.
+  const secret = process.env.CRON_SECRET;
+  if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
