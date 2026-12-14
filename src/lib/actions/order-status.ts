@@ -1,8 +1,7 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { sendEmail } from "@/lib/email";
-import { customerOrderPaidEmail, sellerOrderPaidEmail } from "@/lib/email-templates";
+import { sendOrderPaidEmails } from "@/lib/order-email";
 
 export async function getOrderStatus(orderId: string): Promise<string | null> {
   const order = await prisma.order.findUnique({ where: { id: orderId }, select: { status: true } });
@@ -22,10 +21,7 @@ type ConfirmResult = { ok: true } | { ok: false; error: string };
  * deliberate product decision to avoid requiring sellers hand over a secret key.
  */
 export async function confirmPaystackPayment(orderId: string, reference: string): Promise<ConfirmResult> {
-  const order = await prisma.order.findUnique({
-    where: { id: orderId },
-    include: { items: true, store: true, customer: true },
-  });
+  const order = await prisma.order.findUnique({ where: { id: orderId }, select: { id: true, paymentMethod: true, status: true } });
   if (!order || order.paymentMethod !== "PAYSTACK") return { ok: false, error: "Order not found." };
   if (order.status !== "PENDING") return { ok: true };
 
@@ -39,25 +35,7 @@ export async function confirmPaystackPayment(orderId: string, reference: string)
     return { ok: false, error: "Could not confirm payment. Please contact the seller." };
   }
 
-  const emailData = {
-    storeName: order.store.name,
-    orderNumber: order.orderNumber,
-    customerName: order.customer.name,
-    total: Number(order.total),
-    items: order.items.map((i) => ({
-      productName: i.productName,
-      variantName: i.variantName,
-      quantity: i.quantity,
-      total: Number(i.total),
-    })),
-  };
-
-  if (order.store.email) {
-    await sendEmail({ to: order.store.email, ...sellerOrderPaidEmail(emailData) });
-  }
-  if (order.customer.email) {
-    await sendEmail({ to: order.customer.email, ...customerOrderPaidEmail(emailData) });
-  }
+  await sendOrderPaidEmails(order.id);
 
   return { ok: true };
 }

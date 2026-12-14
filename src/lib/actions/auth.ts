@@ -9,7 +9,7 @@ import { slugify } from "@/lib/slugify";
 import { signIn } from "@/auth";
 import { requireSession } from "@/lib/store";
 import { sendEmail } from "@/lib/email";
-import { welcomeSellerEmail, passwordResetEmail } from "@/lib/email-templates";
+import { welcomeSellerEmail, passwordResetEmail, passwordChangedEmail } from "@/lib/email-templates";
 import { NICHE_VALUES } from "@/lib/store-niches";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
@@ -72,8 +72,7 @@ export async function registerSeller(_prevState: RegisterState, formData: FormDa
     },
   });
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-  await sendEmail({ to: email, ...welcomeSellerEmail({ storeName, name, dashboardUrl: `${appUrl}/dashboard` }) });
+  await sendEmail({ to: email, ...welcomeSellerEmail({ name, storeName, storeSlug: slug }) });
 
   await signIn("credentials", { email, password, redirectTo: "/dashboard" });
   return {};
@@ -107,10 +106,9 @@ export async function completeStoreSetup(_prevState: RegisterState, formData: Fo
   });
 
   if (session.user.email) {
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
     await sendEmail({
       to: session.user.email,
-      ...welcomeSellerEmail({ storeName: parsed.data.storeName, name: session.user.name || "there", dashboardUrl: `${appUrl}/dashboard` }),
+      ...welcomeSellerEmail({ name: session.user.name ?? null, storeName: parsed.data.storeName, storeSlug: slug }),
     });
   }
 
@@ -174,8 +172,9 @@ export async function resetPassword(
   }
 
   const passwordHash = await bcrypt.hash(parsed.data.password, 10);
-  await prisma.user.update({ where: { email: record.identifier }, data: { password: passwordHash } });
+  const user = await prisma.user.update({ where: { email: record.identifier }, data: { password: passwordHash } });
   await prisma.verificationToken.deleteMany({ where: { identifier: record.identifier } });
+  await sendEmail({ to: record.identifier, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
 
   return { success: true };
 }
@@ -209,6 +208,7 @@ export async function changePassword(
 
   const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
   await prisma.user.update({ where: { id: user.id }, data: { password: passwordHash } });
+  if (user.email) await sendEmail({ to: user.email, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
 
   return { success: true };
 }

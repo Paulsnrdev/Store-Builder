@@ -8,6 +8,8 @@ export async function sendEmail(params: {
   to: string | string[];
   subject: string;
   html: string;
+  /** Plain-text alternative; every template in email-templates.ts provides one. */
+  text?: string;
   replyTo?: string | null;
 }): Promise<boolean> {
   if (!resend) return false;
@@ -17,6 +19,7 @@ export async function sendEmail(params: {
       to: params.to,
       subject: params.subject,
       html: params.html,
+      ...(params.text ? { text: params.text } : {}),
       ...(params.replyTo ? { replyTo: params.replyTo } : {}),
     });
     if (error) {

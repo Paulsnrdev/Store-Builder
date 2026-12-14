@@ -5,7 +5,11 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStore } from "@/lib/store";
 import { restoreStock } from "@/lib/inventory";
 import { sendEmail } from "@/lib/email";
+import type { Email } from "@/lib/email-layout";
+import { getOrderEmailData, type OrderEmailData } from "@/lib/order-email";
 import {
+  customerOrderPaidEmail,
+  customerOrderProcessingEmail,
   customerOrderShippedEmail,
   customerOrderDeliveredEmail,
   customerOrderCancelledEmail,
@@ -15,22 +19,15 @@ import {
 type ActionResult = { ok: true } | { ok: false; error: string };
 
 async function loadOwnedOrder(orderId: string, storeId: string) {
-  return prisma.order.findFirst({ where: { id: orderId, storeId }, include: { items: true, customer: true, store: true } });
+  return prisma.order.findFirst({ where: { id: orderId, storeId }, include: { items: true } });
 }
 
-function orderEmailData(order: NonNullable<Awaited<ReturnType<typeof loadOwnedOrder>>>) {
-  return {
-    storeName: order.store.name,
-    orderNumber: order.orderNumber,
-    customerName: order.customer.name,
-    total: Number(order.total),
-    items: order.items.map((i) => ({
-      productName: i.productName,
-      variantName: i.variantName,
-      quantity: i.quantity,
-      total: Number(i.total),
-    })),
-  };
+/** Called after the status change is saved, so the email shows the order as it now stands. */
+async function emailCustomer(orderId: string, template: (data: OrderEmailData) => Email) {
+  const data = await getOrderEmailData(orderId);
+  if (data?.customer.email) {
+    await sendEmail({ to: data.customer.email, ...template(data), replyTo: data.store.email });
+  }
 }
 
 function revalidateOrder(orderId: string) {
@@ -48,6 +45,7 @@ export async function markOrderPaid(orderId: string): Promise<ActionResult> {
   if (order.status !== "PENDING") return { ok: false, error: "Only pending orders can be marked as paid." };
 
   await prisma.order.update({ where: { id: order.id }, data: { status: "PAID", paidAt: new Date() } });
+  await emailCustomer(order.id, customerOrderPaidEmail);
   revalidateOrder(orderId);
   return { ok: true };
 }
@@ -59,6 +57,7 @@ export async function markOrderProcessing(orderId: string): Promise<ActionResult
   if (order.status !== "PAID") return { ok: false, error: "Only paid orders can move to processing." };
 
   await prisma.order.update({ where: { id: order.id }, data: { status: "PROCESSING" } });
+  await emailCustomer(order.id, customerOrderProcessingEmail);
   revalidateOrder(orderId);
   return { ok: true };
 }
@@ -75,13 +74,7 @@ export async function markOrderShipped(orderId: string, trackingNote?: string): 
     where: { id: order.id },
     data: { status: "SHIPPED", shippedAt: new Date(), trackingNote: trackingNote?.trim() || null },
   });
-  if (order.customer.email) {
-    await sendEmail({
-      to: order.customer.email,
-      ...customerOrderShippedEmail({ ...orderEmailData(order), trackingNote }),
-      replyTo: order.store.email,
-    });
-  }
+  await emailCustomer(order.id, customerOrderShippedEmail);
   revalidateOrder(orderId);
   return { ok: true };
 }
@@ -93,9 +86,7 @@ export async function markOrderDelivered(orderId: string): Promise<ActionResult>
   if (order.status !== "SHIPPED") return { ok: false, error: "Only shipped orders can be marked as delivered." };
 
   await prisma.order.update({ where: { id: order.id }, data: { status: "DELIVERED", deliveredAt: new Date() } });
-  if (order.customer.email) {
-    await sendEmail({ to: order.customer.email, ...customerOrderDeliveredEmail(orderEmailData(order)), replyTo: order.store.email });
-  }
+  await emailCustomer(order.id, customerOrderDeliveredEmail);
   revalidateOrder(orderId);
   return { ok: true };
 }
@@ -113,9 +104,7 @@ export async function cancelOrder(orderId: string): Promise<ActionResult> {
     await restoreStock(tx, order.items);
     await tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } });
   });
-  if (order.customer.email) {
-    await sendEmail({ to: order.customer.email, ...customerOrderCancelledEmail(orderEmailData(order)), replyTo: order.store.email });
-  }
+  await emailCustomer(order.id, customerOrderCancelledEmail);
   revalidateOrder(orderId);
   return { ok: true };
 }
@@ -133,9 +122,7 @@ export async function refundOrder(orderId: string): Promise<ActionResult> {
     await restoreStock(tx, order.items);
     await tx.order.update({ where: { id: order.id }, data: { status: "REFUNDED" } });
   });
-  if (order.customer.email) {
-    await sendEmail({ to: order.customer.email, ...customerOrderRefundedEmail(orderEmailData(order)), replyTo: order.store.email });
-  }
+  await emailCustomer(order.id, customerOrderRefundedEmail);
   revalidateOrder(orderId);
   return { ok: true };
 }

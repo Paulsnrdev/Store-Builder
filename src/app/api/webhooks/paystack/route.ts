@@ -3,12 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { verifyWebhookSignature, verifyTransaction, deactivateDedicatedVirtualAccount, PAYSTACK_TX_PREFIX } from "@/lib/paystack";
 import { creditStoreLedger, resolveWithdrawal } from "@/lib/ledger";
 import { sendEmail } from "@/lib/email";
-import {
-  sellerSubscriptionActiveEmail,
-  sellerSubscriptionPastDueEmail,
-  sellerOrderPaidEmail,
-  customerOrderPaidEmail,
-} from "@/lib/email-templates";
+import { sellerSubscriptionActiveEmail, sellerSubscriptionPastDueEmail } from "@/lib/email-templates";
+import { sendOrderPaidEmails } from "@/lib/order-email";
 import { addCycle, cycleAmount, type Cycle } from "@/lib/billing-cycles";
 
 export async function POST(req: Request) {
@@ -91,10 +87,7 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
   const { code: customerCode } = chargeCustomer(data);
   if (!customerCode) return false;
 
-  const order = await prisma.order.findFirst({
-    where: { paystackDvaCustomerCode: customerCode, status: "PENDING" },
-    include: { items: true, store: true, customer: true },
-  });
+  const order = await prisma.order.findFirst({ where: { paystackDvaCustomerCode: customerCode, status: "PENDING" } });
   if (!order) return false;
 
   const verified = await verifyTransaction(reference);
@@ -110,15 +103,7 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
 
   if (order.paystackDvaAccountId) await deactivateDedicatedVirtualAccount(order.paystackDvaAccountId);
 
-  const emailData = {
-    storeName: order.store.name,
-    orderNumber: order.orderNumber,
-    customerName: order.customer.name,
-    total: Number(order.total),
-    items: order.items.map((i) => ({ productName: i.productName, variantName: i.variantName, quantity: i.quantity, total: Number(i.total) })),
-  };
-  if (order.store.email) await sendEmail({ to: order.store.email, ...sellerOrderPaidEmail(emailData) });
-  if (order.customer.email) await sendEmail({ to: order.customer.email, ...customerOrderPaidEmail(emailData) });
+  await sendOrderPaidEmails(order.id);
 
   return true;
 }
@@ -144,7 +129,6 @@ async function logSubscriptionPaymentAndNotify(
         storeName: subscription.store.name,
         planName: subscription.plan.name,
         currentPeriodEnd: subscription.currentPeriodEnd,
-        billingUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/dashboard/billing`,
       }),
     });
   }
@@ -270,7 +254,6 @@ async function handleFailedSubscriptionCharge(data: Record<string, unknown>) {
       ...sellerSubscriptionPastDueEmail({
         storeName: existing.store.name,
         planName: existing.plan.name,
-        billingUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/dashboard/billing`,
       }),
     });
   }

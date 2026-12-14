@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { escapeHtml } from "@/lib/email-templates";
+import { escapeHtml } from "@/lib/email-layout";
 import { supportInbox } from "@/lib/email";
 
 /**

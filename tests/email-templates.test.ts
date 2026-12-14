@@ -1,12 +1,44 @@
 import { describe, expect, it } from "vitest";
-import { customerOrderPendingEmail, customerOrderShippedEmail, sellerOrderPaidEmail } from "@/lib/email-templates";
+import {
+  customerOrderPaidEmail,
+  customerOrderPendingEmail,
+  customerOrderShippedEmail,
+  sellerOrderPaidEmail,
+  sellerOrderPendingEmail,
+} from "@/lib/email-templates";
+import { safeColor, textOn } from "@/lib/email-layout";
+import { emailPreviews } from "@/lib/email-previews";
+import { formatMoney } from "@/lib/format";
+import type { OrderEmailData } from "@/lib/order-email";
 
-const order = {
-  storeName: "Ada & Co",
+const order: OrderEmailData = {
+  store: {
+    name: "Ada & Co",
+    slug: "ada-and-co",
+    logoUrl: null,
+    accent: "#11784e",
+    email: "hello@ada.example",
+    phone: null,
+    whatsappNumber: null,
+    bank: { bankName: "GTBank", accountNumber: "0123456789", accountName: "<b>Ada</b>" },
+  },
   orderNumber: "ORD-ABC123",
-  customerName: '<a href="https://evil.example">Click me</a>',
-  total: 5000,
-  items: [{ productName: "<img src=x onerror=alert(1)>", variantName: "<b>Large</b>", quantity: 1, total: 5000 }],
+  status: "PAID",
+  placedAt: new Date("2026-12-14T10:00:00Z"),
+  currency: "NGN",
+  customer: { name: '<a href="https://evil.example">Click me</a>', email: "c@example.com", phone: "0800" },
+  items: [{ productName: "<img src=x onerror=alert(1)>", variantName: "<b>Large</b>", quantity: 2, unitPrice: 2500, total: 5000, imageUrl: null }],
+  subtotal: 5000,
+  shippingCost: 1500,
+  discount: 0,
+  discountCode: null,
+  total: 6500,
+  paymentMethod: "BANK_TRANSFER",
+  shippingAddress: { address: "<script>x</script> Street", state: "Lagos" },
+  customerNote: "<i>ring twice</i>",
+  trackingNote: "<i>GIG</i> #42",
+  orderUrl: "http://localhost:3000/shop/ada-and-co/order/ORD-ABC123",
+  dashboardUrl: "http://localhost:3000/dashboard/orders/1",
 };
 
 describe("order emails", () => {
@@ -17,18 +49,72 @@ describe("order emails", () => {
   });
 
   it("escapes seller-supplied product, variant and store names", () => {
-    const { html } = sellerOrderPaidEmail(order);
+    const { html } = customerOrderPaidEmail(order);
     expect(html).not.toContain("<img src=x");
     expect(html).not.toContain("<b>Large</b>");
     expect(html).toContain("Ada &amp; Co");
   });
 
-  it("escapes free-text payment instructions and tracking notes", () => {
-    expect(customerOrderPendingEmail(order, "Pay <script>x</script>").html).not.toContain("<script>");
-    expect(customerOrderShippedEmail({ ...order, trackingNote: "<i>GIG</i> #42" }).html).toContain("&lt;i&gt;GIG&lt;/i&gt; #42");
+  it("escapes addresses, notes, bank details and tracking notes", () => {
+    expect(sellerOrderPendingEmail(order).html).not.toContain("<i>ring twice</i>");
+    expect(customerOrderPendingEmail(order).html).not.toContain("<script>");
+    expect(customerOrderPendingEmail(order).html).not.toContain("<b>Ada</b>");
+    expect(customerOrderShippedEmail(order).html).toContain("&lt;i&gt;GIG&lt;/i&gt; #42");
   });
 
-  it("keeps subjects as plain text", () => {
-    expect(sellerOrderPaidEmail(order).subject).toBe("Payment received for order ORD-ABC123 | Ada & Co");
+  it("keeps subjects and the text version as plain text", () => {
+    expect(customerOrderPaidEmail(order).subject).toBe("Payment received for order ORD-ABC123 | Ada & Co");
+    expect(customerOrderPaidEmail(order).text).toContain("Ada & Co");
+  });
+
+  it("shows the store's bank details to bank-transfer customers, and says so when there are none", () => {
+    expect(customerOrderPendingEmail(order).text).toContain("0123456789");
+    expect(customerOrderPendingEmail({ ...order, store: { ...order.store, bank: null } }).text).toContain("will send you bank transfer details");
+  });
+
+  it("puts delivery and the total in the receipt", () => {
+    const { text } = customerOrderPaidEmail(order);
+    expect(text).toContain("Delivery: ₦1,500");
+    expect(text).toContain("Total: ₦6,500");
+    expect(text).toContain("2 × <img src=x onerror=alert(1)> (<b>Large</b>): ₦5,000");
+  });
+});
+
+describe("every preview", () => {
+  it.each(emailPreviews.map((p) => [p.id, p] as const))("%s renders complete HTML and text", (_id, preview) => {
+    const email = preview.render();
+    expect(email.subject.length).toBeGreaterThan(0);
+    expect(email.html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(email.text.length).toBeGreaterThan(50);
+    for (const output of [email.subject, email.html, email.text]) {
+      expect(output).not.toMatch(/undefined|NaN|\[object Object\]|>null</);
+    }
+    // Copy style: the site avoids em dashes.
+    expect(email.text).not.toContain("—");
+  });
+});
+
+describe("store colours", () => {
+  it("only accepts plain hex colours, since they land in style attributes", () => {
+    expect(safeColor("#AbCdEf")).toBe("#AbCdEf");
+    expect(safeColor("red;background:url(https://evil.example)")).toBe("#11784e");
+    expect(safeColor(null)).toBe("#11784e");
+  });
+
+  it("picks readable button text for light and dark accents", () => {
+    expect(textOn("#11784e")).toBe("#ffffff");
+    expect(textOn("#111827")).toBe("#ffffff");
+    expect(textOn("#f2d544")).toBe("#0d1f17");
+  });
+});
+
+describe("formatMoney", () => {
+  it("formats whole and fractional amounts in the store's currency", () => {
+    expect(formatMoney(5000)).toBe("₦5,000");
+    expect(formatMoney(1234.5, "USD")).toBe("$1,234.50");
+  });
+
+  it("falls back to the raw code for an unknown currency", () => {
+    expect(formatMoney(10, "NOPE")).toBe("NOPE 10");
   });
 });

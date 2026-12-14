@@ -1,0 +1,125 @@
+// Sample data for every email template, used by the dev preview at /dev/emails
+// and by the template tests. The "edge cases" entries exist to catch layout
+// breakage: long names, missing photos and logos, a light store colour, a
+// foreign currency, no store contact details and a long order.
+
+import type { Email } from "@/lib/email-layout";
+import type { OrderEmailData } from "@/lib/order-email";
+import * as t from "@/lib/email-templates";
+
+const SAMPLE_IMAGE = "https://res.cloudinary.com/demo/image/upload/sample.jpg";
+const PLACED_AT = new Date("2026-12-14T10:24:00Z");
+
+const order: OrderEmailData = {
+  store: {
+    name: "Ada & Co",
+    slug: "ada-and-co",
+    logoUrl: null,
+    accent: "#11784e",
+    email: "hello@adaandco.ng",
+    phone: "0803 123 4567",
+    whatsappNumber: "2348031234567",
+    bank: { bankName: "GTBank", accountNumber: "0123456789", accountName: "Ada & Co Ventures" },
+  },
+  orderNumber: "ORD-7KQ2M9",
+  status: "PAID",
+  placedAt: PLACED_AT,
+  currency: "NGN",
+  customer: { name: "Chiamaka Okafor", email: "chiamaka@example.com", phone: "0812 345 6789" },
+  items: [
+    { productName: "Linen Shirt", variantName: "Size M / Sand", quantity: 2, unitPrice: 18500, total: 37000, imageUrl: SAMPLE_IMAGE },
+    { productName: "Leather Sandals", variantName: null, quantity: 1, unitPrice: 24000, total: 24000, imageUrl: SAMPLE_IMAGE },
+  ],
+  subtotal: 61000,
+  shippingCost: 2500,
+  discount: 6100,
+  discountCode: "WELCOME10",
+  total: 57400,
+  paymentMethod: "PAYSTACK",
+  shippingAddress: { address: "14 Admiralty Way, Lekki Phase 1", state: "Lagos" },
+  customerNote: null,
+  trackingNote: null,
+  orderUrl: "http://localhost:3000/shop/ada-and-co/order/ORD-7KQ2M9",
+  dashboardUrl: "http://localhost:3000/dashboard/orders/sample",
+};
+
+const edgeCaseOrder: OrderEmailData = {
+  ...order,
+  store: {
+    name: "The Extraordinarily Long Named Boutique of Handmade Things & Co",
+    slug: "long-boutique",
+    logoUrl: null,
+    accent: "#f2d544",
+    email: null,
+    phone: null,
+    whatsappNumber: null,
+    bank: null,
+  },
+  orderNumber: "ORD-LONG01",
+  currency: "USD",
+  customer: { name: "Oluwaseyifunmilayo Adebayo-Williamson Chukwuemeka", email: "seyi@example.com", phone: "+234 803 000 0000" },
+  items: [
+    {
+      productName: "Hand-woven Aso Oke Ceremonial Fabric Set with Matching Gele, Ipele and Embroidered Agbada Trim",
+      variantName: "Royal Blue / Gold Thread / Extra Long Length (6 yards)",
+      quantity: 12,
+      unitPrice: 1249.99,
+      total: 14999.88,
+      imageUrl: null,
+    },
+    ...Array.from({ length: 5 }, (_, i) => ({
+      productName: `Beaded Bracelet ${i + 1}`,
+      variantName: null,
+      quantity: 1,
+      unitPrice: 15,
+      total: 15,
+      imageUrl: i % 2 ? SAMPLE_IMAGE : null,
+    })),
+  ],
+  subtotal: 15074.88,
+  shippingCost: 0,
+  discount: 0,
+  discountCode: null,
+  total: 15074.88,
+  shippingAddress: { address: "Plot 1234, Cadastral Zone B07, Off Ahmadu Bello Way, Behind the Federal Secretariat Complex", state: "FCT" },
+  customerNote: "Please call before delivery.\nThe gate is the second one on the left, painted green.",
+};
+
+export type EmailPreview = { id: string; group: string; label: string; render: () => Email };
+
+export const emailPreviews: EmailPreview[] = [
+  // Customer
+  { id: "customer-order-pending-bank", group: "Customer", label: "Order received: bank transfer", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER" }) },
+  { id: "customer-order-pending-no-bank", group: "Customer", label: "Order received: no bank details", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER", store: { ...order.store, bank: null } }) },
+  { id: "customer-order-pending-cod", group: "Customer", label: "Order received: cash on delivery", render: () => t.customerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "CASH_ON_DELIVERY" }) },
+  { id: "customer-order-paid", group: "Customer", label: "Payment confirmed", render: () => t.customerOrderPaidEmail(order) },
+  { id: "customer-order-paid-edge", group: "Customer", label: "Payment confirmed: edge cases", render: () => t.customerOrderPaidEmail(edgeCaseOrder) },
+  { id: "customer-order-processing", group: "Customer", label: "Processing", render: () => t.customerOrderProcessingEmail({ ...order, status: "PROCESSING" }) },
+  { id: "customer-order-shipped", group: "Customer", label: "Shipped", render: () => t.customerOrderShippedEmail({ ...order, status: "SHIPPED", trackingNote: "GIG Logistics, waybill 4410293. Expected Thursday." }) },
+  { id: "customer-order-shipped-plain", group: "Customer", label: "Shipped: no tracking note", render: () => t.customerOrderShippedEmail({ ...edgeCaseOrder, status: "SHIPPED" }) },
+  { id: "customer-order-delivered", group: "Customer", label: "Delivered", render: () => t.customerOrderDeliveredEmail({ ...order, status: "DELIVERED" }) },
+  { id: "customer-order-cancelled", group: "Customer", label: "Cancelled", render: () => t.customerOrderCancelledEmail({ ...order, status: "CANCELLED" }) },
+  { id: "customer-order-refunded", group: "Customer", label: "Refunded", render: () => t.customerOrderRefundedEmail({ ...order, status: "REFUNDED" }) },
+
+  // Seller
+  { id: "seller-order-pending", group: "Seller", label: "New order: awaiting payment", render: () => t.sellerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER", customerNote: "Gift wrap please!" }) },
+  { id: "seller-order-pending-cod", group: "Seller", label: "New order: cash on delivery", render: () => t.sellerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "CASH_ON_DELIVERY" }) },
+  { id: "seller-order-paid", group: "Seller", label: "New paid order", render: () => t.sellerOrderPaidEmail(order) },
+  { id: "seller-order-paid-edge", group: "Seller", label: "New paid order: edge cases", render: () => t.sellerOrderPaidEmail(edgeCaseOrder) },
+
+  // Account
+  { id: "account-welcome", group: "Account", label: "Welcome", render: () => t.welcomeSellerEmail({ name: "Chiamaka Okafor", storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
+  { id: "account-welcome-no-name", group: "Account", label: "Welcome: no name (Google sign-up)", render: () => t.welcomeSellerEmail({ name: null, storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
+  { id: "account-password-reset", group: "Account", label: "Password reset", render: () => t.passwordResetEmail({ resetUrl: "http://localhost:3000/reset-password/3f9c2a7e1b5d48c6a0e2f71d9b4c8a65e3f1d7b9c2a4e6f8d0b1c3e5a7f9d2b4" }) },
+  { id: "account-password-changed", group: "Account", label: "Password changed", render: () => t.passwordChangedEmail({ name: "Chiamaka Okafor", changedAt: PLACED_AT }) },
+  { id: "account-staff-invite", group: "Account", label: "Staff invitation", render: () => t.staffInviteEmail({ storeName: "Ada & Co", acceptUrl: "http://localhost:3000/staff-invite/sample-token" }) },
+
+  // Billing
+  { id: "billing-active", group: "Billing", label: "Plan active", render: () => t.sellerSubscriptionActiveEmail({ storeName: "Ada & Co", planName: "Growth", currentPeriodEnd: new Date("2027-01-14T10:00:00Z") }) },
+  { id: "billing-canceled", group: "Billing", label: "Plan canceled", render: () => t.sellerSubscriptionCanceledEmail({ storeName: "Ada & Co", planName: "Growth", accessUntil: new Date("2027-01-14T10:00:00Z") }) },
+  { id: "billing-past-due", group: "Billing", label: "Renewal failed", render: () => t.sellerSubscriptionPastDueEmail({ storeName: "Ada & Co", planName: "Growth" }) },
+
+  // Support
+  { id: "support-contact-form", group: "Support", label: "Contact form (to team)", render: () => t.supportContactEmail({ name: "Tunde Bakare", email: "tunde@example.com", message: "Hi,\n\nCan I connect a custom domain on the Growth plan?\n\nThanks" }) },
+  { id: "support-acknowledgement", group: "Support", label: "Contact receipt (to sender)", render: () => t.contactAcknowledgementEmail() },
+];

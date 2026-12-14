@@ -1,279 +1,552 @@
-// Restrained by design: mail providers' promotions filters key on the visual
-// patterns of marketing email, color-block banners, logo images, filled
-// "sale button" CTAs. This stays clean and legible (a real item table, a
-// light header rule, an outline-style link for the one primary action) while
-// avoiding every one of those triggers, so these keep landing in the primary
-// inbox instead of Promotions.
+// Every email StoreHike sends. Each function returns { subject, html, text },
+// ready to spread into sendEmail().
+//
+// Two identities:
+// - Platform emails (accounts, billing, a seller's new orders) carry StoreHike's
+//   header and footer.
+// - Customer order emails speak for the seller's store: its logo, name and
+//   accent colour, with StoreHike only credited in the footer.
+//
+// Copy stays short and transactional on purpose: these are receipts and
+// notices, and reading like one is also what keeps them out of the
+// Promotions tab.
 
-const BRAND = "#059669";
-const TEXT = "#1f2937";
-const MUTED = "#6b7280";
-const BORDER = "#e5e7eb";
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { paymentMethodLabel } from "@/lib/order-status-display";
+import type { OrderEmailData } from "@/lib/order-email";
+import {
+  APP_URL,
+  SUPPORT_EMAIL,
+  amountHighlight,
+  button,
+  callout,
+  details,
+  heading,
+  inline,
+  lineItems,
+  linkFallback,
+  lines,
+  paragraph,
+  pill,
+  platformFooter,
+  platformHeader,
+  progress,
+  quote,
+  renderEmail,
+  sectionLabel,
+  steps,
+  storeFooter,
+  storeHeader,
+  storeUrl,
+  strong,
+  totals,
+  type Part,
+  type Row,
+} from "@/lib/email-layout";
 
-// Every value that goes into an email's HTML is plain text from customers,
-// sellers or our own code, so it is escaped where it's interpolated. Without
-// this, a customer named "<a href=...>" at checkout would put a working link
-// in the seller's inbox. Subjects are plain text and need no escaping.
-export function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-const esc = escapeHtml;
+export type { OrderEmailData };
 
-function shell(bodyHtml: string, headerLabel: string): string {
-  return `
-    <div style="font-family:${FONT};font-size:15px;line-height:1.6;color:${TEXT};max-width:520px;">
-      <p style="margin:0 0 16px;font-size:13px;font-weight:600;color:${MUTED};text-transform:uppercase;letter-spacing:0.03em;">${esc(headerLabel)}</p>
-      ${bodyHtml}
-      <p style="margin:28px 0 0;padding-top:16px;border-top:1px solid ${BORDER};font-size:12px;color:${MUTED};">
-        Sent by StoreHike.
-      </p>
-    </div>
-  `;
-}
+const ACCOUNT_REASON = "you have a StoreHike account";
+const SELLER_REASON = "you run a store on StoreHike";
 
-/** `html` is trusted markup: escape any values inside it before calling. */
-function paragraph(html: string): string {
-  return `<p style="margin:0 0 14px;">${html}</p>`;
-}
-
-/** A single, restrained action, outlined rather than filled, so it reads as a link with structure, not a "sale" button. */
-function button(label: string, url: string): string {
-  return `
-    <p style="margin:20px 0;">
-      <a href="${esc(url)}" style="display:inline-block;padding:9px 18px;border:1px solid ${BRAND};border-radius:6px;color:${BRAND};text-decoration:none;font-weight:600;">${esc(label)}</a>
-    </p>
-  `;
-}
-
-type OrderEmailData = {
-  storeName: string;
-  orderNumber: string;
-  customerName: string;
-  total: number;
-  items: { productName: string; variantName: string | null; quantity: number; total: number }[];
-};
-
-function itemsTable(items: OrderEmailData["items"], total: number) {
-  const rows = items
-    .map(
-      (i) => `
-        <tr>
-          <td style="padding:8px 0;border-bottom:1px solid ${BORDER};">
-            ${esc(i.productName)}${i.variantName ? `<br><span style="color:${MUTED};font-size:13px;">${esc(i.variantName)}</span>` : ""}
-          </td>
-          <td style="padding:8px 0;border-bottom:1px solid ${BORDER};text-align:center;color:${MUTED};">x${i.quantity}</td>
-          <td style="padding:8px 0;border-bottom:1px solid ${BORDER};text-align:right;white-space:nowrap;">₦${i.total.toLocaleString()}</td>
-        </tr>`
-    )
-    .join("");
-  return `
-    <table style="width:100%;border-collapse:collapse;margin:16px 0;font-size:14px;">
-      ${rows}
-      <tr>
-        <td style="padding:10px 0 0;font-weight:700;" colspan="2">Total</td>
-        <td style="padding:10px 0 0;font-weight:700;text-align:right;white-space:nowrap;">₦${total.toLocaleString()}</td>
-      </tr>
-    </table>
-  `;
+function firstName(name: string | null | undefined): string {
+  return name?.trim().split(/\s+/)[0] || "there";
 }
 
-function orderEmail(intro: string, data: OrderEmailData, footer = "") {
-  return shell(
-    `
-      ${paragraph(intro)}
-      ${itemsTable(data.items, data.total)}
-      ${footer}
-    `,
-    data.storeName
-  );
+// ---------------------------------------------------------------------------
+// Shared order sections
+// ---------------------------------------------------------------------------
+
+function money(data: OrderEmailData, amount: number): string {
+  return formatMoney(amount, data.currency);
+}
+
+function orderSummary(data: OrderEmailData, extra: Row[] = []): Part {
+  return details([
+    ["Order number", data.orderNumber],
+    ["Order date", formatDate(data.placedAt)],
+    ["Payment method", paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod],
+    ...extra,
+  ]);
+}
+
+function orderItems(data: OrderEmailData, label = "Your"): Part[] {
+  const rows: Row[] = [
+    ["Subtotal", money(data, data.subtotal)],
+    ["Delivery", data.shippingCost > 0 ? money(data, data.shippingCost) : "Free"],
+  ];
+  if (data.discount > 0) {
+    rows.push([data.discountCode ? `Discount (${data.discountCode})` : "Discount", `−${money(data, data.discount)}`]);
+  }
+  return [
+    sectionLabel(data.items.length === 1 ? `${label} item` : `${label} items (${data.items.length})`),
+    lineItems(
+      data.items.map((item) => ({
+        ...item,
+        unitPrice: money(data, item.unitPrice),
+        total: money(data, item.total),
+      }))
+    ),
+    totals(rows, ["Total", money(data, data.total)]),
+  ];
+}
+
+function stateLabel(state: string): string {
+  return !state || state === "FCT" ? state : `${state} State`;
+}
+
+function deliveryAddress(data: OrderEmailData, title = "Delivery address"): Part[] {
+  if (!data.shippingAddress) return [];
+  return [
+    sectionLabel(title),
+    lines([data.customer.name, data.shippingAddress.address, stateLabel(data.shippingAddress.state), data.customer.phone].filter(Boolean)),
+  ];
+}
+
+const PROGRESS_STEPS = ["Confirmed", "Processing", "Shipped", "Delivered"];
+
+function customerEmail(data: OrderEmailData, opts: { subject: string; preheader: string; body: Part[] }) {
+  return renderEmail({
+    subject: opts.subject,
+    preheader: opts.preheader,
+    header: storeHeader(data.store),
+    body: opts.body,
+    footer: storeFooter(data.store, `you placed order ${data.orderNumber} with ${data.store.name}`),
+  });
+}
+
+function viewOrderButton(data: OrderEmailData): Part {
+  return button("View order status", data.orderUrl, data.store.accent);
+}
+
+// ---------------------------------------------------------------------------
+// Customer order emails (store-branded)
+// ---------------------------------------------------------------------------
+
+function paymentInstructions(data: OrderEmailData): Part {
+  const amount = money(data, data.total);
+  if (data.paymentMethod === "CASH_ON_DELIVERY") {
+    return callout({ title: "Pay on delivery", body: [inline`Please have ${strong(amount)} ready for the courier when your order arrives.`] });
+  }
+  if (!data.store.bank) {
+    return callout({
+      title: "Complete your payment",
+      tone: "warning",
+      body: [`${data.store.name} will send you bank transfer details shortly. Your order is confirmed once payment is received.`],
+    });
+  }
+  return callout({
+    title: "Complete your payment by bank transfer",
+    tone: "warning",
+    rows: [
+      ["Amount", strong(amount)],
+      ["Bank", data.store.bank.bankName],
+      ["Account number", strong(data.store.bank.accountNumber)],
+      ["Account name", data.store.bank.accountName],
+    ],
+    body: [`${data.store.name} will confirm your order once payment is received.`],
+  });
 }
 
 /** Bank transfer / cash on delivery: order placed but payment not yet confirmed. */
-export function customerOrderPendingEmail(data: OrderEmailData, paymentInstructions: string) {
-  return {
-    subject: `Order ${data.orderNumber} received | ${data.storeName}`,
-    html: orderEmail(
-      `Hi ${esc(data.customerName)}, we've received your order ${esc(data.orderNumber)} from ${esc(data.storeName)}.`,
-      data,
-      paragraph(esc(paymentInstructions))
-    ),
-  };
+export function customerOrderPendingEmail(data: OrderEmailData) {
+  const cod = data.paymentMethod === "CASH_ON_DELIVERY";
+  return customerEmail(data, {
+    subject: `Order ${data.orderNumber} received | ${data.store.name}`,
+    preheader: cod
+      ? `We've got your order. Payment of ${money(data, data.total)} is due on delivery.`
+      : `We've got your order. Here's how to pay ${money(data, data.total)} by bank transfer.`,
+    body: [
+      pill(cod ? "Order received" : "Awaiting payment", cod ? "neutral" : "warning"),
+      heading(`Thanks for your order, ${firstName(data.customer.name)}`),
+      paragraph(inline`${data.store.name} has received order ${strong(data.orderNumber)}.`),
+      paymentInstructions(data),
+      orderSummary(data),
+      ...orderItems(data),
+      ...deliveryAddress(data),
+      viewOrderButton(data),
+    ],
+  });
 }
 
-export function sellerOrderPendingEmail(data: OrderEmailData, paymentMethodLabel: string) {
-  return {
-    subject: `New order ${data.orderNumber} (${paymentMethodLabel}) | ${data.storeName}`,
-    html: orderEmail(
-      `Order ${esc(data.orderNumber)} from ${esc(data.customerName)} was placed via ${esc(paymentMethodLabel)}.`,
-      data
-    ),
-  };
-}
-
-/** Paystack: payment confirmed via webhook. */
+/** Payment confirmed: Paystack callback, the bank-transfer webhook, or the seller marking it paid. */
 export function customerOrderPaidEmail(data: OrderEmailData) {
-  return {
-    subject: `Payment received for order ${data.orderNumber} | ${data.storeName}`,
-    html: orderEmail(
-      `Hi ${esc(data.customerName)}, your payment for order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been confirmed.`,
-      data
-    ),
-  };
+  return customerEmail(data, {
+    subject: `Payment received for order ${data.orderNumber} | ${data.store.name}`,
+    preheader: `Your payment of ${money(data, data.total)} is confirmed. Here's your receipt.`,
+    body: [
+      pill("Payment confirmed", "success"),
+      heading(`Thanks, ${firstName(data.customer.name)}. Your order is confirmed.`),
+      paragraph(inline`${data.store.name} has received your payment for order ${strong(data.orderNumber)}. We'll email you again when it ships.`),
+      progress(PROGRESS_STEPS, 0, data.store.accent),
+      orderSummary(data, [["Amount paid", strong(money(data, data.total))]]),
+      ...orderItems(data),
+      ...deliveryAddress(data),
+      viewOrderButton(data),
+    ],
+  });
 }
 
-export function sellerOrderPaidEmail(data: OrderEmailData) {
-  return {
-    subject: `Payment received for order ${data.orderNumber} | ${data.storeName}`,
-    html: orderEmail(`Order ${esc(data.orderNumber)} from ${esc(data.customerName)} has been paid.`, data),
-  };
+export function customerOrderProcessingEmail(data: OrderEmailData) {
+  return customerEmail(data, {
+    subject: `We're preparing order ${data.orderNumber} | ${data.store.name}`,
+    preheader: `${data.store.name} is getting your order ready.`,
+    body: [
+      pill("Processing"),
+      heading("We're preparing your order"),
+      paragraph(inline`${data.store.name} is getting order ${strong(data.orderNumber)} ready. You'll get another email as soon as it's on its way.`),
+      progress(PROGRESS_STEPS, 1, data.store.accent),
+      ...orderItems(data),
+      ...deliveryAddress(data),
+      viewOrderButton(data),
+    ],
+  });
 }
 
-type SubscriptionEmailData = { storeName: string; planName: string };
-
-/** A plan subscription became active, first charge or a renewal. */
-export function sellerSubscriptionActiveEmail(data: SubscriptionEmailData & { currentPeriodEnd: Date | null; billingUrl: string }) {
-  return {
-    subject: `You're on the ${data.planName} plan | StoreHike`,
-    html: shell(
-      `
-        ${paragraph(
-          `Thanks for upgrading, ${esc(data.storeName)}. Your ${esc(data.planName)} plan is active${
-            data.currentPeriodEnd ? ` and renews on ${data.currentPeriodEnd.toLocaleDateString()}` : ""
-          }.`
-        )}
-        ${button("View billing", data.billingUrl)}
-      `,
-      "StoreHike"
-    ),
-  };
-}
-
-export function sellerSubscriptionCanceledEmail(data: SubscriptionEmailData & { accessUntil: Date | null }) {
-  return {
-    subject: `Your ${data.planName} plan was canceled | StoreHike`,
-    html: shell(
-      paragraph(
-        `Your ${esc(data.planName)} plan for ${esc(data.storeName)} has been canceled and won't renew.${
-          data.accessUntil ? ` You'll keep your plan's features until ${data.accessUntil.toLocaleDateString()}.` : ""
-        }`
-      ),
-      "StoreHike"
-    ),
-  };
-}
-
-/** A renewal charge was declined, subscription just dropped to PAST_DUE (Free-tier limits apply immediately, no grace period). */
-export function sellerSubscriptionPastDueEmail(data: SubscriptionEmailData & { billingUrl: string }) {
-  return {
-    subject: `Payment failed for your ${data.planName} plan | StoreHike`,
-    html: shell(
-      `
-        ${paragraph(
-          `The card on file for ${esc(data.storeName)} was declined, so the ${esc(data.planName)} plan renewal failed. Your account has reverted to the Free plan's limits until this is resolved.`
-        )}
-        ${button("Update billing", data.billingUrl)}
-      `,
-      "StoreHike"
-    ),
-  };
-}
-
-/** New seller (or new store on an existing account) just registered. */
-export function welcomeSellerEmail(data: { storeName: string; name: string; dashboardUrl: string }) {
-  return {
-    subject: `Welcome to StoreHike, ${data.name}`,
-    html: shell(
-      `
-        ${paragraph(`Hi ${esc(data.name)},`)}
-        ${paragraph(`${esc(data.storeName)} is set up and ready. Log in to add products, customize your storefront, and start taking orders.`)}
-        ${button("Go to your dashboard", data.dashboardUrl)}
-      `,
-      "StoreHike"
-    ),
-  };
-}
-
-export function passwordResetEmail(data: { resetUrl: string }) {
-  return {
-    subject: `Reset your StoreHike password`,
-    html: shell(
-      `
-        ${paragraph("Click below to choose a new password. This link expires in 1 hour and can only be used once.")}
-        ${button("Reset your password", data.resetUrl)}
-        ${paragraph(`If you didn't request this, you can ignore this email.`)}
-      `,
-      "StoreHike"
-    ),
-  };
-}
-
-type OrderStatusEmailData = OrderEmailData & { trackingNote?: string | null };
-
-export function customerOrderShippedEmail(data: OrderStatusEmailData) {
-  return {
-    subject: `Your order ${data.orderNumber} has shipped | ${data.storeName}`,
-    html: orderEmail(
-      `Hi ${esc(data.customerName)}, order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been shipped.`,
-      data,
-      data.trackingNote ? paragraph(esc(data.trackingNote)) : ""
-    ),
-  };
+export function customerOrderShippedEmail(data: OrderEmailData) {
+  return customerEmail(data, {
+    subject: `Your order ${data.orderNumber} has shipped | ${data.store.name}`,
+    preheader: data.trackingNote ? `On its way. ${data.trackingNote}` : `Order ${data.orderNumber} is on its way.`,
+    body: [
+      pill("Shipped"),
+      heading("Your order is on its way"),
+      paragraph(inline`Good news, ${firstName(data.customer.name)}. ${data.store.name} has shipped order ${strong(data.orderNumber)}.`),
+      progress(PROGRESS_STEPS, 2, data.store.accent),
+      ...(data.trackingNote ? [callout({ title: "Delivery details from the store", body: [data.trackingNote] })] : []),
+      ...deliveryAddress(data, "Delivering to"),
+      ...orderItems(data),
+      viewOrderButton(data),
+    ],
+  });
 }
 
 export function customerOrderDeliveredEmail(data: OrderEmailData) {
-  return {
-    subject: `Your order ${data.orderNumber} was delivered | ${data.storeName}`,
-    html: orderEmail(
-      `Hi ${esc(data.customerName)}, order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been marked as delivered.`,
-      data
-    ),
-  };
+  return customerEmail(data, {
+    subject: `Your order ${data.orderNumber} was delivered | ${data.store.name}`,
+    preheader: `Order ${data.orderNumber} has been delivered. We hope you love it.`,
+    body: [
+      pill("Delivered", "success"),
+      heading("Your order has been delivered"),
+      paragraph(
+        inline`Order ${strong(data.orderNumber)} from ${data.store.name} has been marked as delivered. We hope you love it.`
+      ),
+      progress(PROGRESS_STEPS, 3, data.store.accent),
+      ...orderItems(data),
+      button(`Shop ${data.store.name} again`, storeUrl(data.store), data.store.accent),
+    ],
+  });
 }
 
 export function customerOrderCancelledEmail(data: OrderEmailData) {
-  return {
-    subject: `Your order ${data.orderNumber} was cancelled | ${data.storeName}`,
-    html: orderEmail(`Order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been cancelled.`, data),
-  };
+  return customerEmail(data, {
+    subject: `Your order ${data.orderNumber} was cancelled | ${data.store.name}`,
+    preheader: `${data.store.name} has cancelled order ${data.orderNumber}.`,
+    body: [
+      pill("Cancelled", "danger"),
+      heading("Your order was cancelled"),
+      paragraph(inline`${data.store.name} has cancelled order ${strong(data.orderNumber)}.`),
+      callout({ body: [`If you already paid for this order, contact ${data.store.name} to arrange your refund.`] }),
+      orderSummary(data),
+      ...orderItems(data),
+    ],
+  });
 }
 
 export function customerOrderRefundedEmail(data: OrderEmailData) {
-  return {
-    subject: `Your order ${data.orderNumber} was refunded | ${data.storeName}`,
-    html: orderEmail(`Order ${esc(data.orderNumber)} from ${esc(data.storeName)} has been refunded.`, data),
-  };
+  return customerEmail(data, {
+    subject: `Your order ${data.orderNumber} was refunded | ${data.store.name}`,
+    preheader: `${data.store.name} has refunded order ${data.orderNumber}.`,
+    body: [
+      pill("Refunded"),
+      heading("Your order was refunded"),
+      paragraph(
+        inline`${data.store.name} has refunded order ${strong(data.orderNumber)}. Depending on your bank, it can take a few business days for the money to show in your account.`
+      ),
+      details([
+        ["Order number", data.orderNumber],
+        ["Refund amount", strong(money(data, data.total))],
+        ["Original payment", paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod],
+      ]),
+      ...orderItems(data),
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Seller order emails (StoreHike-branded)
+// ---------------------------------------------------------------------------
+
+function itemCount(data: OrderEmailData): string {
+  const count = data.items.reduce((sum, item) => sum + item.quantity, 0);
+  return `${count} ${count === 1 ? "item" : "items"}`;
+}
+
+function sellerOrderEmail(data: OrderEmailData, opts: { subject: string; preheader: string; intro: Part[]; next: Part }) {
+  const customerRows: Row[] = [
+    ["Name", data.customer.name],
+    ["Phone", data.customer.phone],
+  ];
+  if (data.customer.email) customerRows.push(["Email", data.customer.email]);
+
+  return renderEmail({
+    subject: opts.subject,
+    preheader: opts.preheader,
+    header: platformHeader(),
+    body: [
+      ...opts.intro,
+      opts.next,
+      button("View order in dashboard", data.dashboardUrl),
+      sectionLabel("Customer"),
+      details(customerRows),
+      ...deliveryAddress(data),
+      ...(data.customerNote ? [sectionLabel("Note from the customer"), quote(data.customerNote)] : []),
+      ...orderItems(data, "Ordered"),
+    ],
+    footer: platformFooter(`${SELLER_REASON} (${data.store.name})`),
+  });
+}
+
+export function sellerOrderPendingEmail(data: OrderEmailData) {
+  const cod = data.paymentMethod === "CASH_ON_DELIVERY";
+  const method = paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod;
+  const amount = money(data, data.total);
+  return sellerOrderEmail(data, {
+    subject: `New order ${data.orderNumber} (${method.toLowerCase()}) | ${data.store.name}`,
+    preheader: `${data.customer.name} ordered ${itemCount(data)} for ${amount}. Payment by ${method.toLowerCase()}.`,
+    intro: [
+      pill(cod ? "Cash on delivery" : "Awaiting payment", "warning"),
+      heading(`New order from ${data.customer.name}`),
+      amountHighlight("Order total", amount, `${itemCount(data)} · ${data.orderNumber} · ${formatDate(data.placedAt)}`),
+    ],
+    next: callout({
+      title: "What to do next",
+      body: [
+        cod
+          ? inline`Deliver the order and collect ${strong(amount)}, then mark it as paid in your dashboard.`
+          : inline`Check your bank account for a transfer of ${strong(amount)}, then mark the order as paid in your dashboard.`,
+      ],
+    }),
+  });
+}
+
+/** Paid by card or pooled bank transfer: the seller's first notice of this order. */
+export function sellerOrderPaidEmail(data: OrderEmailData) {
+  const amount = money(data, data.total);
+  return sellerOrderEmail(data, {
+    subject: `New paid order ${data.orderNumber}: ${amount} | ${data.store.name}`,
+    preheader: `${data.customer.name} paid ${amount} for ${itemCount(data)}.`,
+    intro: [
+      pill("Paid", "success"),
+      heading("You've made a sale"),
+      amountHighlight("Payment received", amount, `${itemCount(data)} · ${data.orderNumber} · ${paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod}`),
+    ],
+    next: callout({
+      title: "What to do next",
+      body: ["Pack the order and mark it as processing, so your customer knows it's being prepared."],
+    }),
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Account emails
+// ---------------------------------------------------------------------------
+
+function platformEmail(opts: { subject: string; preheader: string; body: Part[]; reason?: string }) {
+  return renderEmail({
+    subject: opts.subject,
+    preheader: opts.preheader,
+    header: platformHeader(),
+    body: opts.body,
+    footer: platformFooter(opts.reason ?? ACCOUNT_REASON),
+  });
+}
+
+/** New seller (or new store on an existing account) just registered. */
+export function welcomeSellerEmail(data: { name: string | null; storeName: string; storeSlug: string }) {
+  const dashboardUrl = `${APP_URL}/dashboard`;
+  return platformEmail({
+    subject: `Welcome to StoreHike, ${firstName(data.name)}`,
+    preheader: `${data.storeName} is ready. Here's how to take your first order.`,
+    body: [
+      heading(`Welcome to StoreHike, ${firstName(data.name)}`),
+      paragraph(inline`${strong(data.storeName)} is set up. Three steps and you're ready to take your first order:`),
+      steps([
+        { title: "Add your products", body: "Photos, prices and stock. Sizes and colours work as variants.", url: `${APP_URL}/dashboard/products/new` },
+        { title: "Choose how you get paid", body: "Add your bank account so customers can pay you by transfer.", url: `${APP_URL}/dashboard/settings` },
+        {
+          title: "Publish your store",
+          body: `Add your logo and colours, then go live at ${storeUrl({ slug: data.storeSlug }).replace(/^https?:\/\//, "")}.`,
+          url: `${APP_URL}/dashboard/settings`,
+        },
+      ]),
+      button("Go to your dashboard", dashboardUrl),
+      paragraph(inline`Stuck on anything? Write to ${strong(SUPPORT_EMAIL)} and we'll help.`, { muted: true }),
+    ],
+  });
+}
+
+export function passwordResetEmail(data: { resetUrl: string }) {
+  return platformEmail({
+    subject: "Reset your StoreHike password",
+    preheader: "Use this link to choose a new password. It expires in 1 hour.",
+    body: [
+      heading("Reset your password"),
+      paragraph("We received a request to reset the password for your StoreHike account. Choose a new one using the button below."),
+      button("Choose a new password", data.resetUrl),
+      paragraph("This link expires in 1 hour and can only be used once.", { muted: true }),
+      linkFallback(data.resetUrl),
+      callout({ body: ["Didn't ask for this? You can safely ignore this email. Your password won't change unless you use the link."] }),
+    ],
+  });
+}
+
+/** After a reset or a change from settings, so an account takeover doesn't go unnoticed. */
+export function passwordChangedEmail(data: { name: string | null; changedAt: Date }) {
+  return platformEmail({
+    subject: "Your StoreHike password was changed",
+    preheader: `Your password was changed on ${formatDateTime(data.changedAt)}.`,
+    body: [
+      pill("Security notice"),
+      heading("Your password was changed"),
+      paragraph(inline`Hi ${firstName(data.name)}, the password for your StoreHike account was changed on ${strong(formatDateTime(data.changedAt))}.`),
+      paragraph("If this was you, there's nothing else to do."),
+      callout({
+        title: "Didn't change your password?",
+        tone: "danger",
+        body: [inline`Reset it right away using the button below, then let us know at ${strong(SUPPORT_EMAIL)} so we can help secure your store.`],
+      }),
+      button("Reset your password", `${APP_URL}/forgot-password`),
+    ],
+  });
 }
 
 export function staffInviteEmail(data: { storeName: string; acceptUrl: string }) {
-  return {
+  return platformEmail({
     subject: `You've been invited to help manage ${data.storeName} on StoreHike`,
-    html: shell(
-      `
-        ${paragraph(`You've been invited to help manage ${esc(data.storeName)}'s StoreHike dashboard. You'll need to sign in or create a free account first.`)}
-        ${button("Accept invitation", data.acceptUrl)}
-      `,
-      "StoreHike"
-    ),
-  };
+    preheader: `Join ${data.storeName}'s team on StoreHike.`,
+    reason: `someone at ${data.storeName} invited this address to their StoreHike team`,
+    body: [
+      heading(`Join ${data.storeName} on StoreHike`),
+      paragraph(
+        inline`You've been invited to help manage ${strong(data.storeName)}: products, orders and customers. Sign in or create a free StoreHike account with this email address to accept.`
+      ),
+      button("Accept invitation", data.acceptUrl),
+      linkFallback(data.acceptUrl),
+      paragraph("Not expecting this? You can ignore this email and nothing will change.", { muted: true }),
+    ],
+  });
 }
 
+// ---------------------------------------------------------------------------
+// Billing emails
+// ---------------------------------------------------------------------------
+
+type SubscriptionEmailData = { storeName: string; planName: string };
+
+const BILLING_URL = `${APP_URL}/dashboard/billing`;
+
+/** A plan subscription became active, first charge or a renewal. */
+export function sellerSubscriptionActiveEmail(data: SubscriptionEmailData & { currentPeriodEnd: Date | null }) {
+  const rows: Row[] = [
+    ["Store", data.storeName],
+    ["Plan", strong(data.planName)],
+    ["Status", "Active"],
+  ];
+  if (data.currentPeriodEnd) rows.push(["Renews on", formatDate(data.currentPeriodEnd)]);
+  return platformEmail({
+    subject: `You're on the ${data.planName} plan | StoreHike`,
+    preheader: `Your ${data.planName} plan is active.`,
+    reason: SELLER_REASON,
+    body: [
+      pill("Payment received", "success"),
+      heading(`You're on the ${data.planName} plan`),
+      paragraph(inline`Thanks for your payment. ${data.storeName} now has everything in the ${data.planName} plan.`),
+      details(rows),
+      button("View billing", BILLING_URL),
+    ],
+  });
+}
+
+export function sellerSubscriptionCanceledEmail(data: SubscriptionEmailData & { accessUntil: Date | null }) {
+  return platformEmail({
+    subject: `Your ${data.planName} plan was canceled | StoreHike`,
+    preheader: `Your ${data.planName} plan won't renew.`,
+    reason: SELLER_REASON,
+    body: [
+      pill("Canceled"),
+      heading(`Your ${data.planName} plan was canceled`),
+      paragraph(
+        data.accessUntil
+          ? inline`Your ${data.planName} plan for ${data.storeName} won't renew. You'll keep its features until ${strong(formatDate(data.accessUntil))}, then your store moves to the Free plan.`
+          : inline`Your ${data.planName} plan for ${data.storeName} won't renew, and your store is now on the Free plan.`
+      ),
+      paragraph("Your products, orders and customers stay exactly where they are. You can pick a plan again whenever you like."),
+      button("View plans", BILLING_URL),
+    ],
+  });
+}
+
+/** A renewal charge was declined, subscription just dropped to PAST_DUE (Free-tier limits apply immediately, no grace period). */
+export function sellerSubscriptionPastDueEmail(data: SubscriptionEmailData) {
+  return platformEmail({
+    subject: `Payment failed for your ${data.planName} plan | StoreHike`,
+    preheader: "Your renewal payment was declined. Update your billing to restore your plan.",
+    reason: SELLER_REASON,
+    body: [
+      pill("Payment failed", "danger"),
+      heading("We couldn't renew your plan"),
+      paragraph(inline`The card on file for ${strong(data.storeName)} was declined, so the ${data.planName} plan renewal failed.`),
+      callout({
+        tone: "warning",
+        body: ["Your store is on the Free plan's limits until this is resolved. Your products and orders are safe."],
+      }),
+      button("Update billing", BILLING_URL),
+    ],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Support
+// ---------------------------------------------------------------------------
+
+/** To the team inbox from the /contact form. */
 export function supportContactEmail(data: { name: string; email: string; message: string }) {
-  return {
+  return renderEmail({
     // Same "[Support]" prefix as mail forwarded from support@, so both land in one inbox filter.
     subject: `[Support] Contact form: ${data.name}`,
-    html: shell(
-      `
-        ${paragraph(`<strong>${esc(data.name)}</strong> (${esc(data.email)}) wrote:`)}
-        <p style="margin:0 0 14px;white-space:pre-wrap;">${esc(data.message)}</p>
-        ${paragraph(`<span style="color:${MUTED};font-size:13px;">Reply to this email to answer them directly.</span>`)}
-      `,
-      "Contact form"
-    ),
-  };
+    preheader: data.message.slice(0, 120),
+    header: platformHeader(),
+    body: [
+      pill("Contact form"),
+      heading(`Message from ${data.name}`),
+      details([
+        ["Name", data.name],
+        ["Email", data.email],
+      ]),
+      sectionLabel("Message"),
+      quote(data.message),
+      paragraph("Reply to this email to answer them directly.", { muted: true }),
+    ],
+    footer: platformFooter("it was sent through the contact form on storehike.site"),
+  });
+}
+
+/**
+ * Auto-reply to whoever used the contact form. It deliberately repeats nothing
+ * they typed, not even their name: the address is unverified, so echoing input
+ * would let anyone send their own text to a stranger from our domain.
+ */
+export function contactAcknowledgementEmail() {
+  return platformEmail({
+    subject: "We've received your message | StoreHike",
+    preheader: "Thanks for getting in touch. We'll reply by email.",
+    reason: "this address was used on the contact form at storehike.site",
+    body: [
+      heading("Thanks for getting in touch"),
+      paragraph("We've received your message and a member of the StoreHike team will reply to this address as soon as we can."),
+      // Sent with Reply-To support@, so a reply joins the same support thread.
+      paragraph("If you need to add anything, just reply to this email."),
+      paragraph("If you didn't contact us, you can ignore this email.", { muted: true }),
+    ],
+  });
 }

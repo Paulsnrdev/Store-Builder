@@ -2,7 +2,8 @@
 
 import { z } from "zod";
 import { sendEmail, supportInbox } from "@/lib/email";
-import { supportContactEmail } from "@/lib/email-templates";
+import { contactAcknowledgementEmail, supportContactEmail } from "@/lib/email-templates";
+import { SUPPORT_EMAIL } from "@/lib/email-layout";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export type ContactState = {
@@ -51,6 +52,9 @@ export async function sendContactMessage(_prev: ContactState, formData: FormData
 
   const sent = await sendEmail({ to, replyTo: parsed.data.email, ...supportContactEmail(parsed.data) });
   if (!sent) return { error: FALLBACK, values };
+
+  // Best effort: the team already has the message, so a failed receipt isn't an error.
+  await sendEmail({ to: parsed.data.email, replyTo: SUPPORT_EMAIL, ...contactAcknowledgementEmail() });
 
   return { sent: true };
 }

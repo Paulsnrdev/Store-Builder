@@ -7,6 +7,7 @@ import { validateDiscountCode } from "@/lib/discounts";
 import { randomOrderNumber } from "@/lib/order-number";
 import { sendEmail } from "@/lib/email";
 import { customerOrderPendingEmail, sellerOrderPendingEmail } from "@/lib/email-templates";
+import { getOrderEmailData } from "@/lib/order-email";
 import { hasFeature } from "@/lib/plan-features";
 import { createOrderVirtualAccount, createSubaccount } from "@/lib/paystack";
 import type { Store } from "@/generated/prisma/client";
@@ -224,29 +225,15 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
       console.error("placeOrder: DVA creation failed, falling back to static bank transfer:", dva.error);
     }
 
-    const emailData = {
-      storeName: store.name,
-      orderNumber: order.orderNumber,
-      customerName: input.customer.name,
-      total,
-      items: priced.lineItems,
-    };
-
     // Bank transfer (seller's own static account) / cash on delivery: order is
-    // PENDING until the seller confirms manually.
-    const paymentMethodLabel = input.paymentMethod === "BANK_TRANSFER" ? "bank transfer" : "cash on delivery";
-    const paymentInstructions =
-      input.paymentMethod === "BANK_TRANSFER"
-        ? store.bankName && store.bankAccountNumber
-          ? `Please transfer ₦${total.toLocaleString()} to ${store.bankName}, account number ${store.bankAccountNumber} (${store.bankAccountName ?? store.name}). We'll confirm your order once payment is received.`
-          : `We'll be in touch with bank transfer details shortly.`
-        : `Please have ₦${total.toLocaleString()} ready for the courier on delivery.`;
-
-    if (store.email) {
-      await sendEmail({ to: store.email, ...sellerOrderPendingEmail(emailData, paymentMethodLabel) });
+    // PENDING until the seller confirms manually. The customer email carries the
+    // bank details or the amount to have ready for the courier.
+    const emailData = await getOrderEmailData(order.id);
+    if (emailData && store.email) {
+      await sendEmail({ to: store.email, ...sellerOrderPendingEmail(emailData) });
     }
-    if (input.customer.email) {
-      await sendEmail({ to: input.customer.email, ...customerOrderPendingEmail(emailData, paymentInstructions), replyTo: store.email });
+    if (emailData && input.customer.email) {
+      await sendEmail({ to: input.customer.email, ...customerOrderPendingEmail(emailData), replyTo: store.email });
     }
 
     return { ok: true, orderId: order.id, orderNumber: order.orderNumber };
