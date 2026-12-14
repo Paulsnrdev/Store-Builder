@@ -2,8 +2,10 @@ name: Send store setup reminders
 
 on:
   schedule:
-    # 08:00 UTC is 09:00 in Lagos.
-    - cron: "0 8 * * *"
+    # Backup only: an Upstash QStash schedule calls the endpoint at 08:00 UTC (09:00 in
+    # Lagos). If that ran, every store already reminded today is inside its 2-day gap, so
+    # this run sends nothing; if it didn't, this catches up two hours later.
+    - cron: "0 10 * * *"
   workflow_dispatch:
 
 jobs:
