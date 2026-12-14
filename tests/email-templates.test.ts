@@ -5,6 +5,7 @@ import {
   customerOrderShippedEmail,
   sellerOrderPaidEmail,
   sellerOrderPendingEmail,
+  setupReminderEmail,
   verifyEmailEmail,
   welcomeSellerEmail,
 } from "@/lib/email-templates";
@@ -102,6 +103,25 @@ describe("verification emails", () => {
     expect(text).toContain(verifyUrl);
     expect(text).toContain("24 hours");
     expect(text).toContain("Hi there");
+  });
+});
+
+describe("setup reminders", () => {
+  const base = { name: "Ada Obi", storeName: "Ada & Co", storeSlug: "ada-and-co", stopUrl: "https://storehike.site/reminders/stop?x" };
+
+  it("ticks off finished steps and points the button at the next one", () => {
+    const { text } = setupReminderEmail({ ...base, number: 2, isLast: false, progress: { emailVerified: true, hasProducts: false, hasPayments: true } });
+    expect(text).toContain("2 OF 4 STEPS DONE");
+    expect(text).toContain("1. Verify your email: done");
+    // The main button is the first unfinished step.
+    expect(text).toContain("Add your first product: http");
+  });
+
+  it("says when it's the last reminder, and always offers a way to stop them", () => {
+    const last = setupReminderEmail({ ...base, number: 3, isLast: true, progress: { emailVerified: true, hasProducts: true, hasPayments: true } });
+    expect(last.text).toContain("This is the last reminder");
+    expect(last.text).toContain("Stop these reminders: https://storehike.site/reminders/stop?x");
+    expect(last.text).toContain("Publish your store: http");
   });
 });
 

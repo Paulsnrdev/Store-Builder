@@ -424,6 +424,88 @@ export function verifyEmailEmail(data: { name: string | null; verifyUrl: string 
   });
 }
 
+export type SetupProgress = { emailVerified: boolean; hasProducts: boolean; hasPayments: boolean };
+
+/**
+ * Nudges for a store that isn't live yet, sent days 1, 3 and 7 after sign-up
+ * (see src/lib/setup-reminders.ts). Ticks off what's done and points the main
+ * button at the next step.
+ */
+export function setupReminderEmail(data: {
+  name: string | null;
+  storeName: string;
+  storeSlug: string;
+  number: number;
+  isLast: boolean;
+  progress: SetupProgress;
+  stopUrl: string;
+}) {
+  const checklist = [
+    {
+      title: "Verify your email",
+      body: "Needed before your store can go live. Use the Resend button on your dashboard for a new link.",
+      url: `${APP_URL}/dashboard`,
+      done: data.progress.emailVerified,
+    },
+    {
+      title: "Add your first product",
+      body: "Photos, prices and stock. Sizes and colours work as variants.",
+      url: `${APP_URL}/dashboard/products/new`,
+      done: data.progress.hasProducts,
+    },
+    {
+      title: "Add your bank details",
+      body: "So customers can pay you by bank transfer.",
+      url: `${APP_URL}/dashboard/settings`,
+      done: data.progress.hasPayments,
+    },
+    {
+      title: "Publish your store",
+      body: `Switch it live at ${storeUrl({ slug: data.storeSlug }).replace(/^https?:\/\//, "")}.`,
+      url: `${APP_URL}/dashboard/settings`,
+      done: false,
+    },
+  ];
+  const doneCount = checklist.filter((step) => step.done).length;
+  const next = checklist.find((step) => !step.done)!;
+  const name = firstName(data.name);
+
+  const copy =
+    data.number === 1
+      ? {
+          subject: `Finish setting up ${data.storeName}`,
+          heading: `${data.storeName} is almost ready, ${name}`,
+          intro: "A few steps and customers can start ordering from you:",
+        }
+      : data.isLast
+        ? {
+            subject: `${data.storeName} isn't live yet`,
+            heading: `${data.storeName} isn't live yet`,
+            intro: "Your store is still waiting for you. Here's what's left:",
+          }
+        : {
+            subject: `Pick up where you left off with ${data.storeName}`,
+            heading: "Pick up where you left off",
+            intro: `Hi ${name}, here's what's left before ${data.storeName} can take orders:`,
+          };
+
+  return renderEmail({
+    subject: copy.subject,
+    preheader: `${doneCount} of ${checklist.length} steps done. Next: ${next.title.toLowerCase()}.`,
+    header: platformHeader(),
+    body: [
+      pill(`${doneCount} of ${checklist.length} steps done`, doneCount > 0 ? "success" : "neutral"),
+      heading(copy.heading),
+      paragraph(copy.intro),
+      steps(checklist),
+      button(next.title, next.url),
+      ...(data.isLast ? [paragraph(`This is the last reminder we'll send about setting up ${data.storeName}.`, { muted: true })] : []),
+      paragraph(inline`Stuck on anything? Write to ${strong(SUPPORT_EMAIL)} and we'll help.`, { muted: true }),
+    ],
+    footer: platformFooter(`you started setting up ${data.storeName} on StoreHike`, { label: "Stop these reminders", url: data.stopUrl }),
+  });
+}
+
 export function passwordResetEmail(data: { resetUrl: string }) {
   return platformEmail({
     subject: "Reset your StoreHike password",

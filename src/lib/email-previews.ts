@@ -86,6 +86,13 @@ const edgeCaseOrder: OrderEmailData = {
   customerNote: "Please call before delivery.\nThe gate is the second one on the left, painted green.",
 };
 
+const reminder = {
+  name: "Chiamaka Okafor",
+  storeName: "Ada & Co",
+  storeSlug: "ada-and-co",
+  stopUrl: "http://localhost:3000/reminders/stop?store=sample&token=sample",
+};
+
 export type EmailPreview = { id: string; group: string; label: string; render: () => Email };
 
 export const emailPreviews: EmailPreview[] = [
@@ -113,6 +120,9 @@ export const emailPreviews: EmailPreview[] = [
   { id: "account-welcome-google", group: "Account", label: "Welcome: Google sign-up", render: () => t.welcomeSellerEmail({ name: "Chiamaka Okafor", storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
   { id: "account-welcome-no-name", group: "Account", label: "Welcome: no name (Google sign-up)", render: () => t.welcomeSellerEmail({ name: null, storeName: "Ada & Co", storeSlug: "ada-and-co" }) },
   { id: "account-verify-email", group: "Account", label: "Verify email (resend)", render: () => t.verifyEmailEmail({ name: "Chiamaka Okafor", verifyUrl: VERIFY_URL }) },
+  { id: "account-setup-reminder-1", group: "Account", label: "Setup reminder 1: nothing done", render: () => t.setupReminderEmail({ ...reminder, number: 1, isLast: false, progress: { emailVerified: false, hasProducts: false, hasPayments: false } }) },
+  { id: "account-setup-reminder-2", group: "Account", label: "Setup reminder 2: partly done", render: () => t.setupReminderEmail({ ...reminder, number: 2, isLast: false, progress: { emailVerified: true, hasProducts: true, hasPayments: false } }) },
+  { id: "account-setup-reminder-3", group: "Account", label: "Setup reminder 3: last one", render: () => t.setupReminderEmail({ ...reminder, number: 3, isLast: true, progress: { emailVerified: true, hasProducts: true, hasPayments: true } }) },
   { id: "account-password-reset", group: "Account", label: "Password reset", render: () => t.passwordResetEmail({ resetUrl: "http://localhost:3000/reset-password/3f9c2a7e1b5d48c6a0e2f71d9b4c8a65e3f1d7b9c2a4e6f8d0b1c3e5a7f9d2b4" }) },
   { id: "account-password-changed", group: "Account", label: "Password changed", render: () => t.passwordChangedEmail({ name: "Chiamaka Okafor", changedAt: PLACED_AT }) },
   { id: "account-staff-invite", group: "Account", label: "Staff invitation", render: () => t.staffInviteEmail({ storeName: "Ada & Co", acceptUrl: "http://localhost:3000/staff-invite/sample-token" }) },

@@ -336,27 +336,33 @@ export function progress(steps: string[], current: number, accent = color.brand)
   };
 }
 
-/** Numbered next steps, used on the welcome email. */
-export function steps(items: { title: string; body: string; url: string }[]): Part {
+/** Numbered next steps. Steps marked done show a tick and lose their link (welcome and setup-reminder emails). */
+export function steps(items: { title: string; body: string; url: string; done?: boolean }[]): Part {
   const rows = items
-    .map(
-      (item, i) => `
+    .map((item, i) => {
+      const marker = item.done
+        ? `<td width="28" height="28" align="center" valign="middle" bgcolor="${color.brand}" style="width:28px;height:28px;border-radius:999px;font-family:${FONT};font-size:14px;font-weight:700;color:${color.white};">&#10003;</td>`
+        : `<td width="28" height="28" align="center" valign="middle" bgcolor="${color.brandSoft}" style="width:28px;height:28px;border-radius:999px;font-family:${FONT};font-size:13px;font-weight:600;color:${color.brand};">${i + 1}</td>`;
+      const title = item.done
+        ? `<p style="margin:0;font-size:15px;line-height:22px;font-weight:600;color:${color.muted};">${esc(item.title)}</p>`
+        : `<a href="${esc(item.url)}" target="_blank" style="font-size:15px;line-height:22px;font-weight:600;color:${color.ink};text-decoration:none;">${esc(item.title)}</a>`;
+      return `
         <tr>
           <td width="28" valign="top" style="padding:0 14px 18px 0;">
-            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-              <td width="28" height="28" align="center" valign="middle" bgcolor="${color.brandSoft}" style="width:28px;height:28px;border-radius:999px;font-family:${FONT};font-size:13px;font-weight:600;color:${color.brand};">${i + 1}</td>
-            </tr></table>
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${marker}</tr></table>
           </td>
           <td valign="top" style="padding:3px 0 18px;font-family:${FONT};">
-            <a href="${esc(item.url)}" target="_blank" style="font-size:15px;line-height:22px;font-weight:600;color:${color.ink};text-decoration:none;">${esc(item.title)}</a>
-            <p style="margin:2px 0 0;font-size:14px;line-height:21px;color:${color.muted};">${esc(item.body)}</p>
+            ${title}
+            <p style="margin:2px 0 0;font-size:14px;line-height:21px;color:${color.muted};">${esc(item.done ? "Done" : item.body)}</p>
           </td>
-        </tr>`
-    )
+        </tr>`;
+    })
     .join("");
   return {
     html: `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:4px 0 0;">${rows}</table>`,
-    text: items.map((item, i) => `${i + 1}. ${item.title}: ${item.body}\n   ${item.url}`).join("\n"),
+    text: items
+      .map((item, i) => (item.done ? `${i + 1}. ${item.title}: done` : `${i + 1}. ${item.title}: ${item.body}\n   ${item.url}`))
+      .join("\n"),
   };
 }
 
@@ -426,8 +432,11 @@ export function storeHeader(store: StoreBrand): Part {
 const footerText = `margin:0 0 8px;font-family:${FONT};font-size:12px;line-height:18px;color:${color.muted};`;
 const footerLink = `color:${color.muted};text-decoration:underline;`;
 
-/** `reason` completes "You're receiving this email because ...". */
-export function platformFooter(reason: string): Part {
+/**
+ * `reason` completes "You're receiving this email because ...". Pass
+ * `unsubscribe` for anything optional (reminders, not receipts or security notices).
+ */
+export function platformFooter(reason: string, unsubscribe?: { label: string; url: string }): Part {
   const links = [
     ["Help", `${APP_URL}/contact`],
     ["Privacy", `${APP_URL}/privacy`],
@@ -437,14 +446,19 @@ export function platformFooter(reason: string): Part {
     html: `
       <p style="${footerText}">Questions? Email <a href="mailto:${SUPPORT_EMAIL}" style="${footerLink}">${SUPPORT_EMAIL}</a></p>
       <p style="${footerText}">${links.map(([label, url]) => `<a href="${url}" target="_blank" style="${footerLink}">${label}</a>`).join(" &nbsp;·&nbsp; ")}</p>
-      <p style="${footerText}">You're receiving this email because ${esc(reason)}.</p>
+      <p style="${footerText}">You're receiving this email because ${esc(reason)}.${
+        unsubscribe ? ` <a href="${esc(unsubscribe.url)}" target="_blank" style="${footerLink}">${esc(unsubscribe.label)}</a>` : ""
+      }</p>
       <p style="${footerText}">© ${new Date().getFullYear()} StoreHike</p>`,
     text: [
       `Questions? Email ${SUPPORT_EMAIL}`,
       links.map(([label, url]) => `${label}: ${url}`).join("\n"),
       `You're receiving this email because ${reason}.`,
+      unsubscribe && `${unsubscribe.label}: ${unsubscribe.url}`,
       `© ${new Date().getFullYear()} StoreHike`,
-    ].join("\n"),
+    ]
+      .filter(Boolean)
+      .join("\n"),
   };
 }
 

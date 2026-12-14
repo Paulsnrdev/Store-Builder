@@ -1,0 +1,16 @@
+name: Send store setup reminders
+
+on:
+  schedule:
+    # 08:00 UTC is 09:00 in Lagos.
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Call setup-reminders endpoint
+        run: |
+          curl -sf -X GET "${{ secrets.APP_URL }}/api/cron/setup-reminders" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"

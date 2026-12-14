@@ -129,6 +129,13 @@ model Store {
   // a Transfer to their connected bank account is attempted right after each sale.
   settlementPreference    SettlementPreference @default(LEDGER)
 
+  // "Finish setting up your store" emails while the store isn't live, see
+  // src/lib/setup-reminders.ts. Sent counts up to the number of reminders in
+  // the schedule; opting out is per store, from the link in the email.
+  setupRemindersSent      Int       @default(0)
+  lastSetupReminderAt     DateTime?
+  setupRemindersOff       Boolean   @default(false)
+
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   categories    Category[]

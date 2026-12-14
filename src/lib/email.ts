@@ -11,6 +11,7 @@ export async function sendEmail(params: {
   /** Plain-text alternative; every template in email-templates.ts provides one. */
   text?: string;
   replyTo?: string | null;
+  headers?: Record<string, string>;
 }): Promise<boolean> {
   if (!resend) return false;
   try {
@@ -21,6 +22,7 @@ export async function sendEmail(params: {
       html: params.html,
       ...(params.text ? { text: params.text } : {}),
       ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+      ...(params.headers ? { headers: params.headers } : {}),
     });
     if (error) {
       console.error("Failed to send email:", error);
