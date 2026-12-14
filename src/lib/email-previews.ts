@@ -108,6 +108,8 @@ export const emailPreviews: EmailPreview[] = [
   { id: "customer-order-delivered", group: "Customer", label: "Delivered", render: () => t.customerOrderDeliveredEmail({ ...order, status: "DELIVERED" }) },
   { id: "customer-order-cancelled", group: "Customer", label: "Cancelled", render: () => t.customerOrderCancelledEmail({ ...order, status: "CANCELLED" }) },
   { id: "customer-order-refunded", group: "Customer", label: "Refunded", render: () => t.customerOrderRefundedEmail({ ...order, status: "REFUNDED" }) },
+  { id: "customer-order-expired", group: "Customer", label: "Expired: automatic bank transfer", render: () => t.customerOrderExpiredEmail({ ...order, status: "EXPIRED" }) },
+  { id: "customer-order-expired-edge", group: "Customer", label: "Expired: edge cases", render: () => t.customerOrderExpiredEmail({ ...edgeCaseOrder, status: "EXPIRED" }) },
 
   // Seller
   { id: "seller-order-pending", group: "Seller", label: "New order: awaiting payment", render: () => t.sellerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER", customerNote: "Gift wrap please!" }) },

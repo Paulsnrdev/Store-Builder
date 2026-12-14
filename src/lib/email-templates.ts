@@ -272,6 +272,27 @@ export function customerOrderRefundedEmail(data: OrderEmailData) {
   });
 }
 
+/** Automatic bank transfer: the order's temporary account closed before payment arrived. */
+export function customerOrderExpiredEmail(data: OrderEmailData) {
+  return customerEmail(data, {
+    subject: `Your order ${data.orderNumber} has expired | ${data.store.name}`,
+    preheader: `We didn't receive payment for order ${data.orderNumber} in time, so it was cancelled.`,
+    body: [
+      pill("Expired"),
+      heading("Your order has expired"),
+      paragraph(
+        inline`The payment window for order ${strong(data.orderNumber)} closed before we received your transfer, so the order was cancelled and the items were released. If you still want them, you can place a new order.`
+      ),
+      button("Visit the store", storeUrl(data.store), data.store.accent),
+      callout({
+        title: "Already sent the money?",
+        body: [`Contact ${data.store.name} with your order number and your transfer receipt so they can sort it out.`],
+      }),
+      ...orderItems(data),
+    ],
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Seller order emails (StoreHike-branded)
 // ---------------------------------------------------------------------------

@@ -2,12 +2,20 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { restoreStock } from "@/lib/inventory";
 import { deactivateDedicatedVirtualAccount } from "@/lib/paystack";
+import { sendEmail } from "@/lib/email";
+import { customerOrderExpiredEmail } from "@/lib/email-templates";
+import { getOrderEmailData } from "@/lib/order-email";
+
+export const maxDuration = 60;
+
+// Resend's default rate limit is 2 requests a second.
+const SEND_PAUSE_MS = 600;
 
 /**
  * Sweeps pooled bank-transfer orders whose 30-minute Dedicated Virtual Account window closed
- * unpaid: releases the stock reserved at checkout and deactivates the now-dead account. Only
- * DVA orders have `expiresAt` set, the seller's own static bank-transfer flow doesn't use
- * this field at all, so it's untouched by this sweep.
+ * unpaid: releases the stock reserved at checkout, deactivates the now-dead account and tells
+ * the customer. Only DVA orders have `expiresAt` set, the seller's own static bank-transfer
+ * flow doesn't use this field at all, so it's untouched by this sweep.
  *
  * Triggered by a scheduled GitHub Actions workflow (see .github/workflows/expire-orders.yml)
  * rather than Vercel's own cron, which doesn't support minute-level schedules on the Hobby
@@ -20,22 +28,43 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const expired = await prisma.order.findMany({
+  const due = await prisma.order.findMany({
     where: { status: "PENDING", expiresAt: { lt: new Date() } },
     include: { items: true },
   });
 
-  for (const order of expired) {
+  const expired: string[] = [];
+  for (const order of due) {
     try {
-      await prisma.$transaction(async (tx) => {
+      const claimed = await prisma.$transaction(async (tx) => {
+        // Conditional on PENDING so a payment the webhook confirmed since the query above wins.
+        const { count } = await tx.order.updateMany({ where: { id: order.id, status: "PENDING" }, data: { status: "EXPIRED" } });
+        if (count === 0) return false;
         await restoreStock(tx, order.items);
-        await tx.order.update({ where: { id: order.id }, data: { status: "EXPIRED" } });
+        return true;
       });
+      if (!claimed) continue;
+      expired.push(order.id);
       if (order.paystackDvaAccountId) await deactivateDedicatedVirtualAccount(order.paystackDvaAccountId);
     } catch (err) {
       console.error(`expire-orders: failed to expire order ${order.id}`, err);
     }
   }
 
-  return NextResponse.json({ expired: expired.length });
+  let emailed = 0;
+  let attempted = false;
+  for (const orderId of expired) {
+    try {
+      const data = await getOrderEmailData(orderId);
+      if (!data?.customer.email) continue;
+      if (attempted) await new Promise((resolve) => setTimeout(resolve, SEND_PAUSE_MS));
+      attempted = true;
+      const sent = await sendEmail({ to: data.customer.email, ...customerOrderExpiredEmail(data), replyTo: data.store.email });
+      if (sent) emailed++;
+    } catch (err) {
+      console.error(`expire-orders: failed to email customer for order ${orderId}`, err);
+    }
+  }
+
+  return NextResponse.json({ expired: expired.length, emailed });
 }

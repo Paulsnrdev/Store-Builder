@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  customerOrderExpiredEmail,
   customerOrderPaidEmail,
   customerOrderPendingEmail,
   customerOrderShippedEmail,
@@ -80,6 +81,14 @@ describe("order emails", () => {
     expect(text).toContain("Delivery: ₦1,500");
     expect(text).toContain("Total: ₦6,500");
     expect(text).toContain("2 × <img src=x onerror=alert(1)> (<b>Large</b>): ₦5,000");
+  });
+
+  it("tells an expired order's customer how to order again and who to contact about a late transfer", () => {
+    const { subject, html, text } = customerOrderExpiredEmail({ ...order, status: "EXPIRED" });
+    expect(subject).toBe("Your order ORD-ABC123 has expired | Ada & Co");
+    expect(html).toContain('/shop/ada-and-co"');
+    expect(text).toContain("Contact Ada & Co with your order number");
+    expect(text).toContain("Total: ₦6,500");
   });
 });
 
