@@ -25,32 +25,22 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-16 border-y border-line bg-paper py-20 sm:py-24 lg:py-28">
+    <section id="how-it-works" className="scroll-mt-16 border-y border-line bg-paper py-16 sm:py-20">
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <SectionIntro
-            eyebrow="How it works"
-            title="From sign-up to first order in three steps."
-            className="max-w-xl"
-          />
-          <p className="reveal max-w-sm text-[15px] leading-relaxed text-stone-600 lg:pb-1.5">
-            Most sellers set up on a phone between customer chats. If you can post on Instagram, you can run a StoreHike
-            store.
-          </p>
-        </div>
+        <SectionIntro eyebrow="How it works" title="From sign-up to first order in three steps." className="max-w-3xl" />
 
-        <ol className="mt-12 grid overflow-hidden rounded-2xl bg-line ring-1 ring-line sm:mt-14 md:grid-cols-3 md:gap-px">
+        <ol className="mt-10 grid overflow-hidden rounded-2xl bg-line ring-1 ring-line md:grid-cols-3 md:gap-px">
           {STEPS.map((step, i) => (
             <li
               key={step.title}
-              className="flex flex-col border-t border-line bg-white p-6 first:border-t-0 sm:p-8 md:border-t-0"
+              className="flex flex-col border-t border-line bg-white p-6 first:border-t-0 md:border-t-0"
             >
               {/* Reveal the content, not the cell, so the grid lines never show through. */}
               <div className="reveal flex flex-1 flex-col">
                 <span className="font-mono text-xs text-brand-700">0{i + 1}</span>
                 <h3 className="mt-3 font-display text-xl font-semibold tracking-tight text-ink">{step.title}</h3>
                 <p className="mt-2 text-[15px] leading-relaxed text-stone-600">{step.body}</p>
-                <div className="mt-8 md:mt-auto md:pt-8">{step.artifact}</div>
+                <div className="mt-6 md:mt-auto md:pt-6">{step.artifact}</div>
               </div>
             </li>
           ))}
