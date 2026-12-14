@@ -18,7 +18,7 @@ export default async function AdminPlansPage() {
         </Link>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-lg border border-stone-200 bg-white">
+      <div className="mt-6 overflow-x-auto rounded-lg border border-stone-200 bg-white">
         <table className="w-full text-sm">
           <thead className="bg-stone-50 text-left text-xs font-medium uppercase text-stone-500">
             <tr>
