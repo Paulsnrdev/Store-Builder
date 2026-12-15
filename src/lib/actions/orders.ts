@@ -10,6 +10,8 @@ import { customerOrderPendingEmail, sellerOrderPendingEmail } from "@/lib/email-
 import { getOrderEmailData } from "@/lib/order-email";
 import { hasFeature } from "@/lib/plan-features";
 import { createOrderVirtualAccount, createSubaccount } from "@/lib/paystack";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
+import { placeOrderSchema } from "@/lib/checkout-input";
 import type { Store } from "@/generated/prisma/client";
 
 const DVA_EXPIRY_MINUTES = 30;
@@ -59,7 +61,18 @@ type PlaceOrderResult =
     }
   | { ok: false; error: string };
 
-export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResult> {
+export async function placeOrder(raw: PlaceOrderInput): Promise<PlaceOrderResult> {
+  const parsed = placeOrderSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Check your details and try again." };
+  const input = parsed.data;
+
+  if (!(await checkRateLimit("checkout", await clientIp()))) {
+    return { ok: false, error: "Too many orders from your connection. Please wait a few minutes and try again." };
+  }
+  if (input.customer.email && !(await checkRateLimit("checkoutEmail", input.customer.email))) {
+    return { ok: false, error: "Too many orders for this email address. Please try again later." };
+  }
+
   const store = await prisma.store.findFirst({
     where: { id: input.storeId, isPublished: true, isSuspended: false },
     include: { subscription: { include: { plan: true } } },
@@ -71,13 +84,6 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   }
   if (input.paymentMethod === "PAYSTACK" && !store.paystackPublicKey) {
     return { ok: false, error: "Card payments aren't set up for this store yet." };
-  }
-
-  if (!input.customer.name.trim() || !input.customer.phone.trim()) {
-    return { ok: false, error: "Name and phone are required." };
-  }
-  if (!input.shippingAddress.address.trim() || !input.shippingAddress.state.trim()) {
-    return { ok: false, error: "Shipping address is required." };
   }
 
   const productIds = [...new Set(input.items.map((i) => i.productId))];

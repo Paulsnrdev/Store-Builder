@@ -21,6 +21,10 @@ const limiters = {
   passwordReset: makeLimiter(3, "15 m"),
   verifyEmail: makeLimiter(3, "15 m"),
   contact: makeLimiter(5, "1 h"),
+  // Generous per IP because Nigerian mobile networks put many shoppers behind one address;
+  // the per-email cap is what stops checkout being used to flood someone's inbox.
+  checkout: makeLimiter(20, "10 m"),
+  checkoutEmail: makeLimiter(10, "1 h"),
   // One alert per failing job per hour, so an outage of the every-5-minutes sweep is one email, not twelve.
   jobFailureAlert: makeLimiter(1, "1 h"),
 };
