@@ -281,12 +281,14 @@ export function customerOrderRefundedEmail(data: OrderEmailData) {
     body: [
       pill("Refunded"),
       heading("Your order was refunded"),
+      // StoreHike only records the refund; the store sends the money back itself, so this
+      // can't promise when or how it arrives.
       paragraph(
-        inline`${data.store.name} has refunded order ${strong(data.orderNumber)}. Depending on your bank, it can take a few business days for the money to show in your account.`
+        inline`${data.store.name} has marked order ${strong(data.orderNumber)} as refunded. The store returns the money to you directly, so if you have questions about how or when, reply to this email to ask them.`
       ),
       details([
         ["Order number", data.orderNumber],
-        ["Refund amount", strong(money(data, data.total))],
+        ["Order total", strong(money(data, data.total))],
         ["Original payment", paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod],
       ]),
       ...orderItems(data),

@@ -62,7 +62,7 @@ export function SingleImageUploader({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
           className="hidden"
           onChange={(e) => {
             const file = e.target.files?.[0];
@@ -161,7 +161,7 @@ export function MultiImageUploader({
         <input
           ref={inputRef}
           type="file"
-          accept="image/*"
+          accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
           multiple
           className="hidden"
           onChange={(e) => {

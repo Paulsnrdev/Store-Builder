@@ -10,6 +10,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { hasFeature } from "@/lib/plan-features";
+import { orderContact } from "@/lib/order-contact";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const store = await getCurrentStore();
@@ -23,6 +24,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     include: { items: true, customer: true },
   });
   if (!order) notFound();
+  const contact = orderContact(order);
 
   const shippingAddress = order.shippingAddress as { address: string; state: string };
 
@@ -48,12 +50,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
       <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
         <Card>
           <h2 className="text-sm font-semibold text-stone-900">Customer</h2>
-          <p className="mt-2 text-sm text-stone-700">{order.customer.name}</p>
-          <p className="text-sm text-stone-500">{order.customer.phone}</p>
-          {order.customer.email && <p className="text-sm text-stone-500">{order.customer.email}</p>}
+          <p className="mt-2 text-sm text-stone-700">{contact.name}</p>
+          <p className="text-sm text-stone-500">{contact.phone}</p>
+          {contact.email && <p className="text-sm text-stone-500">{contact.email}</p>}
           {canMessageWhatsApp && (
             <Link
-              href={whatsappLink(order.customer.phone, `Hi ${order.customer.name}, this is regarding your order ${order.orderNumber} (status: ${orderStatusLabel[order.status]}).`)}
+              href={whatsappLink(contact.phone, `Hi ${contact.name}, this is regarding your order ${order.orderNumber} (status: ${orderStatusLabel[order.status]}).`)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-3 inline-block rounded-md bg-green-600 px-3 py-1.5 text-sm font-medium text-white"

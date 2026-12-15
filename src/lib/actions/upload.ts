@@ -3,6 +3,8 @@
 import { cloudinary } from "@/lib/cloudinary";
 import { getCurrentStore } from "@/lib/store";
 
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"];
+
 export async function uploadImage(formData: FormData): Promise<{ url?: string; error?: string }> {
   const store = await getCurrentStore();
 
@@ -10,8 +12,9 @@ export async function uploadImage(formData: FormData): Promise<{ url?: string; e
   if (!(file instanceof File)) {
     return { error: "No file provided." };
   }
-  if (!file.type.startsWith("image/")) {
-    return { error: "Only image files are allowed." };
+  // No SVG: it can carry script, and it would be served from Cloudinary as an image anyone can open.
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    return { error: "Upload a JPG, PNG, WebP, GIF or AVIF image." };
   }
   if (file.size > 8 * 1024 * 1024) {
     return { error: "Image must be under 8MB." };

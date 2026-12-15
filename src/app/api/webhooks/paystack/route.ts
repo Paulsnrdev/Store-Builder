@@ -11,6 +11,7 @@ import {
   sellerWithdrawalFailedEmail,
 } from "@/lib/email-templates";
 import { sendOrderPaidEmails } from "@/lib/order-email";
+import { orderContact } from "@/lib/order-contact";
 import { addCycle, cycleAmount, type Cycle } from "@/lib/billing-cycles";
 
 export async function POST(req: Request) {
@@ -118,7 +119,7 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
 
   const order = await prisma.order.findFirst({
     where: { paystackDvaCustomerCode: customerCode, status: "PENDING" },
-    include: { store: { select: { name: true, currency: true } }, customer: { select: { name: true, phone: true } } },
+    include: { store: { select: { name: true, currency: true } }, customer: { select: { name: true, email: true, phone: true } } },
   });
   if (!order) return false;
 
@@ -155,11 +156,10 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
 }
 
 async function alertUnderpaidOrder(
-  order: {
+  order: Parameters<typeof orderContact>[0] & {
     orderNumber: string;
     total: { toString(): string };
     store: { name: string; currency: string };
-    customer: { name: string; phone: string } | null;
   },
   received: number,
   reference: string
@@ -172,8 +172,8 @@ async function alertUnderpaidOrder(
     ...underpaidOrderEmail({
       storeName: order.store.name,
       orderNumber: order.orderNumber,
-      customerName: order.customer?.name ?? "Unknown",
-      customerPhone: order.customer?.phone ?? "no phone",
+      customerName: orderContact(order).name,
+      customerPhone: orderContact(order).phone,
       expected: Number(order.total),
       received,
       currency: order.store.currency,

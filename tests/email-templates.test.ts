@@ -4,6 +4,7 @@ import {
   scheduledJobFailedEmail,
   customerOrderPaidEmail,
   customerOrderPendingEmail,
+  customerOrderRefundedEmail,
   customerOrderShippedEmail,
   sellerOrderPaidEmail,
   sellerOrderPendingEmail,
@@ -195,6 +196,15 @@ describe("scheduled job alert", () => {
     expect(email.subject).toBe("[Alert] Scheduled job failed: expire-orders");
     expect(email.text).toContain("Result: HTTP 500");
     expect(email.html).not.toContain("<script>alert(1)</script>");
+  });
+});
+
+describe("refund email", () => {
+  it("doesn't promise when the money arrives, since the store refunds it directly", () => {
+    const email = customerOrderRefundedEmail(order);
+    expect(email.text).toContain("marked order ORD-");
+    expect(email.text).toContain("returns the money to you directly");
+    expect(email.text).not.toMatch(/business days/);
   });
 });
 

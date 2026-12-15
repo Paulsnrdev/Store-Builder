@@ -14,6 +14,7 @@ import { StatTile } from "@/components/dashboard/stat-tile";
 import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { formatNaira } from "@/lib/format";
+import { orderContact } from "@/lib/order-contact";
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -153,7 +154,7 @@ export default async function DashboardHomePage() {
               >
                 <div className="min-w-0 truncate">
                   <span className="font-medium text-ink">{order.orderNumber}</span>
-                  <span className="ml-2 text-stone-500">{order.customer.name}</span>
+                  <span className="ml-2 text-stone-500">{orderContact(order).name}</span>
                 </div>
                 <StatusBadge tone={orderStatusClass[order.status]}>{orderStatusLabel[order.status]}</StatusBadge>
               </Link>

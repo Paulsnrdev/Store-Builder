@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { TableShell, TableHead, TableBody, TableEmpty } from "@/components/ui/table";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { orderContact } from "@/lib/order-contact";
 
 const STATUSES = ["PENDING", "PAID", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED", "EXPIRED"];
 const PAYMENT_METHODS = ["PAYSTACK", "BANK_TRANSFER", "CASH_ON_DELIVERY"];
@@ -29,6 +30,7 @@ export default async function OrdersPage({
       ? {
           OR: [
             { orderNumber: { contains: q, mode: "insensitive" } },
+            { customerName: { contains: q, mode: "insensitive" } },
             { customer: { name: { contains: q, mode: "insensitive" } } },
             { customer: { phone: { contains: q, mode: "insensitive" } } },
           ],
@@ -96,7 +98,7 @@ export default async function OrdersPage({
                   </Link>
                 </td>
                 <td className="px-4 py-3 text-stone-700">
-                  <div>{order.customer.name}</div>
+                  <div>{orderContact(order).name}</div>
                   <div className="text-xs text-stone-400">{order.customer.phone}</div>
                 </td>
                 <td className="px-4 py-3 text-stone-700">₦{Number(order.total).toLocaleString()}</td>

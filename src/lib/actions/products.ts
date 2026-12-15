@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { uploadedImageUrl } from "@/lib/image-url";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStore } from "@/lib/store";
 import { slugify } from "@/lib/slugify";
@@ -19,7 +20,7 @@ const variantSchema = z.object({
 });
 
 const imageSchema = z.object({
-  url: z.string().url(),
+  url: uploadedImageUrl,
   altText: z.string().nullable().optional(),
 });
 

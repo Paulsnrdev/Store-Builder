@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { uploadedImageUrl } from "@/lib/image-url";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStore } from "@/lib/store";
 import { hasFeature } from "@/lib/plan-features";
@@ -18,8 +19,8 @@ const settingsSchema = z.object({
   email: z.string().email().nullable().or(z.literal("")).optional(),
   address: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
-  logoUrl: z.string().nullable().optional(),
-  bannerUrl: z.string().nullable().optional(),
+  logoUrl: uploadedImageUrl.nullable().optional(),
+  bannerUrl: uploadedImageUrl.nullable().optional(),
   themeColor: z.string().nullable().optional(),
   themeFont: z.string().nullable().optional(),
   socialInstagram: z.string().nullable().optional(),

@@ -5,12 +5,30 @@ import { PrismaAdapter } from "@auth/prisma-adapter";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "@/auth.config";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   ...authConfig,
   adapter: PrismaAdapter(prisma),
   session: { strategy: "jwt" },
+  callbacks: {
+    ...authConfig.callbacks,
+    // Runs on the server only (middleware uses authConfig's own callback, which can't reach
+    // the database). Sessions are stateless JWTs, so this is how a password reset or change
+    // ends the sessions on other devices: anything signed in before it is rejected.
+    async jwt(params) {
+      const token = await authConfig.callbacks.jwt(params);
+      if (params.user) {
+        token.authAt = Date.now();
+        return token;
+      }
+      if (!token.id) return token;
+      const user = await prisma.user.findUnique({ where: { id: token.id }, select: { passwordChangedAt: true } });
+      if (!user) return null;
+      if (user.passwordChangedAt && (token.authAt ?? 0) < user.passwordChangedAt.getTime()) return null;
+      return token;
+    },
+  },
   events: {
     async linkAccount({ user, account, profile }) {
       if (account.provider !== "google" || !user.id) return;
@@ -24,7 +42,10 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       // someone could have registered the address first to wait for its owner to link
       // Google (account pre-hijacking). Dropping the password locks them out; the real
       // owner can set a new one through "Forgot password".
-      await prisma.user.update({ where: { id: user.id }, data: { emailVerified: new Date(), password: null } });
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerified: new Date(), password: null, passwordChangedAt: new Date() },
+      });
     },
   },
   providers: [
@@ -45,9 +66,13 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const password = credentials?.password;
         if (typeof email !== "string" || typeof password !== "string") return null;
 
+        // Per address against guessing one seller's password, per IP against trying a few
+        // common passwords across many addresses.
         if (!(await checkRateLimit("login", email.toLowerCase()))) return null;
+        if (!(await checkRateLimit("loginIp", await clientIp()))) return null;
 
-        const user = await prisma.user.findUnique({ where: { email } });
+        // Case-insensitive: addresses were stored as typed before sign-up started lowercasing them.
+        const user = await prisma.user.findFirst({ where: { email: { equals: email.trim(), mode: "insensitive" } } });
         if (!user?.password) return null;
 
         const valid = await bcrypt.compare(password, user.password);

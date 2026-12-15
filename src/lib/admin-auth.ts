@@ -15,8 +15,20 @@ function secret(): string {
   return value;
 }
 
-function sign(value: string): string {
-  return crypto.createHmac("sha256", secret()).update(value).digest("hex");
+function sha256(value: string): string {
+  return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+/**
+ * The signature covers a hash of the current ADMIN_PASSWORD, so changing the password ends
+ * every admin session at once. That is the only way to sign out a lost or shared browser,
+ * since sessions aren't stored anywhere.
+ */
+function sign(issuedAt: string): string {
+  return crypto
+    .createHmac("sha256", secret())
+    .update(`${issuedAt}.${sha256(process.env.ADMIN_PASSWORD ?? "")}`)
+    .digest("hex");
 }
 
 function timingSafeEqual(a: string, b: string): boolean {
@@ -29,7 +41,8 @@ function timingSafeEqual(a: string, b: string): boolean {
 export function verifyAdminPassword(password: string): boolean {
   const expected = process.env.ADMIN_PASSWORD;
   if (!expected) return false;
-  return timingSafeEqual(password, expected);
+  // Hashed first so the comparison takes the same time whatever the password's length.
+  return timingSafeEqual(sha256(password), sha256(expected));
 }
 
 export async function setAdminSessionCookie() {
@@ -53,7 +66,7 @@ export async function clearAdminSessionCookie() {
 export async function hasValidAdminSession(): Promise<boolean> {
   const store = await cookies();
   const token = store.get(COOKIE_NAME)?.value;
-  if (!token) return false;
+  if (!token || !process.env.ADMIN_PASSWORD) return false;
 
   const [issuedAt, signature] = token.split(".");
   if (!issuedAt || !signature) return false;

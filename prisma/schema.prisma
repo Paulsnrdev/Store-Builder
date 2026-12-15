@@ -26,6 +26,9 @@ model User {
   emailVerified DateTime?
   image         String?
   password      String?
+  // Sessions signed in before this are rejected (see the jwt callback in src/auth.ts), so a
+  // password reset or change signs out every other device.
+  passwordChangedAt DateTime?
   role          Role      @default(USER)
 
   accounts Account[]
@@ -304,6 +307,11 @@ model Order {
   total            Decimal       @db.Decimal(10, 2)
   paymentMethod     PaymentMethod
   paystackReference String?       @unique
+  // Contact details as given at checkout. The Customer row is shared by every order placed
+  // with the same phone number, so anyone can overwrite it; these keep each order's emails
+  // going to the person who placed it. Null on orders from before they were added.
+  customerName     String?
+  customerEmail    String?
   shippingAddress  Json
   customerNote     String?
   trackingNote     String?

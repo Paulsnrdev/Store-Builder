@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { orderContact } from "@/lib/order-contact";
 import { sendEmail } from "@/lib/email";
 import { customerOrderPaidEmail, sellerOrderPaidEmail } from "@/lib/email-templates";
 import { parseTheme } from "@/lib/theme";
@@ -78,7 +79,7 @@ export async function getOrderEmailData(orderId: string): Promise<OrderEmailData
     status: order.status,
     placedAt: order.createdAt,
     currency: store.currency,
-    customer: { name: order.customer.name, email: order.customer.email, phone: order.customer.phone },
+    customer: orderContact(order),
     items: order.items.map((item) => ({
       productName: item.productName,
       variantName: item.variantName,

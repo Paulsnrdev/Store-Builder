@@ -3,13 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { uploadedImageUrl } from "@/lib/image-url";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStore } from "@/lib/store";
 import { slugify } from "@/lib/slugify";
 
 const categorySchema = z.object({
   name: z.string().min(1, "Name is required"),
-  imageUrl: z.string().nullable().optional(),
+  imageUrl: uploadedImageUrl.nullable().optional(),
   sortOrder: z.coerce.number().int().default(0),
 });
 

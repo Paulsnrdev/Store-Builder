@@ -4,6 +4,7 @@ import { getCurrentStore } from "@/lib/store";
 import { paymentMethodLabel } from "@/lib/order-status-display";
 import { PrintButton } from "@/components/dashboard/print-button";
 import { hasFeature } from "@/lib/plan-features";
+import { orderContact } from "@/lib/order-contact";
 
 export default async function OrderPrintPage({ params }: { params: Promise<{ id: string }> }) {
   const store = await getCurrentStore();
@@ -39,7 +40,7 @@ export default async function OrderPrintPage({ params }: { params: Promise<{ id:
       <div className="mt-8 grid grid-cols-2 gap-4 text-sm">
         <div>
           <p className="font-semibold text-stone-700">Bill to</p>
-          <p className="mt-1">{order.customer.name}</p>
+          <p className="mt-1">{orderContact(order).name}</p>
           <p className="text-stone-500">{order.customer.phone}</p>
         </div>
         <div>

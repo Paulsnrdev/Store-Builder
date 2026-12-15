@@ -147,6 +147,8 @@ export async function placeOrder(raw: PlaceOrderInput): Promise<PlaceOrderResult
         data: {
           storeId: store.id,
           customerId: customer.id,
+          customerName: input.customer.name,
+          customerEmail: input.customer.email ?? null,
           orderNumber,
           status: "PENDING",
           subtotal: priced.subtotal,

@@ -14,5 +14,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id?: string;
     role?: Role;
+    /** When this session signed in (ms), compared with User.passwordChangedAt. */
+    authAt?: number;
   }
 }

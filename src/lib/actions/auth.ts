@@ -18,7 +18,7 @@ const RESET_TOKEN_TTL_MS = 60 * 60 * 1000; // 1 hour
 
 const registerSchema = z.object({
   name: z.string().min(2),
-  email: z.string().email(),
+  email: z.string().trim().toLowerCase().email(),
   password: z.string().min(8),
   storeName: z.string().min(2),
   niche: z.enum(NICHE_VALUES),
@@ -45,7 +45,7 @@ export async function registerSeller(_prevState: RegisterState, formData: FormDa
 
   const { name, email, password, storeName, niche } = parsed.data;
 
-  const existing = await prisma.user.findUnique({ where: { email } });
+  const existing = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
   if (existing) {
     return { error: "An account with this email already exists." };
   }
@@ -119,7 +119,7 @@ export async function completeStoreSetup(_prevState: RegisterState, formData: Fo
 
 export type ForgotPasswordState = { submitted?: boolean; error?: string };
 
-const forgotPasswordSchema = z.object({ email: z.string().email() });
+const forgotPasswordSchema = z.object({ email: z.string().trim().toLowerCase().email() });
 
 export async function requestPasswordReset(
   _prevState: ForgotPasswordState,
@@ -136,16 +136,17 @@ export async function requestPasswordReset(
     return { submitted: true };
   }
 
-  const user = await prisma.user.findUnique({ where: { email } });
-  if (user) {
+  const user = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
+  // The token is keyed by the address exactly as stored, since resetPassword looks the user up by it.
+  if (user?.email) {
     const token = crypto.randomBytes(32).toString("hex");
-    await prisma.verificationToken.deleteMany({ where: { identifier: email } });
+    await prisma.verificationToken.deleteMany({ where: { identifier: user.email } });
     await prisma.verificationToken.create({
-      data: { identifier: email, token, expires: new Date(Date.now() + RESET_TOKEN_TTL_MS) },
+      data: { identifier: user.email, token, expires: new Date(Date.now() + RESET_TOKEN_TTL_MS) },
     });
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    await sendEmail({ to: email, ...passwordResetEmail({ resetUrl: `${appUrl}/reset-password/${token}` }) });
+    await sendEmail({ to: user.email, ...passwordResetEmail({ resetUrl: `${appUrl}/reset-password/${token}` }) });
   }
 
   return { submitted: true };
@@ -179,8 +180,9 @@ export async function resetPassword(
   const existing = await prisma.user.findUnique({ where: { email: record.identifier }, select: { emailVerified: true } });
   const user = await prisma.user.update({
     where: { email: record.identifier },
-    // Using a link sent to this address proves the person owns it.
-    data: { password: passwordHash, emailVerified: existing?.emailVerified ?? new Date() },
+    // Using a link sent to this address proves the person owns it. passwordChangedAt signs out
+    // every existing session, in case the reset is because someone else got in.
+    data: { password: passwordHash, emailVerified: existing?.emailVerified ?? new Date(), passwordChangedAt: new Date() },
   });
   await prisma.verificationToken.deleteMany({ where: { identifier: record.identifier } });
   await sendEmail({ to: record.identifier, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
@@ -216,8 +218,15 @@ export async function changePassword(
   if (!valid) return { error: "Current password is incorrect." };
 
   const passwordHash = await bcrypt.hash(parsed.data.newPassword, 10);
-  await prisma.user.update({ where: { id: user.id }, data: { password: passwordHash } });
-  if (user.email) await sendEmail({ to: user.email, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
+  await prisma.user.update({ where: { id: user.id }, data: { password: passwordHash, passwordChangedAt: new Date() } });
+  if (user.email) {
+    await sendEmail({ to: user.email, ...passwordChangedEmail({ name: user.name, changedAt: new Date() }) });
+    // The change just signed out every session, this one included, so sign this one back in.
+    // If that fails, the seller is simply asked to log in again with the new password.
+    await signIn("credentials", { email: user.email, password: parsed.data.newPassword, redirect: false }).catch((err) =>
+      console.error("changePassword: couldn't renew the session", err)
+    );
+  }
 
   return { success: true };
 }
