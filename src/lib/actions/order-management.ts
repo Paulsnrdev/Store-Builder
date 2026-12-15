@@ -4,8 +4,10 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentStore } from "@/lib/store";
 import { restoreStock } from "@/lib/inventory";
+import { deactivateDedicatedVirtualAccount } from "@/lib/paystack";
 import { sendEmail } from "@/lib/email";
 import type { Email } from "@/lib/email-layout";
+import type { OrderStatus } from "@/generated/prisma/client";
 import { getOrderEmailData, type OrderEmailData } from "@/lib/order-email";
 import {
   customerOrderPaidEmail,
@@ -28,6 +30,25 @@ async function emailCustomer(orderId: string, template: (data: OrderEmailData) =
   if (data?.customer.email) {
     await sendEmail({ to: data.customer.email, ...template(data), replyTo: data.store.email });
   }
+}
+
+const CHANGED_ELSEWHERE = "This order was just updated. Refresh the page and try again.";
+
+/**
+ * Ends an order and puts its stock back, but only if its status is still what was read: a
+ * double click, a second staff member or the expiry sweep may have ended it already, and
+ * restoring stock twice would let the store sell items it doesn't have.
+ */
+async function endOrderRestoringStock(
+  order: { id: string; status: OrderStatus; items: { productId: string | null; variantId: string | null; quantity: number }[] },
+  status: "CANCELLED" | "REFUNDED"
+): Promise<boolean> {
+  return prisma.$transaction(async (tx) => {
+    const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data: { status } });
+    if (count === 0) return false;
+    await restoreStock(tx, order.items);
+    return true;
+  });
 }
 
 function revalidateOrder(orderId: string) {
@@ -91,19 +112,21 @@ export async function markOrderDelivered(orderId: string): Promise<ActionResult>
   return { ok: true };
 }
 
-/** Restores reserved stock, allowed any time before the order is delivered or already cancelled/refunded. */
+/** Restores reserved stock, allowed any time before the order is delivered or has already ended. */
 export async function cancelOrder(orderId: string): Promise<ActionResult> {
   const store = await getCurrentStore();
   const order = await loadOwnedOrder(orderId, store.id);
   if (!order) return { ok: false, error: "Order not found." };
-  if (order.status === "DELIVERED" || order.status === "CANCELLED" || order.status === "REFUNDED") {
+  if (order.status === "DELIVERED" || order.status === "CANCELLED" || order.status === "REFUNDED" || order.status === "EXPIRED") {
     return { ok: false, error: `Cannot cancel an order that is already ${order.status.toLowerCase()}.` };
   }
 
-  await prisma.$transaction(async (tx) => {
-    await restoreStock(tx, order.items);
-    await tx.order.update({ where: { id: order.id }, data: { status: "CANCELLED" } });
-  });
+  if (!(await endOrderRestoringStock(order, "CANCELLED"))) return { ok: false, error: CHANGED_ELSEWHERE };
+  // Close the order's pooled bank account so a late transfer is refused at the bank rather
+  // than arriving for an order that no longer exists.
+  if (order.status === "PENDING" && order.paystackDvaAccountId) {
+    await deactivateDedicatedVirtualAccount(order.paystackDvaAccountId);
+  }
   await emailCustomer(order.id, customerOrderCancelledEmail);
   revalidateOrder(orderId);
   return { ok: true };
@@ -114,14 +137,11 @@ export async function refundOrder(orderId: string): Promise<ActionResult> {
   const store = await getCurrentStore();
   const order = await loadOwnedOrder(orderId, store.id);
   if (!order) return { ok: false, error: "Order not found." };
-  if (order.status === "PENDING" || order.status === "CANCELLED" || order.status === "REFUNDED") {
+  if (order.status === "PENDING" || order.status === "CANCELLED" || order.status === "REFUNDED" || order.status === "EXPIRED") {
     return { ok: false, error: `Cannot refund an order that is ${order.status.toLowerCase()}.` };
   }
 
-  await prisma.$transaction(async (tx) => {
-    await restoreStock(tx, order.items);
-    await tx.order.update({ where: { id: order.id }, data: { status: "REFUNDED" } });
-  });
+  if (!(await endOrderRestoringStock(order, "REFUNDED"))) return { ok: false, error: CHANGED_ELSEWHERE };
   await emailCustomer(order.id, customerOrderRefundedEmail);
   revalidateOrder(orderId);
   return { ok: true };

@@ -132,10 +132,17 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
     return true;
   }
 
-  await prisma.order.update({
-    where: { id: order.id },
+  // Conditional, because the seller may have cancelled it (or the expiry sweep expired it)
+  // since it was read, and its stock is back on sale. The money then has no order to pay for:
+  // it stays in the platform balance, uncredited, for support to refund.
+  const { count } = await prisma.order.updateMany({
+    where: { id: order.id, status: "PENDING" },
     data: { status: "PAID", paidAt: new Date(), paystackReference: reference },
   });
+  if (count === 0) {
+    console.error(`Paystack webhook: ${reference} paid order ${order.orderNumber} after it stopped being pending; refund the customer`);
+    return true;
+  }
 
   const creditResult = await creditStoreLedger({ storeId: order.storeId, orderId: order.id, amount: verified.amount, reference });
   if (!creditResult.ok) console.error(`Paystack webhook: failed to credit ledger for order ${order.id}: ${creditResult.error}`);
