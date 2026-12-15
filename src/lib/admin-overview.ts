@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { isSubscriptionEntitled } from "@/lib/plan-limits";
+import { FREE_PLAN_SLUG, isSubscriptionEntitled } from "@/lib/plan-limits";
 
 const LAGOS_OFFSET_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -24,8 +24,8 @@ function mergeFree(
   planCounts: Map<string, number>,
   unentitledCount: number
 ) {
-  const freePlan = plans.find((plan) => plan.slug === "free");
-  const free = { id: freePlan?.id ?? "free", name: "Free", count: unentitledCount + (freePlan ? (planCounts.get(freePlan.id) ?? 0) : 0) };
+  const freePlan = plans.find((plan) => plan.slug === FREE_PLAN_SLUG);
+  const free = { id: freePlan?.id ?? FREE_PLAN_SLUG, name: "Free", count: unentitledCount + (freePlan ? (planCounts.get(freePlan.id) ?? 0) : 0) };
   const paid = plans
     .filter((plan) => plan !== freePlan)
     .map((plan) => ({ id: plan.id, name: plan.name, count: planCounts.get(plan.id) ?? 0 }));
@@ -94,7 +94,7 @@ export async function getPlatformOverview() {
     owedToSellers += Number(store.ledgerBalance);
     if (store.subscription && isSubscriptionEntitled(store.subscription)) {
       planCounts.set(store.subscription.planId, (planCounts.get(store.subscription.planId) ?? 0) + 1);
-      planNameByStore.set(store.id, store.subscription.plan.slug === "free" ? "Free" : store.subscription.plan.name);
+      planNameByStore.set(store.id, store.subscription.plan.slug === FREE_PLAN_SLUG ? "Free" : store.subscription.plan.name);
     } else {
       unentitledCount++;
     }

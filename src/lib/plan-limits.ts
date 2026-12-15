@@ -6,6 +6,12 @@ import type { Plan, Subscription } from "@/generated/prisma/client";
 // this rather than needing a "Free" row in the Plan table.
 export const FREE_PRODUCT_LIMIT = 10;
 
+/**
+ * Slug of the ₦0 Plan row. Every store is on Free unless it's entitled to a paid plan; nobody
+ * subscribes to it (Paystack can't bill ₦0), it exists so Free shows up in the plan list.
+ */
+export const FREE_PLAN_SLUG = "free";
+
 type SubscriptionWithPlan = (Subscription & { plan: Plan }) | null;
 
 /** Whether a store currently has paid-plan access (vs. having lapsed back to Free). */

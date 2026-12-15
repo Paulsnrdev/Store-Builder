@@ -50,6 +50,9 @@ export async function subscribeToPlan(planSlug: string, cycle: Cycle): Promise<S
 
   const plan = await prisma.plan.findUnique({ where: { slug: planSlug } });
   if (!plan || !plan.isActive) return { ok: false, error: "That plan isn't available right now." };
+  if (Number(plan.monthlyPrice) <= 0) {
+    return { ok: false, error: "Every store is already on the Free plan. There's nothing to subscribe to." };
+  }
 
   const planCodeResult = await getOrCreatePaystackPlanCode(plan, cycle);
   if (!planCodeResult.ok) return planCodeResult;

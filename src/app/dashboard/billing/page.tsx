@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { PlanPicker } from "@/components/dashboard/plan-picker";
 import { CancelSubscriptionButton } from "@/components/dashboard/cancel-subscription-button";
 import { SubscriptionStatusPoller } from "@/components/dashboard/subscription-status-poller";
-import { isSubscriptionEntitled, FREE_PRODUCT_LIMIT } from "@/lib/plan-limits";
+import { isSubscriptionEntitled, FREE_PRODUCT_LIMIT, FREE_PLAN_SLUG } from "@/lib/plan-limits";
 import { CYCLE_LABEL } from "@/lib/billing-cycles";
 import { formatDate } from "@/lib/format";
 
@@ -63,7 +63,8 @@ export default async function BillingPage({ searchParams }: { searchParams: Prom
               monthlyPrice: Number(p.monthlyPrice),
               productLimit: p.productLimit,
             }))}
-            currentPlanSlug={entitled ? subscription!.plan.slug : null}
+            // Every store is on Free unless it's entitled to a paid plan, with or without a subscription row.
+            currentPlanSlug={entitled ? subscription!.plan.slug : FREE_PLAN_SLUG}
           />
         </div>
       </div>

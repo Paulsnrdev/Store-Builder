@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { setupReminderEmail } from "@/lib/email-templates";
 import { APP_URL } from "@/lib/email-layout";
+import { hasPaymentMethod } from "@/lib/store-setup";
 import type { Prisma } from "@/generated/prisma/client";
 
 // "Finish setting up your store" emails for stores that haven't gone live.
@@ -100,7 +101,7 @@ export async function sendDueSetupReminders(now = new Date()): Promise<{ sent: n
         progress: {
           emailVerified: Boolean(store.user.emailVerified),
           hasProducts: store._count.products > 0,
-          hasPayments: Boolean((store.bankName && store.bankAccountNumber) || store.paystackPublicKey),
+          hasPayments: hasPaymentMethod(store),
         },
         stopUrl: `${APP_URL}/reminders/stop?${stopQuery(store.id)}`,
       }),

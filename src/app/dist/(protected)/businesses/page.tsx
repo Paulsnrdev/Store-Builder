@@ -2,6 +2,16 @@ import Link from "next/link";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { FilterSelect } from "@/components/dashboard/filter-select";
+import { FREE_PLAN_SLUG, isSubscriptionEntitled } from "@/lib/plan-limits";
+
+type StoreSubscription = Prisma.SubscriptionGetPayload<{ include: { plan: true } }> | null;
+
+/** The plan the store is actually on, which is Free whenever it isn't entitled to a paid one. */
+function planLabel(subscription: StoreSubscription): string {
+  if (!subscription || subscription.plan.slug === FREE_PLAN_SLUG) return "Free";
+  if (isSubscriptionEntitled(subscription)) return `${subscription.plan.name} (${subscription.interval.toLowerCase()})`;
+  return `Free (${subscription.plan.name} lapsed)`;
+}
 
 export default async function AdminBusinessesPage({
   searchParams,
@@ -82,13 +92,7 @@ export default async function AdminBusinessesPage({
                   <div>{store.user.name}</div>
                   <div className="text-xs text-stone-400">{store.user.email}</div>
                 </td>
-                <td className="px-4 py-3 text-stone-500">
-                  {store.subscription ? (
-                    `${store.subscription.plan.name} (${store.subscription.interval.toLowerCase()})`
-                  ) : (
-                    <span className="text-stone-400">No plan</span>
-                  )}
-                </td>
+                <td className="px-4 py-3 text-stone-500">{planLabel(store.subscription)}</td>
                 <td className="px-4 py-3">
                   {store.isSuspended ? (
                     <span className="rounded-full bg-red-100 px-2 py-1 text-xs font-medium text-red-700">Suspended</span>

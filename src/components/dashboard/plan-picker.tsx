@@ -66,6 +66,9 @@ export function PlanPicker({ plans, currentPlanSlug }: { plans: PlanOption[]; cu
                   <Button variant="secondary" size="sm" disabled className="w-full">
                     Current plan
                   </Button>
+                ) : plan.monthlyPrice === 0 ? (
+                  // Free isn't something you subscribe to: it's where a store sits when it has no paid plan.
+                  <p className="py-1.5 text-center text-xs text-stone-500">Your store moves here if you cancel your plan.</p>
                 ) : (
                   <Button
                     size="sm"

@@ -2,6 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@/lib/email";
 import { sellerSubscriptionExpiredEmail } from "@/lib/email-templates";
+import { FREE_PLAN_SLUG } from "@/lib/plan-limits";
 
 // A Paystack-billed plan renews when Paystack charges the card, which can land some hours after
 // currentPeriodEnd. Waiting this long before calling it lapsed avoids telling a paying seller
@@ -12,18 +13,12 @@ export const RENEWAL_GRACE_MS = 48 * 60 * 60 * 1000;
 // Resend's default rate limit is 2 requests a second.
 const SEND_PAUSE_MS = 600;
 
-/**
- * Marks ACTIVE/TRIALING subscriptions whose paid period ended without a renewal as PAST_DUE and
- * emails the seller once. Paystack's own failure event covers declined cards; this catches
- * everything that never produces one (card removed, charge never attempted, event lost,
- * admin-granted period over). Safe to run repeatedly: a subscription is only claimed once.
- */
 /** Paid subscriptions still marked live whose period is over (past the renewal grace, if Paystack bills them). */
 export function lapsedSubscriptionsWhere(now: Date): Prisma.SubscriptionWhereInput {
   return {
     status: { in: ["ACTIVE", "TRIALING"] },
     // A Free plan row ending changes nothing for the store; don't tell them it "ended".
-    plan: { slug: { not: "free" } },
+    plan: { slug: { not: FREE_PLAN_SLUG } },
     OR: [
       { paystackCustomerCode: null, currentPeriodEnd: { lt: now } },
       { paystackCustomerCode: { not: null }, currentPeriodEnd: { lt: new Date(now.getTime() - RENEWAL_GRACE_MS) } },
@@ -31,6 +26,12 @@ export function lapsedSubscriptionsWhere(now: Date): Prisma.SubscriptionWhereInp
   };
 }
 
+/**
+ * Marks ACTIVE/TRIALING subscriptions whose paid period ended without a renewal as PAST_DUE and
+ * emails the seller once. Paystack's own failure event covers declined cards; this catches
+ * everything that never produces one (card removed, charge never attempted, event lost,
+ * admin-granted period over). Safe to run repeatedly: a subscription is only claimed once.
+ */
 export async function expireLapsedSubscriptions(now = new Date()): Promise<{ expired: number; emailed: number }> {
   const due = await prisma.subscription.findMany({ where: lapsedSubscriptionsWhere(now), include: { plan: true, store: true } });
 

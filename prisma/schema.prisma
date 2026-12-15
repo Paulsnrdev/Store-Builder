@@ -135,6 +135,8 @@ model Store {
   setupRemindersSent      Int       @default(0)
   lastSetupReminderAt     DateTime?
   setupRemindersOff       Boolean   @default(false)
+  // When the owner clicked "Clear notice" on the dashboard's setup checklist. Null = still shown.
+  setupNoticeDismissedAt  DateTime?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ShoppingBag, TrendingUp, Clock, Plus, ArrowUpRight, ArrowRight, CheckCircle2 } from "lucide-react";
+import { ShoppingBag, TrendingUp, Clock, Plus, ArrowUpRight } from "lucide-react";
 import type { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getCurrentStore } from "@/lib/store";
+import { getCurrentStore, requireSession } from "@/lib/store";
+import { hasPaymentMethod, setupSteps } from "@/lib/store-setup";
+import { SetupNotice } from "@/components/dashboard/setup-notice";
 import { getStockStatus } from "@/lib/inventory-status";
 import { orderStatusLabel, orderStatusClass } from "@/lib/order-status-display";
 import { RevenueChart } from "@/components/dashboard/revenue-chart";
@@ -18,6 +20,7 @@ function dayKey(d: Date) {
 }
 
 export default async function DashboardHomePage() {
+  const session = await requireSession();
   const store = await getCurrentStore();
 
   const now = new Date();
@@ -79,11 +82,22 @@ export default async function DashboardHomePage() {
   });
 
   const revenueLast30Days = chartData.reduce((sum, d) => sum + d.amount, 0);
-  const setupSteps = [
-    { done: products.length > 0, label: "Add your first product", href: "/dashboard/products/new" },
-    { done: store.isPublished, label: "Publish your store", href: "/dashboard/settings" },
-  ];
-  const setupComplete = setupSteps.every((s) => s.done);
+
+  // Owner only: the steps are the owner's to do (their email, their bank details), and clearing
+  // the notice hides it for the whole store.
+  const isOwner = store.userId === session.user.id;
+  const owner =
+    isOwner && !store.setupNoticeDismissedAt
+      ? await prisma.user.findUnique({ where: { id: session.user.id }, select: { emailVerified: true } })
+      : null;
+  const steps = owner
+    ? setupSteps({
+        emailVerified: Boolean(owner.emailVerified),
+        hasProducts: products.length > 0,
+        hasPayments: hasPaymentMethod(store),
+        isPublished: store.isPublished,
+      })
+    : null;
 
   return (
     <div>
@@ -104,32 +118,7 @@ export default async function DashboardHomePage() {
         }
       />
 
-      {!setupComplete && (
-        <Card className="mt-6 border-brand-200 bg-brand-50/50">
-          <h2 className="font-display text-lg font-semibold tracking-tight text-ink">Get your store ready to sell</h2>
-          <p className="mt-1 text-sm text-stone-600">Finish these steps and your store link is ready to share.</p>
-          <ol className="mt-4 grid gap-2 sm:grid-cols-2">
-            {setupSteps.map((step, i) => (
-              <li key={step.label}>
-                <Link
-                  href={step.href}
-                  className="flex items-center gap-3 rounded-lg bg-white px-4 py-3 text-sm ring-1 ring-line transition-colors hover:ring-brand-300"
-                >
-                  {step.done ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-brand-600" />
-                  ) : (
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold text-stone-500 ring-1 ring-stone-300">
-                      {i + 1}
-                    </span>
-                  )}
-                  <span className={step.done ? "text-stone-500 line-through" : "font-medium text-ink"}>{step.label}</span>
-                  {!step.done && <ArrowRight className="ml-auto h-4 w-4 text-stone-400" />}
-                </Link>
-              </li>
-            ))}
-          </ol>
-        </Card>
-      )}
+      {steps && <SetupNotice steps={steps} storeSlug={store.slug} />}
 
       <div className="mt-6 grid grid-cols-1 gap-3 lg:grid-cols-3 lg:gap-4">
         <StatTile icon={ShoppingBag} tone="accent" label="Today's orders" value={todayOrdersCount.toString()} />
