@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { withSentryConfig } from "@sentry/nextjs/config";
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -18,4 +19,11 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Org, project and token come from SENTRY_ORG, SENTRY_PROJECT and SENTRY_AUTH_TOKEN. Without the
+// token the build still works; Sentry just shows minified stack traces.
+export default withSentryConfig(nextConfig, {
+  silent: !process.env.CI,
+  widenClientFileUpload: true,
+  // Errors only, so drop the SDK's tracing and debug-logging code from every page's JavaScript.
+  bundleSizeOptimizations: { excludeTracing: true, excludeDebugStatements: true },
+});
