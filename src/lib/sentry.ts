@@ -1,7 +1,12 @@
 import type { ErrorEvent } from "@sentry/nextjs";
 
-// Logged as errors but expected: Auth.js logs every wrong password this way.
-const EXPECTED_ERRORS = [/CredentialsSignin/];
+// Logged as errors but not failures, and console.error is reported (see sentry.server.config.ts):
+const EXPECTED_ERRORS = [
+  // Auth.js logs every wrong password.
+  /CredentialsSignin/,
+  // Node prints its own warnings to stderr, e.g. "(node:8) ExperimentalWarning: vm.USE_MAIN_CONTEXT..."
+  /\(node:\d+\) \w*Warning:/,
+];
 
 function isExpected(event: ErrorEvent): boolean {
   const texts = [event.message, ...(event.exception?.values ?? []).map((value) => `${value.type}: ${value.value}`)];
