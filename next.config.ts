@@ -26,4 +26,6 @@ export default withSentryConfig(nextConfig, {
   widenClientFileUpload: true,
   // Errors only, so drop the SDK's tracing and debug-logging code from every page's JavaScript.
   bundleSizeOptimizations: { excludeTracing: true, excludeDebugStatements: true },
+  // onRouterTransitionStart only feeds tracing, which is excluded above, so its build warning is noise.
+  suppressOnRouterTransitionStartWarning: true,
 });
