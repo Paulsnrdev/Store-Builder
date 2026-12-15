@@ -27,14 +27,12 @@ const PAYMENT_OPTIONS = [
 export function CheckoutForm({
   storeId,
   storeSlug,
-  storeName,
   zones,
   allowCardPayments,
   paystackPublicKey,
 }: {
   storeId: string;
   storeSlug: string;
-  storeName: string;
   zones: Zone[];
   allowCardPayments: boolean;
   paystackPublicKey: string | null;

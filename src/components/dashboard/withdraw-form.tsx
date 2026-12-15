@@ -17,9 +17,11 @@ export function WithdrawForm({ balance }: { balance: number }) {
   const pollRef = useRef<{ timer: ReturnType<typeof setTimeout> | null; stop: boolean }>({ timer: null, stop: false });
 
   useEffect(() => {
+    // The ref holds one object for the component's lifetime, so capturing it here is safe.
+    const poll = pollRef.current;
     return () => {
-      pollRef.current.stop = true;
-      if (pollRef.current.timer) clearTimeout(pollRef.current.timer);
+      poll.stop = true;
+      if (poll.timer) clearTimeout(poll.timer);
     };
   }, []);
 
