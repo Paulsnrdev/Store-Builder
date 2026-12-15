@@ -377,18 +377,35 @@ export function sellerOrderPendingEmail(data: OrderEmailData) {
 /** Paid by card or pooled bank transfer: the seller's first notice of this order. */
 export function sellerOrderPaidEmail(data: OrderEmailData) {
   const amount = money(data, data.total);
+  // Card payments go to the seller's own Paystack account and are confirmed by the buyer's
+  // browser (see confirmPaystackPayment), so StoreHike can't vouch for them: the seller checks.
+  const byCard = data.paymentMethod === "PAYSTACK";
   return sellerOrderEmail(data, {
     subject: `New paid order ${data.orderNumber}: ${amount} | ${data.store.name}`,
-    preheader: `${data.customer.name} paid ${amount} for ${itemCount(data)}.`,
+    preheader: byCard
+      ? `${data.customer.name} reported a card payment of ${amount}. Check it in Paystack before you ship.`
+      : `${data.customer.name} paid ${amount} for ${itemCount(data)}.`,
     intro: [
       pill("Paid", "success"),
       heading("You've made a sale"),
-      amountHighlight("Payment received", amount, `${itemCount(data)} · ${data.orderNumber} · ${paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod}`),
+      amountHighlight(
+        byCard ? "Card payment reported" : "Payment received",
+        amount,
+        `${itemCount(data)} · ${data.orderNumber} · ${paymentMethodLabel[data.paymentMethod] ?? data.paymentMethod}`
+      ),
     ],
-    next: callout({
-      title: "What to do next",
-      body: ["Pack the order and mark it as processing, so your customer knows it's being prepared."],
-    }),
+    next: byCard
+      ? callout({
+          tone: "warning",
+          title: "Check the payment before you ship",
+          body: [
+            inline`Card payments go straight to your own Paystack account, so StoreHike can't confirm them for you. In your Paystack dashboard, find a successful payment of ${strong(amount)} with reference ${strong(data.orderNumber)}, then pack the order and mark it as processing.`,
+          ],
+        })
+      : callout({
+          title: "What to do next",
+          body: ["Pack the order and mark it as processing, so your customer knows it's being prepared."],
+        }),
   });
 }
 

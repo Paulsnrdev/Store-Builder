@@ -125,7 +125,8 @@ export const emailPreviews: EmailPreview[] = [
   // Seller
   { id: "seller-order-pending", group: "Seller", label: "New order: awaiting payment", render: () => t.sellerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "BANK_TRANSFER", customerNote: "Gift wrap please!" }) },
   { id: "seller-order-pending-cod", group: "Seller", label: "New order: cash on delivery", render: () => t.sellerOrderPendingEmail({ ...order, status: "PENDING", paymentMethod: "CASH_ON_DELIVERY" }) },
-  { id: "seller-order-paid", group: "Seller", label: "New paid order", render: () => t.sellerOrderPaidEmail(order) },
+  { id: "seller-order-paid", group: "Seller", label: "New paid order: card", render: () => t.sellerOrderPaidEmail(order) },
+  { id: "seller-order-paid-transfer", group: "Seller", label: "New paid order: bank transfer", render: () => t.sellerOrderPaidEmail({ ...order, paymentMethod: "BANK_TRANSFER" }) },
   { id: "seller-order-paid-edge", group: "Seller", label: "New paid order: edge cases", render: () => t.sellerOrderPaidEmail(edgeCaseOrder) },
 
   // Account

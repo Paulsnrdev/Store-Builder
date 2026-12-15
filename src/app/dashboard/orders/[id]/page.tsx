@@ -81,6 +81,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           <h2 className="text-sm font-semibold text-stone-900">Payment</h2>
           <p className="mt-2 text-sm text-stone-700">{paymentMethodLabel[order.paymentMethod]}</p>
           {order.paystackReference && <p className="text-xs text-stone-400">Ref: {order.paystackReference}</p>}
+          {/* Card payments are reported by the buyer's browser (confirmPaystackPayment), not verified by us. */}
+          {order.paymentMethod === "PAYSTACK" && (order.status === "PAID" || order.status === "PROCESSING") && (
+            <p className="mt-3 rounded-md bg-amber-50 p-3 text-xs text-amber-800">
+              Before you ship, check your Paystack dashboard for a successful payment of ₦{Number(order.total).toLocaleString()}{" "}
+              with reference {order.orderNumber}. Card payments go straight to your Paystack account, so StoreHike can&apos;t
+              confirm them for you.
+            </p>
+          )}
           {order.trackingNote && (
             <>
               <h2 className="mt-3 text-sm font-semibold text-stone-900">Tracking note</h2>

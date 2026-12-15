@@ -199,6 +199,21 @@ describe("scheduled job alert", () => {
   });
 });
 
+describe("seller paid email", () => {
+  it("asks the seller to check card payments in Paystack, by amount and order number", () => {
+    const email = sellerOrderPaidEmail({ ...order, paymentMethod: "PAYSTACK" });
+    expect(email.text).toContain("Check the payment before you ship");
+    expect(email.text).toContain(order.orderNumber);
+    expect(email.text).toContain("Card payment reported");
+  });
+
+  it("doesn't warn when the buyer's browser didn't report the payment", () => {
+    const email = sellerOrderPaidEmail({ ...order, paymentMethod: "BANK_TRANSFER" });
+    expect(email.text).not.toContain("Check the payment before you ship");
+    expect(email.text).toContain("Payment received");
+  });
+});
+
 describe("refund email", () => {
   it("doesn't promise when the money arrives, since the store refunds it directly", () => {
     const email = customerOrderRefundedEmail(order);
