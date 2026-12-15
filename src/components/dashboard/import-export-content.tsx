@@ -38,7 +38,7 @@ export function ImportExportContent({ canExportCsv }: { canExportCsv: boolean })
         <p className="mt-1 text-sm text-stone-500">
           Upload a CSV with columns: name, slug, description, category, price, compareAtPrice, costPrice, sku,
           trackInventory, stockQuantity, isActive, isFeatured. Matching products (by slug) are updated; others are
-          created.
+          created, up to your plan&apos;s product limit. Up to 1,000 rows or 2 MB per file.
         </p>
         <form action={formAction} className="mt-3 space-y-3">
           <input type="file" name="file" accept=".csv" required className="text-sm" />
