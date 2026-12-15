@@ -41,7 +41,17 @@ type Initial = {
 
 const initialState: SettingsFormState = {};
 
-export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { initial: Initial; banks: Bank[]; canCustomizeTheme?: boolean }) {
+export function SettingsForm({
+  initial,
+  banks,
+  canCustomizeTheme = true,
+  canEditPayments = true,
+}: {
+  initial: Initial;
+  banks: Bank[];
+  canCustomizeTheme?: boolean;
+  canEditPayments?: boolean;
+}) {
   const [state, formAction, pending] = useActionState(updateStoreSettings, initialState);
   const [logoUrl, setLogoUrl] = useState(initial.logoUrl);
   const [bannerUrl, setBannerUrl] = useState(initial.bannerUrl);
@@ -182,15 +192,17 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
 
       <fieldset className="rounded-md border border-stone-200 p-4">
         <legend className="px-1 text-sm font-medium text-stone-700">Bank transfer details</legend>
-        <p className="mb-3 text-xs text-stone-400">Shown to customers who pay by bank transfer.</p>
+        <p className="mb-3 text-xs text-stone-400">
+          Shown to customers who pay by bank transfer.
+          {!canEditPayments && " Only the store owner can change bank and Paystack details."}
+        </p>
         <div className="space-y-3">
           <input type="hidden" name="bankName" value={bankName} />
           <input type="hidden" name="bankCode" value={bankCode} />
-          <input type="hidden" name="bankAccountName" value={bankAccountName} />
-          <input type="hidden" name="bankAccountVerified" value={bankVerified ? "true" : "false"} />
 
           <Select
             value={bankCode}
+            disabled={!canEditPayments}
             onChange={(e) => {
               setBankCode(e.target.value);
               setBankVerified(false);
@@ -207,6 +219,7 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
           <Input
             name="bankAccountNumber"
             value={bankAccountNumber}
+            readOnly={!canEditPayments}
             onChange={(e) => {
               setBankAccountNumber(e.target.value);
               setBankVerified(false);
@@ -214,9 +227,11 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
             placeholder="Account number"
           />
 
-          <Button type="button" variant="secondary" size="sm" onClick={handleVerifyBank} disabled={verifying || !bankCode || !bankAccountNumber}>
-            {verifying ? "Verifying..." : "Verify account"}
-          </Button>
+          {canEditPayments && (
+            <Button type="button" variant="secondary" size="sm" onClick={handleVerifyBank} disabled={verifying || !bankCode || !bankAccountNumber}>
+              {verifying ? "Verifying..." : "Verify account"}
+            </Button>
+          )}
 
           {bankVerifyError && <p className="text-xs font-medium text-red-600">{bankVerifyError}</p>}
           {bankVerified && bankAccountName && (
@@ -230,7 +245,12 @@ export function SettingsForm({ initial, banks, canCustomizeTheme = true }: { ini
         <p className="mb-1 text-xs text-stone-400">
           From your Paystack dashboard → Settings → API Keys &amp; Webhooks. Buyers pay you directly. StoreHike never touches your funds.
         </p>
-        <Input name="paystackPublicKey" defaultValue={initial.paystackPublicKey ?? ""} placeholder="pk_live_xxxxxxxx" />
+        <Input
+          name="paystackPublicKey"
+          defaultValue={initial.paystackPublicKey ?? ""}
+          readOnly={!canEditPayments}
+          placeholder="pk_live_xxxxxxxx"
+        />
       </div>
 
       {state.error && <p className="text-sm text-red-600">{state.error}</p>}

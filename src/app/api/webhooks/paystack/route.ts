@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { verifyWebhookSignature, verifyTransaction, deactivateDedicatedVirtualAccount, PAYSTACK_TX_PREFIX } from "@/lib/paystack";
 import { creditStoreLedger, resolveWithdrawal } from "@/lib/ledger";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, supportInbox } from "@/lib/email";
 import {
+  underpaidOrderEmail,
   sellerSubscriptionActiveEmail,
   sellerSubscriptionPastDueEmail,
   sellerWithdrawalCompletedEmail,
@@ -115,11 +116,21 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
   const { code: customerCode } = chargeCustomer(data);
   if (!customerCode) return false;
 
-  const order = await prisma.order.findFirst({ where: { paystackDvaCustomerCode: customerCode, status: "PENDING" } });
+  const order = await prisma.order.findFirst({
+    where: { paystackDvaCustomerCode: customerCode, status: "PENDING" },
+    include: { store: { select: { name: true, currency: true } }, customer: { select: { name: true, phone: true } } },
+  });
   if (!order) return false;
 
   const verified = await verifyTransaction(reference);
   if (!verified || verified.status !== "success") return true;
+
+  // The account takes any amount, so a short transfer must not count as payment: the seller
+  // would be told to ship an order that wasn't paid for.
+  if (verified.amount < Number(order.total)) {
+    await alertUnderpaidOrder(order, verified.amount, reference);
+    return true;
+  }
 
   await prisma.order.update({
     where: { id: order.id },
@@ -134,6 +145,35 @@ async function handleDedicatedAccountCharge(data: Record<string, unknown>, refer
   await sendOrderPaidEmails(order.id);
 
   return true;
+}
+
+async function alertUnderpaidOrder(
+  order: {
+    orderNumber: string;
+    total: { toString(): string };
+    store: { name: string; currency: string };
+    customer: { name: string; phone: string } | null;
+  },
+  received: number,
+  reference: string
+): Promise<void> {
+  console.error(`Paystack webhook: order ${order.orderNumber} underpaid (${received} of ${order.total}), reference ${reference}`);
+  const to = supportInbox();
+  if (to.length === 0) return;
+  await sendEmail({
+    to,
+    ...underpaidOrderEmail({
+      storeName: order.store.name,
+      orderNumber: order.orderNumber,
+      customerName: order.customer?.name ?? "Unknown",
+      customerPhone: order.customer?.phone ?? "no phone",
+      expected: Number(order.total),
+      received,
+      currency: order.store.currency,
+      reference,
+      receivedAt: new Date(),
+    }),
+  });
 }
 
 function chargeCustomer(data: Record<string, unknown>): { code: string | undefined; email: string | undefined } {
@@ -178,6 +218,13 @@ async function handleNewSubscriptionCharge(data: Record<string, unknown>, refere
 
   const plan = await prisma.plan.findUnique({ where: { slug: planSlug } });
   if (!plan) return;
+
+  // subscribeToPlan charges exactly this amount; anything less wasn't started by us.
+  const expectedAmount = cycleAmount(Number(plan.monthlyPrice), cycle);
+  if (verified.amount < expectedAmount) {
+    console.error(`Paystack webhook: plan charge ${reference} paid ${verified.amount}, expected ${expectedAmount}`);
+    return;
+  }
 
   const subscription = await prisma.subscription.upsert({
     where: { storeId },

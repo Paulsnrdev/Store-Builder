@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireStoreOwner } from "@/lib/store";
 import { createTransferRecipient, initiateTransfer } from "@/lib/paystack";
+import { resolveWithdrawal } from "@/lib/ledger";
 import type { Store } from "@/generated/prisma/client";
 
 type WithdrawResult = { ok: true; reference: string; status: "COMPLETED" | "PENDING" } | { ok: false; error: string };
@@ -28,61 +29,63 @@ async function getOrCreateTransferRecipient(store: Store): Promise<{ ok: true; r
 }
 
 /**
- * Sends a seller's requested amount to their verified bank account via Paystack Transfers,
- * then records the debit against their ledger. The transfer call happens BEFORE any DB write
- *, if Paystack rejects it, nothing changes here, so a seller can just retry rather than being
- * left with a stuck reservation. The ledger entry starts COMPLETED if Paystack confirms
- * immediately, or PENDING if settlement is still in progress (see the webhook handler for how
- * PENDING gets resolved to COMPLETED/FAILED).
+ * Sends a seller's requested amount to their verified bank account via Paystack Transfers.
+ * The balance is reserved first, with a conditional decrement, so two requests at once can't
+ * both pass the balance check and send money twice from the platform's pooled Paystack
+ * balance. The reservation is a PENDING ledger entry that the transfer then settles: credited
+ * back if Paystack refuses, otherwise left for the transfer webhook (see resolveWithdrawal).
  */
-export async function requestWithdrawal(amount: number): Promise<WithdrawResult> {
+export async function requestWithdrawal(requested: number): Promise<WithdrawResult> {
   const store = await requireStoreOwner();
 
+  const amount = Math.round(requested * 100) / 100;
   if (!Number.isFinite(amount) || amount <= 0) {
     return { ok: false, error: "Enter an amount greater than zero." };
-  }
-  if (Number(store.ledgerBalance) < amount) {
-    return { ok: false, error: "Withdrawal amount exceeds your available balance." };
   }
 
   const recipient = await getOrCreateTransferRecipient(store);
   if (!recipient.ok) return recipient;
 
   const reference = `WD-${crypto.randomUUID()}`;
-  const transfer = await initiateTransfer({
-    amount,
-    recipientCode: recipient.recipientCode,
-    reason: `${store.name} withdrawal`,
-    reference,
+  const reserved = await prisma.$transaction(async (tx) => {
+    const { count } = await tx.store.updateMany({
+      where: { id: store.id, ledgerBalance: { gte: amount } },
+      data: { ledgerBalance: { decrement: amount } },
+    });
+    if (count === 0) return false;
+    await tx.ledgerEntry.create({
+      data: { storeId: store.id, type: "DEBIT", reason: "WITHDRAWAL", status: "PENDING", amount, reference },
+    });
+    return true;
   });
-  if (!transfer.ok) return { ok: false, error: transfer.error };
+  if (!reserved) return { ok: false, error: "Withdrawal amount exceeds your available balance." };
 
-  const status = transfer.status === "success" ? "COMPLETED" : "PENDING";
-
+  let transfer;
   try {
-    await prisma.$transaction(async (tx) => {
-      const current = await tx.store.findUniqueOrThrow({ where: { id: store.id }, select: { ledgerBalance: true } });
-      if (Number(current.ledgerBalance) < amount) {
-        // The transfer already went out, this shouldn't be reachable since a store can only
-        // withdraw through this action, but if it ever is, the ledger entry still needs to
-        // exist (money really left), just flagged for manual reconciliation via the negative
-        // balance rather than silently dropped.
-        throw new Error("BALANCE_RACE");
-      }
-
-      await tx.ledgerEntry.create({
-        data: { storeId: store.id, type: "DEBIT", reason: "WITHDRAWAL", status, amount, reference },
-      });
-
-      await tx.store.update({ where: { id: store.id }, data: { ledgerBalance: { decrement: amount } } });
+    transfer = await initiateTransfer({
+      amount,
+      recipientCode: recipient.recipientCode,
+      reason: `${store.name} withdrawal`,
+      reference,
     });
   } catch (err) {
-    console.error("requestWithdrawal: transfer succeeded but recording the ledger entry failed", err);
-    return { ok: false, error: "Withdrawal was sent but couldn't be recorded. Contact support with reference " + reference };
+    // We can't tell whether Paystack created the transfer, so the reservation stays PENDING
+    // for the webhook to settle rather than being credited back and possibly paid twice.
+    console.error(`requestWithdrawal: no answer from Paystack for ${reference}`, err);
+    revalidatePath("/dashboard/balance");
+    return { ok: true, reference, status: "PENDING" };
   }
 
+  if (!transfer.ok) {
+    await resolveWithdrawal(reference, "failed");
+    revalidatePath("/dashboard/balance");
+    return { ok: false, error: transfer.error };
+  }
+
+  if (transfer.status === "success") await resolveWithdrawal(reference, "success");
+
   revalidatePath("/dashboard/balance");
-  return { ok: true, reference, status };
+  return { ok: true, reference, status: transfer.status === "success" ? "COMPLETED" : "PENDING" };
 }
 
 /**

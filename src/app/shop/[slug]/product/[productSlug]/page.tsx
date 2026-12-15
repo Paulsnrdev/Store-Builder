@@ -8,6 +8,7 @@ import { ProductOptions } from "@/components/storefront/product-options";
 import { ProductCard, type ProductCardData } from "@/components/storefront/product-card";
 import { isProductOutOfStock } from "@/lib/inventory-status";
 import { appUrl, jsonLd, stripHtml, truncate } from "@/lib/seo";
+import { cleanDescription } from "@/lib/product-description";
 
 // Safe to cache: checkout re-validates stock server-side at order creation regardless
 // of what this page displays, so a stale "in stock" for up to a minute can't oversell.
@@ -145,7 +146,7 @@ export default async function ProductPage({
           {product.description && (
             <div
               className="prose prose-sm mt-6 max-w-none text-gray-600"
-              dangerouslySetInnerHTML={{ __html: product.description }}
+              dangerouslySetInnerHTML={{ __html: cleanDescription(product.description) ?? "" }}
             />
           )}
         </div>

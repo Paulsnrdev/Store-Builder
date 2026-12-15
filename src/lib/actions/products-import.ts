@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentStore } from "@/lib/store";
 import { parseCsv } from "@/lib/csv";
 import { slugify } from "@/lib/slugify";
+import { cleanDescription } from "@/lib/product-description";
 
 export type ImportResult = { created: number; updated: number; errors: string[] };
 
@@ -66,7 +67,7 @@ export async function importProductsCsv(_prev: ImportResult | null, formData: Fo
     const slug = row.slug?.trim() || slugify(name);
     const data = {
       name,
-      description: row.description?.trim() || null,
+      description: cleanDescription(row.description),
       categoryId,
       price,
       compareAtPrice: row.compareAtPrice ? Number(row.compareAtPrice) : null,

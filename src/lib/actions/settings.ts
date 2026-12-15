@@ -31,8 +31,6 @@ const settingsSchema = z.object({
   bankName: z.string().nullable().optional(),
   bankCode: z.string().nullable().optional(),
   bankAccountNumber: z.string().nullable().optional(),
-  bankAccountName: z.string().nullable().optional(),
-  bankAccountVerified: z.coerce.boolean().default(false),
   paystackPublicKey: z.string().nullable().optional(),
   isPublished: z.coerce.boolean().default(false),
 });
@@ -63,8 +61,6 @@ export async function updateStoreSettings(_prev: SettingsFormState, formData: Fo
     bankName: formData.get("bankName") || null,
     bankCode: formData.get("bankCode") || null,
     bankAccountNumber: formData.get("bankAccountNumber") || null,
-    bankAccountName: formData.get("bankAccountName") || null,
-    bankAccountVerified: formData.get("bankAccountVerified") === "true",
     paystackPublicKey: formData.get("paystackPublicKey") || null,
     isPublished: formData.get("isPublished") === "on",
   });
@@ -83,15 +79,35 @@ export async function updateStoreSettings(_prev: SettingsFormState, formData: Fo
     };
   }
 
+  // Payout and payment details decide where money goes, so staff can't change them, and a
+  // new bank account is checked with Paystack here rather than trusting the form's word.
+  const bankDetailsChanged = data.bankAccountNumber !== store.bankAccountNumber || data.bankCode !== store.bankCode;
+  const paymentDetailsChanged = bankDetailsChanged || data.paystackPublicKey !== store.paystackPublicKey;
+  if (paymentDetailsChanged) {
+    const session = await auth();
+    if (session?.user?.id !== store.userId) {
+      return { error: "Only the store owner can change bank or Paystack details." };
+    }
+  }
+
+  let bank = { bankName: store.bankName, bankAccountName: store.bankAccountName, bankAccountVerified: store.bankAccountVerified };
+  if (bankDetailsChanged) {
+    const resolved =
+      data.bankAccountNumber && data.bankCode
+        ? await resolveBankAccount(data.bankAccountNumber, data.bankCode).catch(() => null)
+        : null;
+    // An account Paystack can't confirm is still saved for customers to pay into by hand, but
+    // stays unverified, so withdrawals and payout-branded transfer accounts won't use it.
+    bank = {
+      bankName: data.bankName ?? null,
+      bankAccountName: resolved?.ok ? resolved.accountName : null,
+      bankAccountVerified: !!resolved?.ok,
+    };
+  }
+
   // Font choice is a Basic+ feature (accent color stays available on every plan), silently
   // clamp rather than error, so a gated field doesn't block saving the rest of this form.
   const themeFont = hasFeature(store.subscription, "THEME_CUSTOMIZATION") ? data.themeFont : "sans";
-
-  // A previously-created Paystack subaccount (see getOrCreateStoreSubaccount in orders.ts) and
-  // Transfer Recipient (see getOrCreateTransferRecipient in actions/ledger.ts) are both tied
-  // to the bank details they were created with. If those changed, drop both so a withdrawal
-  // can't send real money to a bank account the seller no longer controls.
-  const bankDetailsChanged = data.bankAccountNumber !== store.bankAccountNumber || data.bankCode !== store.bankCode;
 
   await prisma.store.update({
     where: { id: store.id },
@@ -114,11 +130,12 @@ export async function updateStoreSettings(_prev: SettingsFormState, formData: Fo
       },
       announcementText: data.announcementText,
       announcementEnabled: data.announcementEnabled,
-      bankName: data.bankName,
+      ...bank,
       bankCode: data.bankCode,
       bankAccountNumber: data.bankAccountNumber,
-      bankAccountName: data.bankAccountName,
-      bankAccountVerified: data.bankAccountVerified,
+      // The Paystack subaccount (getOrCreateStoreSubaccount in orders.ts) and Transfer
+      // Recipient (getOrCreateTransferRecipient in actions/ledger.ts) were made for the old
+      // account, so drop both and let them be recreated for the new one.
       paystackSubaccountCode: bankDetailsChanged ? null : undefined,
       paystackTransferRecipientCode: bankDetailsChanged ? null : undefined,
       paystackPublicKey: data.paystackPublicKey,

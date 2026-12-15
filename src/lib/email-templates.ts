@@ -877,6 +877,52 @@ export function scheduledJobFailedEmail(data: {
 }
 
 /**
+ * To the team: a transfer into an order's pooled bank account came in short of the total.
+ * The order stays PENDING (and expires as usual), but the money sits in the platform's
+ * Paystack balance, so someone has to refund the customer or settle it with the seller.
+ */
+export function underpaidOrderEmail(data: {
+  storeName: string;
+  orderNumber: string;
+  customerName: string;
+  customerPhone: string;
+  expected: number;
+  received: number;
+  currency: string;
+  reference: string;
+  receivedAt: Date;
+}) {
+  const received = formatMoney(data.received, data.currency);
+  const expected = formatMoney(data.expected, data.currency);
+  return renderEmail({
+    subject: `[Alert] Underpaid order ${data.orderNumber} (${data.storeName})`,
+    preheader: `Received ${received} of ${expected}. The order was not marked paid.`,
+    header: platformHeader(),
+    body: [
+      pill("Underpaid", "danger"),
+      heading(`${data.orderNumber} was underpaid`),
+      paragraph(
+        "A bank transfer for this order came in short of the total, so it was not marked paid and the seller wasn't told to ship. The money is in the platform's Paystack balance."
+      ),
+      details([
+        ["Store", data.storeName],
+        ["Order", data.orderNumber],
+        ["Customer", `${data.customerName}, ${data.customerPhone}`],
+        ["Order total", expected],
+        ["Received", received],
+        ["Paystack reference", data.reference],
+        ["Received at", formatDateTime(data.receivedAt)],
+      ]),
+      paragraph(
+        "Refund the customer from the Paystack dashboard, or, if they pay the difference some other way, credit the seller by hand. Unless it's marked paid, the order expires as usual.",
+        { muted: true }
+      ),
+    ],
+    footer: platformFooter("your address is in SUPPORT_FORWARD_TO"),
+  });
+}
+
+/**
  * Auto-reply to whoever used the contact form. It deliberately repeats nothing
  * they typed, not even their name: the address is unverified, so echoing input
  * would let anyone send their own text to a stranger from our domain.

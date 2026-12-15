@@ -11,6 +11,7 @@ import {
   sellerWithdrawalFailedEmail,
   setupReminderEmail,
   supportForwardEmail,
+  underpaidOrderEmail,
   verifyEmailEmail,
   welcomeSellerEmail,
 } from "@/lib/email-templates";
@@ -194,6 +195,26 @@ describe("scheduled job alert", () => {
     expect(email.subject).toBe("[Alert] Scheduled job failed: expire-orders");
     expect(email.text).toContain("Result: HTTP 500");
     expect(email.html).not.toContain("<script>alert(1)</script>");
+  });
+});
+
+describe("underpaid order alert", () => {
+  it("shows both amounts and escapes the customer's name", () => {
+    const email = underpaidOrderEmail({
+      storeName: "Ada & Co",
+      orderNumber: "ORD-7KQ2MX",
+      customerName: "<b>Chidi</b>",
+      customerPhone: "08031234567",
+      expected: 48500,
+      received: 4850,
+      currency: "NGN",
+      reference: "T123456789",
+      receivedAt: new Date("2026-12-15T10:12:00Z"),
+    });
+    expect(email.subject).toBe("[Alert] Underpaid order ORD-7KQ2MX (Ada & Co)");
+    expect(email.text).toContain(formatMoney(48500));
+    expect(email.text).toContain(formatMoney(4850));
+    expect(email.html).not.toContain("<b>Chidi</b>");
   });
 });
 

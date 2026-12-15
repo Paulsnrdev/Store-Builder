@@ -8,6 +8,7 @@ import { getCurrentStore } from "@/lib/store";
 import { slugify } from "@/lib/slugify";
 import { getProductLimit } from "@/lib/plan-limits";
 import { hasFeature } from "@/lib/plan-features";
+import { cleanDescription } from "@/lib/product-description";
 
 const variantSchema = z.object({
   name: z.string().min(1),
@@ -114,7 +115,7 @@ export async function createProduct(_prev: ProductFormState, formData: FormData)
       categoryId: data.categoryId || null,
       name: data.name,
       slug,
-      description: data.description,
+      description: cleanDescription(data.description),
       price: data.price,
       compareAtPrice: data.compareAtPrice,
       costPrice: data.costPrice,
@@ -170,7 +171,7 @@ export async function updateProduct(id: string, _prev: ProductFormState, formDat
         categoryId: data.categoryId || null,
         name: data.name,
         slug,
-        description: data.description,
+        description: cleanDescription(data.description),
         price: data.price,
         compareAtPrice: data.compareAtPrice,
         costPrice: data.costPrice,
@@ -220,7 +221,7 @@ export async function duplicateProduct(id: string) {
       categoryId: original.categoryId,
       name: `${original.name} (copy)`,
       slug,
-      description: original.description,
+      description: cleanDescription(original.description),
       price: original.price,
       compareAtPrice: original.compareAtPrice,
       costPrice: original.costPrice,

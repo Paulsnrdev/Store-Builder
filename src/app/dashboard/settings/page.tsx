@@ -1,4 +1,4 @@
-import { getCurrentStore } from "@/lib/store";
+import { getCurrentStore, requireSession } from "@/lib/store";
 import { SettingsForm } from "@/components/dashboard/settings-form";
 import { ChangePasswordForm } from "@/components/dashboard/change-password-form";
 import { PageHeader } from "@/components/ui/page-header";
@@ -7,7 +7,7 @@ import { hasFeature } from "@/lib/plan-features";
 import { listNigerianBanks } from "@/lib/paystack";
 
 export default async function SettingsPage() {
-  const [store, banks] = await Promise.all([getCurrentStore(), listNigerianBanks()]);
+  const [session, store, banks] = await Promise.all([requireSession(), getCurrentStore(), listNigerianBanks()]);
 
   const theme = (store.theme ?? {}) as { color?: string; font?: string };
   const socialLinks = (store.socialLinks ?? {}) as {
@@ -51,6 +51,7 @@ export default async function SettingsPage() {
           }}
           banks={banks}
           canCustomizeTheme={hasFeature(store.subscription, "THEME_CUSTOMIZATION")}
+          canEditPayments={session.user.id === store.userId}
         />
       </div>
 

@@ -5,6 +5,7 @@ import { ProductForm, type ProductInitial } from "@/components/dashboard/product
 import { updateProduct } from "@/lib/actions/products";
 import { PageHeader } from "@/components/ui/page-header";
 import { hasFeature } from "@/lib/plan-features";
+import { cleanDescription } from "@/lib/product-description";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,7 +22,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const initial: ProductInitial = {
     name: product.name,
     categoryId: product.categoryId,
-    description: product.description,
+    description: cleanDescription(product.description),
     price: Number(product.price),
     compareAtPrice: product.compareAtPrice ? Number(product.compareAtPrice) : null,
     costPrice: product.costPrice ? Number(product.costPrice) : null,
