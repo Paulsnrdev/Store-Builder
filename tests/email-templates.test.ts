@@ -10,6 +10,7 @@ import {
   sellerWithdrawalCompletedEmail,
   sellerWithdrawalFailedEmail,
   setupReminderEmail,
+  supportForwardEmail,
   verifyEmailEmail,
   welcomeSellerEmail,
 } from "@/lib/email-templates";
@@ -193,6 +194,31 @@ describe("scheduled job alert", () => {
     expect(email.subject).toBe("[Alert] Scheduled job failed: expire-orders");
     expect(email.text).toContain("Result: HTTP 500");
     expect(email.html).not.toContain("<script>alert(1)</script>");
+  });
+});
+
+describe("support forward", () => {
+  const email = {
+    from: '"<b>Eve</b>" <eve@example.com>',
+    to: ["support@storehike.site"],
+    subject: "Help",
+    receivedAt: new Date("2026-12-14T08:00:46Z"),
+    html: "<p>Original <em>message</em></p>",
+    text: "Original message",
+  };
+
+  it("keeps the sender's message as written but escapes the header it adds", () => {
+    const { subject, html, text } = supportForwardEmail(email);
+    expect(subject).toBe("[Support] Help");
+    expect(html).toContain("<p>Original <em>message</em></p>");
+    expect(html).not.toContain("<b>Eve</b>");
+    expect(text).toContain("Received: 14 Dec 2026, 09:00 WAT");
+    expect(text).toContain("Original message");
+  });
+
+  it("escapes a plain-text-only message", () => {
+    const { html } = supportForwardEmail({ ...email, html: null, text: "<script>x</script>" });
+    expect(html).not.toContain("<script>x</script>");
   });
 });
 

@@ -16,11 +16,14 @@ import { paymentMethodLabel } from "@/lib/order-status-display";
 import type { OrderEmailData } from "@/lib/order-email";
 import {
   APP_URL,
+  FONT,
   SUPPORT_EMAIL,
   amountHighlight,
   button,
   callout,
+  color,
   details,
+  escapeHtml,
   heading,
   inline,
   lineItems,
@@ -40,6 +43,7 @@ import {
   storeUrl,
   strong,
   totals,
+  type Email,
   type Part,
   type Row,
 } from "@/lib/email-layout";
@@ -770,6 +774,50 @@ export function sellerWithdrawalFailedEmail(data: WithdrawalEmailData) {
 // ---------------------------------------------------------------------------
 // Support
 // ---------------------------------------------------------------------------
+
+/**
+ * Mail sent to support@, forwarded to the team inbox. Only the header is ours: the sender's
+ * message follows exactly as they wrote it, because restyling someone else's HTML breaks it.
+ */
+export function supportForwardEmail(email: {
+  from: string;
+  to: string[];
+  subject: string | null;
+  receivedAt: Date;
+  html: string | null;
+  text: string | null;
+}): Email {
+  const label = pill("Support email");
+  const meta = details([
+    ["From", email.from],
+    ["To", email.to.join(", ")],
+    ["Received", formatDateTime(email.receivedAt)],
+  ]);
+  const note = paragraph("Reply to this email to answer the sender directly.", { muted: true });
+  const original = email.html ?? `<pre style="white-space:pre-wrap;font:inherit;">${escapeHtml(email.text ?? "")}</pre>`;
+
+  return {
+    subject: `[Support] ${email.subject || "(no subject)"}`,
+    // A plain white page rather than the paper background: the message below was written for one.
+    html: `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(email.subject || "Support email")}</title></head>
+<body style="margin:0;padding:24px 16px;background:${color.white};font-family:${FONT};font-size:15px;line-height:24px;color:${color.ink};">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+        <tr><td style="padding:0 0 16px;">${platformHeader().html}</td></tr>
+        <tr>
+          <td bgcolor="${color.white}" style="background:${color.white};border:1px solid ${color.line};border-radius:12px;padding:20px 24px 8px;">
+            ${label.html}${meta.html}${note.html}
+          </td>
+        </tr>
+      </table>
+      ${sectionLabel("Original message").html}
+      ${original}
+</body>
+</html>`,
+    text: [label.text, meta.text, note.text, "---", email.text ?? ""].join("\n\n"),
+  };
+}
 
 /** To the team inbox from the /contact form. */
 export function supportContactEmail(data: { name: string; email: string; message: string }) {

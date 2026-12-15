@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { escapeHtml } from "@/lib/email-layout";
 import { supportInbox } from "@/lib/email";
+import { supportForwardEmail } from "@/lib/email-templates";
 
 /**
  * Inbound support mail. Resend receives mail sent to support@storehike.site and
@@ -60,9 +60,7 @@ export async function POST(req: Request) {
       from,
       to: forwardTo,
       replyTo,
-      subject: `[Support] ${email.subject || "(no subject)"}`,
-      html: forwardedHtml(email),
-      text: `From: ${email.from}\nTo: ${email.to.join(", ")}\n\n${email.text ?? ""}`,
+      ...supportForwardEmail({ ...email, receivedAt: new Date(email.created_at) }),
       attachments,
     },
     // Resend retries webhooks; the key stops a retry from forwarding the same email twice.
@@ -88,18 +86,6 @@ async function listAttachments(resend: Resend, emailId: string) {
     contentType: file.content_type,
     ...(file.content_disposition === "inline" && file.content_id ? { contentId: file.content_id } : {}),
   }));
-}
-
-function forwardedHtml(email: { from: string; to: string[]; created_at: string; html: string | null; text: string | null }) {
-  const body = email.html ?? `<pre style="white-space:pre-wrap;font:inherit">${escapeHtml(email.text ?? "")}</pre>`;
-  return `
-    <div style="font:13px/1.5 system-ui,sans-serif;color:#57534e;border-bottom:1px solid #e7e5dc;padding-bottom:12px;margin-bottom:16px">
-      <strong style="color:#0d1f17">From:</strong> ${escapeHtml(email.from)}<br />
-      <strong style="color:#0d1f17">To:</strong> ${escapeHtml(email.to.join(", "))}<br />
-      <strong style="color:#0d1f17">Received:</strong> ${escapeHtml(new Date(email.created_at).toUTCString())}<br />
-      Reply to this email to answer the sender directly.
-    </div>
-    ${body}`;
 }
 
 /** "Ada Obi <ada@example.com>" → "ada@example.com" */

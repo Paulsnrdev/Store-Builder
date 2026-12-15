@@ -24,7 +24,7 @@ export const color = {
   brandSoft: "#eef8f2",
 };
 
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+export const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
 
 export type Part = { html: string; text: string };
 
